@@ -18,7 +18,7 @@ import { PRODUCT_FEEDS } from "../src/product-feeds.js";
 import { errorCopy, nextStep } from "../src/vault-signin.js";
 import { NT_SECTIONS, PUBLIC_NT_SECTIONS, SOURCE_LABELS, catchUpChip, catchUpCountText, catchUpDays, catchUpRange, catchUpSummary, catchUpWindowLabel, dayRelation, deskDay, deskDayStart, deskStateUrl, deskWindow, earlierState, emptyDeskMessage, feedLine, isMondayCatchUp, itemsForDay, laterState, priorWindowWord, publicDeskItems, readDeskState, rowDayLabel, usesSinceFriday, visibleDeskItems, windowLabel, yesterdayNote } from "../src/new-today-window.js";
 import { itemFromSoftCrowded, itemFromVolStress, planNewToday, runSelfTest, scrubCopy } from "./new-today-pack.mjs";
-import { BUY_LINE, CROWDED_PCTILE, DEFAULT_MONTHS, MAX_MONTHS, PCT_RAILS, RANGES, SOFT_PCTILE, averageCrosses, averageOf, breadthRead, bucketPctile, dayChange, isPublicChipSurface, monthsBack, percentileRank, pctileOrdinal, pctileRead, sma as breadthSma, summationChip, summationDetail, summationStatusLine, windowStart as breadthWindowStart } from "../src/breadth.js";
+import { BUY_LINE, CROWDED_PCTILE, DEFAULT_MONTHS, MAX_MONTHS, PCT_RAILS, RANGES, SOFT_PCTILE, averageCrosses, averageOf, breadthRead, bucketPctile, dayChange, dualAveragePeriods, dualAverageRead, dualAverageStatus, isPublicChipSurface, monthsBack, percentileRank, pctileOrdinal, pctileRead, sma as breadthSma, summationChip, summationDetail, summationStatusLine, windowStart as breadthWindowStart } from "../src/breadth.js";
 import { CSR_PARAMS, biasOf, csrPanel, csrSeries, cycleOf, panelText, regimeOf as csrRegimeOf, zColor } from "../src/csr.js";
 import { buildPulse, creditChip, cushionOf, runwayMarker } from "../src/pulse-pack.js";
 import { DEFAULTS as MAG7_DEFAULTS, MAG7, TYPES as MAG7_TYPES, buildOscillator, fmtPct, momentum, panelAt, rangeStart, regimeOf, sma } from "../src/mag7-osc.js";
@@ -2615,11 +2615,16 @@ for (const [id, want] of Object.entries(breadthWant)) {
   assert(read.buy === -1000 && read.touches > 0 && read.lastTouch, `wall ${id} finds closes through the buy line in ten years`);
 }
 for (const [id, spec] of [
-  ["nyhl", { average: "sma", period: 50 }],
+  ["nyhl", { average: "sma", period: 50, averages: [10, 21] }],
   ["nyad", { average: "ema", period: 89 }],
 ]) {
   const doc = breadthDocs[id];
   assert(doc.kind === "cumulative" && doc.average === spec.average && doc.period === spec.period && doc.defaultRangeMonths === (id === "nyhl" ? 60 : 36), `${id} is the cumulative line`);
+  if (spec.averages) {
+    assert(JSON.stringify(doc.averages) === JSON.stringify(spec.averages), `${id} wall averages ${JSON.stringify(doc.averages)}`);
+  } else {
+    assert(doc.averages == null, `${id} stays on a single average`);
+  }
   assert(doc.asOf === breadthIndex.asOf && doc.bars.at(-1).t === breadthIndex.asOf && doc.spx.at(-1).t === breadthIndex.asOf, `${id} runs through index asOf ${breadthIndex.asOf}`);
   assert(doc.bars.length === doc.spx.length && doc.bars.every((bar, i) => bar.t === doc.spx[i].t && (i === 0 || bar.t > doc.bars[i - 1].t)), `${id} sessions line up with its S&P 500 context`);
   const oct30 = doc.bars.find((bar) => bar.t === "2026-10-30");
@@ -2629,6 +2634,20 @@ for (const [id, spec] of [
   const crosses = averageCrosses(doc.bars.map((bar) => bar.c), avg);
   assert(crosses.some((cross) => cross.side === "above") && crosses.some((cross) => cross.side === "below"), `${id} marks crosses above and below the average`);
 }
+assert(!/tradingview|darkmatter|optionshawk|stockcharts/i.test(JSON.stringify(breadthDocs.nyhl)), "NYHL stays desk-labeled without vendor branding");
+assert(breadthDocs.nyhl.bars.find((bar) => bar.t === "2026-10-30")?.c === 10231, "NYHL Oct 30 official-scale close is 10231");
+assert(breadthDocs.nyhl.bars.at(-1).t === "2026-11-25" && breadthDocs.nyhl.bars.at(-1).c === 6914, "NYHL last official-scale close is 6914 on 2026-11-25");
+assert(breadthSma(breadthDocs.nyhl.bars, 10).at(-1) === 8180.7 && breadthSma(breadthDocs.nyhl.bars, 21).at(-1) === 9193.95, "NYHL 11/25 SMA(10)/SMA(21) are 8180.70 and 9193.95");
+assert(!wallTemplate.includes("50-session average"), "NYHL wall card is off the 50-session average");
+assert(wallTemplate.includes("10- and 21-session averages"), "NYHL wall card names the 10- and 21-session averages");
+assert(wallTemplate.includes("89-session average"), "NYAD wall card keeps the 89-session average");
+assert(dualAverageStatus(6913, 7905.1, 9029.52).label === "Below both MAs", "close under both averages is Below both MAs");
+assert(dualAverageStatus(8500, 7905.1, 9029.52).label === "Between", "close between the averages is Between");
+assert(dualAverageStatus(9500, 7905.1, 9029.52).label === "Above both", "close over both averages is Above both");
+assert(dualAverageStatus(7905.1, 7905.1, 9029.52).label === "Between" && dualAverageStatus(9029.52, 7905.1, 9029.52).label === "Between", "equal-to-an-average is Between, not Above both");
+const nyhlDual = dualAverageRead(breadthDocs.nyhl);
+assert(dualAveragePeriods(breadthDocs.nyhl)?.join() === "10,21" && nyhlDual?.label === "Below both MAs" && nyhlDual.close === 6914 && nyhlDual.date === "2026-11-25", "NYHL wall read is Below both MAs on 2026-11-25");
+assert(dualAveragePeriods(breadthDocs.nyad) == null, "NYAD has no dual-average field");
 
 const pctWant = {
   ncfd: { label: "Nasdaq 5-day", symbol: "NCFD", window: 5, universe: "nasdaq-comp", close: 38.87, months: 24 },
@@ -3224,6 +3243,12 @@ function fnBody(source, name) {
 }
 for (const name of ["drawChart", "drawCumulative", "drawPctChart"]) {
   assert(fnBody(breadthJs, name) === fnBody(mainBreadthJs, name), `${name} is byte-identical to main (legend, BUY −1000, aria-label unchanged)`);
+}
+assert(breadthJs.includes("function drawDualAverages") && breadthJs.includes("dualAverageStatus"), "NYHL wall card draws two SMAs and uses the three-state status");
+assert(!fnBody(breadthJs, "drawDualAverages").includes("averageCrosses") && !fnBody(breadthJs, "drawDualAverages").includes("Cross above"), "NYHL dual-average card does not paint 50-day cross verticals");
+assert(fnBody(breadthJs, "drawCumulative").includes("Cross above") && fnBody(breadthJs, "drawCumulative").includes("EMA"), "NYAD cumulative card still paints EMA crosses");
+for (const label of ["Below both MAs", "Between", "Above both"]) {
+  assert(readFileSync(join(root, "src/breadth.js"), "utf8").includes(`"${label}"`), `NYHL status helper names ${label}`);
 }
 assert(familyWall.includes(`data-family-entry="${FAMILY_ENTRY}"`) && familyWall.includes('src="/src/vault-breadth.js"'), "Hub vol page keeps the family surface for the full strip");
 assert(wallPage.includes('src="/src/vault-breadth.js"') && !wallPage.includes('data-surface="public"'), "Vault wall stays off the public chip flag");
