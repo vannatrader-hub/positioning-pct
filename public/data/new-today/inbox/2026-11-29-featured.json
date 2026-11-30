@@ -1,0 +1,45 @@
+[
+  {
+    "id": "2026-11-29-amd-flow",
+    "section": "options-flow",
+    "kind": "flow",
+    "ticker": "AMD",
+    "title": "AMD ($$$): long-dated puts sold into the pullback",
+    "summary": "3,250 December 2027 $280 puts sold at $47.93 (~$15.5M) on 11/25 with 3,075 now open, plus 400 July 2027 $390 puts sold at $84 (~$3.3M) the same day, 425 July 2027 $340 puts on 11/23 and 500 January 2029 $380 puts at $105.75 (~$5.2M) on Friday; spot $424.50. Shares nearly doubled YTD but are down more than a third from the 10/6 high; rebound off the 11/25 low at $370.40 sits just under 200-day resistance near $434. Forward earnings multiple near the low end of its 10-year range. Desk lean: sell long-dated puts to get long on weakness. $$$ Featured.",
+    "href": "options-flow/",
+    "publishedAt": "2026-11-29 15:29 CT",
+    "sourceLabel": "Desk"
+  },
+  {
+    "id": "2026-11-29-pins-flow",
+    "section": "options-flow",
+    "kind": "flow",
+    "ticker": "PINS",
+    "title": "PINS ($$): Feb $24 and Dec 2027 $20 calls bought",
+    "summary": "9,450 February 2027 $24 calls bought at $0.65 on 11/24 (8,448 open) and 3,000 December 2027 $20 calls bought at $3.85 (~$1.1M) on 11/25 (3,785 open), on top of 5,000 January 2028 $28 calls held as a stock replacement; spot $20.30. Shares -21.5% YTD, back above the 50-day and testing the 200-day; 11/4 high at $21.60 is next resistance, 50-day is support. Next report Feb 5. Desk lean: long-dated calls for a 2027 reacceleration. $$ Featured.",
+    "href": "options-flow/",
+    "publishedAt": "2026-11-29 15:28 CT",
+    "sourceLabel": "Desk"
+  },
+  {
+    "id": "2026-11-29-unp-flow",
+    "section": "options-flow",
+    "kind": "flow",
+    "ticker": "UNP",
+    "title": "UNP ($$$): Dec $305/$320 call spreads in open interest",
+    "summary": "6,000 December $305/$320 call spreads bought sit in open interest, and nearly all January 2027 open interest is bullish with buys in the $300, $320 and $330 calls; spot $299.40. Shares +28.5% YTD, holding up through the correction in a large cup-and-handle under record highs; weekly bull flag, and above $305 targets a measured move to $340-$350. Pending rail merger is the event catalyst. Desk lean: a break over $300 is worth positioning for $325 or higher. $$$ Featured.",
+    "href": "options-flow/",
+    "publishedAt": "2026-11-29 09:54 CT",
+    "sourceLabel": "Desk"
+  },
+  {
+    "id": "2026-11-27-desk-recap",
+    "section": "options-flow",
+    "kind": "recap",
+    "title": "Desk market wrap 11/27",
+    "summary": "Half-session rebound: tech led as new tariffs looked less damaging than feared, metals and miners surged, and the VIX came in hard as SPY pushed to session highs after an early test of the 8-day. Breadth stayed positive all morning. S&P resistance 7,330 / support 6,970. Semis AMD, MRVL, STM saw puts sold to open with SMH +2%; memory SNDK and MU saw size calls bought; China KWEB and YINN calls bought. Jobs Report Friday is the focus next week.",
+    "href": "options-flow/",
+    "publishedAt": "2026-11-27 11:27 CT",
+    "sourceLabel": "Desk"
+  }
+]
