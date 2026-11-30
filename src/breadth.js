@@ -293,3 +293,48 @@ export function summationStatusLine(doc, { plain = false, publicChip = false } =
   const detail = plain ? "" : summationDetail(read, doc);
   return { read, chip: chip.text, tone: chip.tone, value, detail, text: `${chip.text} ${value}${detail}`.trim() };
 }
+
+/** Period pair for a dual-SMA cumulative wall card. Null when the doc has one average. */
+export function dualAveragePeriods(doc) {
+  const periods = Array.isArray(doc?.averages) ? doc.averages.map(Number) : [];
+  if (periods.length < 2) return null;
+  const [fast, slow] = periods;
+  if (!Number.isInteger(fast) || !Number.isInteger(slow) || fast < 1 || slow < 1) return null;
+  return [fast, slow];
+}
+
+/**
+ * Three-state read of a close versus two averages.
+ * Equal-to-an-average is Between, not Above both.
+ */
+export function dualAverageStatus(close, maA, maB) {
+  if (![close, maA, maB].every(Number.isFinite)) {
+    return { state: null, label: "—", tone: "is-firm" };
+  }
+  if (close < maA && close < maB) return { state: "below", label: "Below both MAs", tone: "is-weak" };
+  if (close > maA && close > maB) return { state: "above", label: "Above both", tone: "is-firm" };
+  return { state: "between", label: "Between", tone: "is-firm" };
+}
+
+/** Last close, both SMAs, and the three-state label for a dual-average cumulative doc. */
+export function dualAverageRead(doc) {
+  const periods = dualAveragePeriods(doc);
+  if (!periods || !doc?.bars?.length) return null;
+  const last = doc.bars.at(-1);
+  const [fast, slow] = periods;
+  const maFast = sma(doc.bars, fast);
+  const maSlow = sma(doc.bars, slow);
+  const close = last.c;
+  const maA = maFast.at(-1);
+  const maB = maSlow.at(-1);
+  return {
+    date: last.t,
+    close,
+    periods,
+    maFast,
+    maSlow,
+    maA,
+    maB,
+    ...dualAverageStatus(close, maA, maB),
+  };
+}

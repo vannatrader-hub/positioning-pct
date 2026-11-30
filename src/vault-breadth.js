@@ -16,6 +16,9 @@ import {
   breadthRead,
   clampMonths,
   dayChange,
+  dualAveragePeriods,
+  dualAverageRead,
+  dualAverageStatus,
   fixed,
   legendDate,
   longDate,
@@ -47,6 +50,7 @@ const INK = {
   up: "#000000",
   down: "#e0102e",
   ma: "#6a6fc0",
+  ma2: "#b56a2a",
   spx: "#000000",
   buy: "#17853b",
   cross: "rgba(0, 0, 0, 0.45)",
@@ -101,7 +105,11 @@ function cumulativeHead(doc) {
   const show = (bars, index, extra = {}) => {
     const bar = bars[index];
     values.replaceChildren(el("b", "", "Close"), document.createTextNode(` ${levelText(bar.c)} `));
-    if (extra.average != null) {
+    if (extra.averages?.length) {
+      for (const item of extra.averages) {
+        values.append(el("b", "", item.name), document.createTextNode(` ${item.value == null ? "—" : minus(fixed(item.value))} `));
+      }
+    } else if (extra.average != null) {
       values.append(el("b", "", doc.average === "ema" ? "EMA" : "MA"), document.createTextNode(` ${levelText(extra.average)} `));
     }
     if (extra.spx != null) values.append(el("b", "", "SPX"), document.createTextNode(` ${fixed(extra.spx)} `));
@@ -653,6 +661,213 @@ function drawCumulative(host, doc, spx, state, head) {
   return draw;
 }
 
+function overlayText(value) {
+  if (value == null || Number.isNaN(value)) return "—";
+  return minus(fixed(value));
+}
+
+function averagesExtra(periods, maFastAll, maSlowAll, index, spxClose) {
+  return {
+    averages: [
+      { name: `MA(${periods[0]})`, value: maFastAll[index] },
+      { name: `MA(${periods[1]})`, value: maSlowAll[index] },
+    ],
+    spx: spxClose,
+  };
+}
+
+function drawDualAverages(host, doc, spx, state, head) {
+  const svg = svgNode("svg", { class: "bw-svg", role: "img" });
+  host.replaceChildren(svg);
+  const gradientId = `bw-grad-${(gradientSeq += 1)}`;
+  const periods = dualAveragePeriods(doc);
+  const maFastAll = sma(doc.bars, periods[0]);
+  const maSlowAll = sma(doc.bars, periods[1]);
+  const spxBy = new Map(spx.bars.map((bar) => [bar.t, bar.c]));
+  let geometry = null;
+  let hoverLayer = null;
+
+  const draw = () => {
+    const width = Math.round(host.clientWidth);
+    const height = Math.round(host.clientHeight);
+    if (!width || !height) return;
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("width", width);
+    svg.setAttribute("height", height);
+    svg.replaceChildren();
+
+    const from = windowStart(doc.bars, state.months);
+    const bars = doc.bars.slice(from);
+    const maFast = maFastAll.slice(from);
+    const maSlow = maSlowAll.slice(from);
+    const closes = bars.map((bar) => bar.c);
+    const spxCloses = bars.map((bar) => spxBy.get(bar.t) ?? null);
+    const lastIndex = bars.length - 1;
+    const last = bars[lastIndex];
+    const status = dualAverageStatus(last.c, maFast[lastIndex], maSlow[lastIndex]);
+    svg.setAttribute(
+      "aria-label",
+      `${doc.label}, ${plainDate(bars[0].t)} to ${plainDate(last.t)}. Last ${levelText(last.c)}, ${status.label}. MA(${periods[0]}) ${overlayText(maFast[lastIndex])}, MA(${periods[1]}) ${overlayText(maSlow[lastIndex])}.`,
+    );
+
+    const pad = { top: 3, right: 72, bottom: 19, left: 3 };
+    const gap = 7;
+    const left = pad.left;
+    const right = width - pad.right;
+    const plotW = right - left;
+    const usable = height - pad.top - pad.bottom;
+    const topH = state.overlay ? Math.max(70, Math.round((usable - gap) * 0.27)) : 0;
+    const mainTop = pad.top + (state.overlay ? topH + gap : 0);
+    const mainH = height - pad.bottom - mainTop;
+    const t0 = utc(bars[0].t);
+    const t1 = utc(last.t) + DAY;
+    const x = (t) => left + 2 + ((t - t0) / (t1 - t0)) * (plotW - 6);
+    const xs = bars.map((bar) => x(utc(bar.t)));
+
+    const defs = svgNode("defs");
+    const gradient = svgNode("linearGradient", { id: gradientId, x1: 0, y1: pad.top, x2: 0, y2: height - pad.bottom, gradientUnits: "userSpaceOnUse" });
+    for (const [offset, color] of GRADIENT) gradient.append(svgNode("stop", { offset, "stop-color": color }));
+    defs.append(gradient);
+    svg.append(defs);
+
+    const marks = monthMarks(bars[0].t, last.t, (plotW - 6) / ((t1 - t0) / DAY));
+    const pane = (top, h, values) => {
+      const { lo, hi } = paneDomain(values, null);
+      const y = (value) => top + (1 - (value - lo) / (hi - lo)) * h;
+      svg.append(svgNode("rect", { x: left, y: top, width: plotW, height: h, fill: `url(#${gradientId})` }));
+      const grid = svgNode("g", { class: "bw-grid" });
+      for (const tick of ticks(lo, hi, Math.max(3, Math.round(h / 22)))) {
+        const ty = y(tick);
+        grid.append(svgNode("line", { x1: left, x2: right, y1: ty, y2: ty, stroke: INK.grid }));
+        grid.append(svgNode("text", { x: right + 6, y: ty + 3.5, fill: INK.axis, class: "bw-axis" }, levelText(tick)));
+      }
+      svg.append(grid);
+      return y;
+    };
+    const finishPane = (top, h) => {
+      svg.append(svgNode("rect", { x: left, y: top, width: plotW, height: h, fill: "none", stroke: INK.frame }));
+    };
+    const legend = (top, rows) => {
+      const group = svgNode("g", { class: "bw-legend" });
+      rows.forEach((row, index) => {
+        const ly = top + 12 + index * 12;
+        group.append(
+          svgNode("line", { x1: left + 6, x2: left + 18, y1: ly - 3.5, y2: ly - 3.5, stroke: row.color, "stroke-width": row.dash ? 1.4 : 1.8, "stroke-dasharray": row.dash ?? "none" }),
+          svgNode("text", { x: left + 22, y: ly, fill: INK.axis, class: "bw-legend-text" }, row.label),
+        );
+      });
+      svg.append(group);
+    };
+
+    let spxY = null;
+    if (state.overlay) {
+      spxY = pane(pad.top, topH, spxCloses.filter((value) => value !== null));
+      const pts = [];
+      spxCloses.forEach((value, i) => {
+        if (value !== null) pts.push(`${xs[i].toFixed(1)},${spxY(value).toFixed(1)}`);
+      });
+      svg.append(svgNode("polyline", { points: pts.join(" "), fill: "none", stroke: INK.spx, "stroke-width": 1.15, "stroke-linejoin": "round" }));
+      finishPane(pad.top, topH);
+      legend(pad.top, [{ color: INK.spx, label: `SPX ${spxCloses[lastIndex] == null ? "—" : fixed(spxCloses[lastIndex])}` }]);
+    }
+
+    const y = pane(mainTop, mainH, [...closes, ...maFast.filter((value) => value !== null), ...maSlow.filter((value) => value !== null)]);
+    const slowPts = [];
+    maSlow.forEach((value, i) => {
+      if (value !== null) slowPts.push(`${xs[i].toFixed(1)},${y(value).toFixed(1)}`);
+    });
+    if (slowPts.length) {
+      svg.append(svgNode("polyline", { points: slowPts.join(" "), fill: "none", stroke: INK.ma, "stroke-width": 1.45, "stroke-dasharray": "5 4", "stroke-linejoin": "round" }));
+    }
+    const fastPts = [];
+    maFast.forEach((value, i) => {
+      if (value !== null) fastPts.push(`${xs[i].toFixed(1)},${y(value).toFixed(1)}`);
+    });
+    if (fastPts.length) {
+      svg.append(svgNode("polyline", { points: fastPts.join(" "), fill: "none", stroke: INK.ma2, "stroke-width": 1.45, "stroke-linejoin": "round" }));
+    }
+    const pts = closes.map((value, i) => `${xs[i].toFixed(1)},${y(value).toFixed(1)}`);
+    for (const run of directionRuns(pts, closes)) {
+      svg.append(svgNode("polyline", {
+        points: run.pts.join(" "),
+        fill: "none",
+        stroke: run.up ? INK.up : INK.down,
+        "stroke-width": 1.9,
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round",
+      }));
+    }
+    finishPane(mainTop, mainH);
+    legend(mainTop, [
+      { color: INK.up, label: `${doc.label} ${levelText(last.c)}` },
+      { color: INK.ma2, label: `MA(${periods[0]}) ${overlayText(maFast[lastIndex])}` },
+      { color: INK.ma, label: `MA(${periods[1]}) ${overlayText(maSlow[lastIndex])}`, dash: "5 4" },
+    ]);
+
+    const axis = svgNode("g", { class: "bw-grid" });
+    for (const mark of marks) {
+      const mx = x(utc(mark.t));
+      axis.append(
+        svgNode("line", { x1: mx, x2: mx, y1: height - pad.bottom, y2: height - pad.bottom + 4, stroke: INK.frame }),
+        svgNode("text", { x: mx, y: height - 5, "text-anchor": "middle", fill: INK.axis, class: `bw-axis${mark.year ? " is-bold" : ""}` }, mark.label),
+      );
+    }
+    svg.append(axis);
+
+    hoverLayer = svgNode("g", { class: "bw-hover", visibility: "hidden" });
+    hoverLayer.append(
+      svgNode("line", { y1: pad.top, y2: height - pad.bottom, stroke: INK.cross, "stroke-dasharray": "3 3" }),
+      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: INK.up, "stroke-width": 1.6 }),
+      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: INK.spx, "stroke-width": 1.4, display: state.overlay ? "inline" : "none" }),
+    );
+    svg.append(hoverLayer);
+    geometry = { bars, xs, y, spxY, spxCloses, left, right, from };
+  };
+
+  const hover = (event) => {
+    if (!geometry || !hoverLayer) return;
+    const box = svg.getBoundingClientRect();
+    const px = event.clientX - box.left;
+    const { bars, xs, y, spxY, spxCloses, left, right, from } = geometry;
+    if (px < left || px > right) {
+      leave();
+      return;
+    }
+    let lo = 0;
+    let hi = xs.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (xs[mid] < px) lo = mid;
+      else hi = mid;
+    }
+    const i = Math.abs(xs[lo] - px) <= Math.abs(xs[hi] - px) ? lo : hi;
+    const [line, dot, spxDot] = hoverLayer.children;
+    line.setAttribute("x1", xs[i]);
+    line.setAttribute("x2", xs[i]);
+    dot.setAttribute("cx", xs[i]);
+    dot.setAttribute("cy", y(bars[i].c));
+    if (spxY && spxCloses[i] !== null) {
+      spxDot.setAttribute("cx", xs[i]);
+      spxDot.setAttribute("cy", spxY(spxCloses[i]));
+    }
+    hoverLayer.setAttribute("visibility", "visible");
+    head.show(doc.bars, from + i, averagesExtra(periods, maFastAll, maSlowAll, from + i, spxCloses[i]));
+  };
+  const leave = () => {
+    hoverLayer?.setAttribute("visibility", "hidden");
+    const last = doc.bars.length - 1;
+    head.show(doc.bars, last, averagesExtra(periods, maFastAll, maSlowAll, last, spxBy.get(doc.bars[last].t) ?? null));
+  };
+
+  svg.addEventListener("pointermove", hover);
+  svg.addEventListener("pointerleave", leave);
+  const observer = new ResizeObserver(draw);
+  observer.observe(host);
+  draw();
+  leave();
+  return draw;
+}
+
 function drawPctChart(host, doc, state, head) {
   const svg = svgNode("svg", { class: "bw-svg", role: "img" });
   host.replaceChildren(svg);
@@ -825,6 +1040,18 @@ function readLine(doc, { plain = false, publicChip = false } = {}) {
     return { line, read };
   }
   if (doc.kind === "cumulative") {
+    const dual = dualAverageRead(doc);
+    if (dual) {
+      const status = el("span", `bw-status ${dual.tone}`);
+      status.textContent = dual.label;
+      const line = el("p", "bw-read");
+      line.append(status, el("strong", "bw-read-value", levelText(dual.close)));
+      line.append(document.createTextNode(` · ${plainDate(dual.date)}`));
+      if (!plain) {
+        line.append(document.createTextNode(` · MA(${dual.periods[0]}) ${overlayText(dual.maA)} · MA(${dual.periods[1]}) ${overlayText(dual.maB)}`));
+      }
+      return { line, read: dual };
+    }
     const avg = averageOf(doc.bars, doc);
     const last = doc.bars.at(-1).c;
     const ma = avg.at(-1);
@@ -899,7 +1126,8 @@ function fillCard(card, doc, spx, defaults) {
       ),
     );
   }
-  redraw = pct ? drawPctChart(plot, doc, state, frameHeader) : (doc.kind === "cumulative" ? drawCumulative : drawChart)(plot, doc, overlay, state, frameHeader);
+  const cumulativeDraw = dualAveragePeriods(doc) ? drawDualAverages : drawCumulative;
+  redraw = pct ? drawPctChart(plot, doc, state, frameHeader) : (doc.kind === "cumulative" ? cumulativeDraw : drawChart)(plot, doc, overlay, state, frameHeader);
 }
 
 async function getJson(file) {
