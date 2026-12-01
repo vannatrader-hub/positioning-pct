@@ -1,9 +1,54 @@
 {
   "timeZone": "America/Chicago",
   "dayStartsAt": "00:00",
-  "dayStart": "2026-11-29T00:00:00-06:00",
-  "updatedAt": "2026-11-30T00:05:00-06:00",
+  "dayStart": "2026-11-30T00:00:00-06:00",
+  "updatedAt": "2026-12-01T00:05:00-06:00",
   "items": [
+    {
+      "id": "2026-11-30-unm-flow",
+      "section": "options-flow",
+      "title": "UNM ($$$): Mar $82.5/$100 and Dec $100/$110 call spreads in open interest",
+      "summary": "25,000 March $82.5/$100 call spreads and 20,000 December $100/$110 call spreads sit in open interest; a 1,050-lot June $85 call buy at $7.70 on 11/30 as a stock replacement and 10,000 March $95/$105 call spreads bought; spot $82.80. Shares held the earnings-day low, which lines up with the largest value node and a retest of the early-2026 wedge breakout; volume thins out above $83. Trades 9.7x earnings, 2.35% yield, buybacks about $800M YTD, low short interest. Desk lean: positioning looks like a possible insurance M&A candidate; own shares on the base. $$$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-11-30T21:02:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-11-30-vsat-flow",
+      "section": "options-flow",
+      "title": "VSAT ($$): Feb 2027 $90 and Mar 2027 $95 calls bought",
+      "summary": "3,500 February 2027 $90 calls bought at $2.87 (~$1M) on 11/20 (6,930 open), 2,500 March 2027 $95 calls on 11/6 at $5.40 (3,519 open) and 1,800 March 2027 $90/$105 call spreads on 11/9; spot $73.80. Shares +114% YTD, back above the 50- and 200-day; a break over $81.30 targets the 52-week high. Defense/security segment backlog at a record and a strategic review still open. Desk lean: accumulation with catalysts, but after the 14% move a pullback is the better entry. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-11-30T17:31:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-11-30-gnrc-flow",
+      "section": "options-flow",
+      "title": "GNRC ($$): Feb 2027 $280 calls bought, Aug 2027 $210 puts sold",
+      "summary": "700 February 2027 $280 calls bought at $7.80 as stock replacement (740 open), 400 August 2027 $210 puts sold at $39.70 (438 open), and 600 January $180 calls bought 11/10 at $18.05 that have more than doubled (1,078 open); spot $219.50. Shares +60.9% YTD, back over the 50-day with the 200-day just overhead. Data-center backlog about $4.5B, nearly tripled in 90 days; forward EBITDA multiple near the low end of its 10-year range. Desk lean: setup for a move through the 200-day into the February report. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-11-30T17:30:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-11-30-desk-recap",
+      "section": "options-flow",
+      "title": "Desk market wrap 11/30",
+      "summary": "Stocks rallied to start the week and close a volatile month, led by a resurgence in AI-related names; breadth worked higher into midday as volatility compressed into month-end. Tech was the standout though many lower-growth groups were red. S&P worked back to the rising 200-day; resistance 7,330 / 7,500 / 7,700, support 6,970 / 6,830 / 6,700. Large TSM and MU February bull spreads adjusted to higher strikes; electrical, semis and internet led, grocers and footwear lagged. ISM Manufacturing is in focus Tuesday, Jobs later this week.",
+      "href": "options-flow/",
+      "publishedAt": "2026-11-30T14:30:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-11-30-desk-blitz",
+      "section": "options-flow",
+      "title": "Desk morning brief 11/30",
+      "summary": "Futures higher after last week's rebound, with growing evidence the tech deleveraging peaked with November options expiration. Dollar near a 20-month high, bitcoin weak, VIX contracting to about 23.5 but still above 20. M&A chatter: TSLA/SPCX merger talks, MCHP spin, ASH buyout, KNTK. Jobs report later this week keeps the Fed path in focus.",
+      "href": "options-flow/",
+      "publishedAt": "2026-11-30T06:48:00-06:00",
+      "sourceLabel": "Desk"
+    },
     {
       "id": "2026-11-29-amd-flow",
       "section": "options-flow",
@@ -119,114 +164,6 @@
       "summary": "Tech led a sharp rebound as Asian authorities moved to support markets; semis were the standout and the VIX fell back under 30. The S&P stays below its 200-day, with resistance 7,330 and support 6,970. Size calls bought in ENTG, LRCX, MRVL, ARM; puts sold to open in WMT, TGT, BURL.",
       "href": "options-flow/",
       "publishedAt": "2026-11-23T14:29:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-22-tjx-flow",
-      "section": "options-flow",
-      "title": "TJX ($$$): Dec $140 puts sold",
-      "summary": "3,000 December $140 puts sold at $7.85 on 11/11, 5,100 December $120 short puts opened at $1.04 (open interest now 6,022), December $140 put open interest 4,570; 2,000 December $145 calls bought at $2 still holding (3,307); spot $139.60. Shares are down about 9.1% YTD, rebounded off the September low, and are back above the 50-day. Desk lean agrees with the put sellers as a way to own the name into the holiday quarter and the February report.",
-      "href": "options-flow/dollar/#TJX",
-      "publishedAt": "2026-11-22T15:07:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-22-chtr-flow",
-      "section": "options-flow",
-      "title": "CHTR ($$): Dec $145 calls bought",
-      "summary": "1,000 December $145 calls bought at $7.14 to $7.30 on 11/13 (open interest 1,105), plus 190 January 2029 $70 ITM calls bought for $1.1M on 10/26; spot $128.70. Shares are down about 38.3% YTD, up about 27% off the 10/26 low near $101, with ten straight closes above the 50-day and the 11/17 high near $143 as resistance. Desk lean is that the call buyers make it worth starting upside exposure into the January report; $$ Featured, not the $$$ list.",
-      "href": "options-flow/",
-      "publishedAt": "2026-11-22T15:06:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-20-desk-recap",
-      "section": "options-flow",
-      "title": "Desk market wrap 11/20",
-      "summary": "Heavy selling Friday as the S&P broke below 7,000 to new lows and the VIX moved back above 30. Rotation out of tech into housing, staples, and insurance, with bonds bid.",
-      "href": "options-flow/",
-      "publishedAt": "2026-11-20T14:25:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-19-celh-flow",
-      "section": "options-flow",
-      "title": "CELH ($$$): Sep 2027 $47.50/$65 call spreads bought",
-      "summary": "50,000 September 2027 $47.50/$65 call spreads bought on 8/6 and still in open interest, alongside 7,000 June $35/$32.50 short strangles and more than 5,000 January $35 puts sold; spot $30.88. Energy drink leader sold off Thursday after tagging the 200-day, down about 33% YTD. Desk lean is that the name can work higher in 2027 on new product launches and international upside.",
-      "href": "options-flow/dollar/#CELH",
-      "publishedAt": "2026-11-19T19:52:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-19-tel-flow",
-      "section": "options-flow",
-      "title": "TEL ($$$): Feb $230 calls bought",
-      "summary": "2,000 February $230 calls bought for about $2M on 11/17 (open interest now 5,532), following 1,250 of the same on 11/6 and 325 February 2027 $230 calls at $10.88 on 11/2; spot $211.20. The expiry spans the Jan 20 report. Shares sit back under the 50- and 200-day with $230 as resistance and about $200 as support. Desk lean is following the February $230 call buyers into the report at a low forward multiple.",
-      "href": "options-flow/dollar/#TEL",
-      "publishedAt": "2026-11-19T17:16:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-19-bbio-flow",
-      "section": "options-flow",
-      "title": "BBIO ($$): Feb $80 calls bought",
-      "summary": "1,500 February $80 calls bought at $7.20 (~$1M), plus 650 May $75 and 550 February $85 calls bought; spot $78.20. Call buyers are stepping in ahead of a heavy catalyst calendar, with the November 27 PDUFA date first. Desk lean is owning upside calls into the launch stretch; $$ Featured, not the $$$ list.",
-      "href": "options-flow/",
-      "publishedAt": "2026-11-19T17:15:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-18-hsic-flow",
-      "section": "options-flow",
-      "title": "HSIC ($$$): Apr $85 calls bought",
-      "summary": "1,850 April $85 calls bought in the $5.50 to $6.70 range on 11/18, adjusting some November $75 calls from 5/8; spot $85.65. Rebound off the rising 200-day, with shares outperforming in 2026 and recent highs stalled at the 2022 highs. Unusual call volume a day after a healthcare conference presentation. Desk lean is the April call buy as a low-valuation own in a safer area, though options liquidity is thin.",
-      "href": "options-flow/",
-      "publishedAt": "2026-11-18T21:43:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-18-dis-flow",
-      "section": "options-flow",
-      "title": "DIS ($$): Apr $130 calls bought",
-      "summary": "1,000 April $130 calls bought at $6.10 (~$610K), plus 600 September 2027 $100 puts sold; spot $122.40. Breakout to new highs. Desk lean is the April call buy; $$ Featured, not the $$$ list.",
-      "href": "options-flow/",
-      "publishedAt": "2026-11-18T18:10:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-18-ko-flow",
-      "section": "options-flow",
-      "title": "KO ($$): Feb 2027 $105 calls bought",
-      "summary": "5,300 February 2027 $105 calls bought at $2.26, plus 4,000 March $95 calls bought and 1,600 May $90 puts sold; spot $98.10. Near all-time highs. Desk lean is the February 2027 call buy; $$ Featured, not the $$$ list.",
-      "href": "options-flow/",
-      "publishedAt": "2026-11-18T18:09:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-17-mcd-dollar",
-      "section": "options-flow",
-      "title": "MCD joins the $$$ Shopping List",
-      "summary": "2,500 December $285 calls bought at $3.30 to $3.35 on 11/17 in a name that rarely sees large trades (about 5,000 traded on the day); spot $275.82. Shares are forming a bull flag below the declining 200-day, with the 50% retracement at $285 as resistance and $298 the target. Cheap calls on a clean chart; the Desk lean is the December call buy.",
-      "href": "options-flow/dollar/#MCD",
-      "publishedAt": "2026-11-17T18:25:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-17-hca-flow",
-      "section": "options-flow",
-      "title": "HCA ($$): Dec $435 puts sold",
-      "summary": "1,000 December $435 puts sold to open at $3.30 on 11/6, still in open interest, plus 100 June 2027 $500 puts sold at $42.82 on 11/13; spot $501.20. Hospital operator pulling back from the $521 high with put sellers defining support. Desk lean is selling puts on pullbacks ahead of the Jan 22 report; $$ Featured, not the $$$ list.",
-      "href": "options-flow/",
-      "publishedAt": "2026-11-17T17:31:00-06:00",
-      "sourceLabel": "Desk"
-    },
-    {
-      "id": "2026-11-17-zts-flow",
-      "section": "options-flow",
-      "title": "ZTS ($$): Dec $75 puts sold",
-      "summary": "12,500 December $75 puts sold to open at $0.61 on 11/13, after 10,200 December $70 puts sold at $0.32 on 11/9 (13,175 now in open interest); spot $83.50. Animal-health leader on a slow recovery with the earnings multiple near the bottom of its 10-year range. Desk lean is the December put sales to get long ahead of 2027 launches; $$ Featured, not the $$$ list.",
-      "href": "options-flow/",
-      "publishedAt": "2026-11-17T17:30:00-06:00",
       "sourceLabel": "Desk"
     },
     {
