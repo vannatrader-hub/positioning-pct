@@ -1,9 +1,54 @@
 {
   "timeZone": "America/Chicago",
   "dayStartsAt": "00:00",
-  "dayStart": "2026-11-30T00:00:00-06:00",
-  "updatedAt": "2026-12-01T00:05:00-06:00",
+  "dayStart": "2026-12-01T00:00:00-06:00",
+  "updatedAt": "2026-12-02T00:05:30-06:00",
   "items": [
+    {
+      "id": "2026-12-01-crcl-flow",
+      "section": "options-flow",
+      "title": "CRCL ($$): 8,000 March $40 puts sold into record-low shares",
+      "summary": "8,000 March $40 puts sold to open at $3.82 on 12/1 as crypto bounces; earlier flow is mixed, with 5,000 March $70 short puts underwater and 2,500 June $40 puts sold 11/25. Spot $49.50, down 37% YTD after a record low last week; oversold and due for a bounce. Reserve income fell 8% as yields dropped, and short interest is elevated near 10% of float. Desk lean: a show-me story that needs rates to peak and ease, so put sales at this valuation are the acceptable way in. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-01T17:47:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-01-vrt-flow",
+      "section": "options-flow",
+      "title": "VRT ($$): size put sales across Jan 2027 to Jan 2029",
+      "summary": "3,400 January 2027 $230 puts sold at $54.74 (~$18.6M, 5,195 open) on 11/27, plus 6,730 February 2027 $135 puts (6,746 open), 11,500 March 2027 $150 puts and 600 January 2029 $140 puts in open interest; spot $202.70. Shares +25% YTD but down 21% on the quarter; bounce off the 11/25 low near $160 has them back over the 8- and 21-day with MACD turning up, next resistance the 50-day near $216. Q3 sales +61% with orders more than doubling. Desk lean: shares still sit under the 50- and 200-day, so this is more a put-sale candidate than a chase. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-01T17:15:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-01-bkng-flow",
+      "section": "options-flow",
+      "title": "BKNG ($$): 21,000 Jan $154 calls held, put sales stacking",
+      "summary": "21,000 January $154 calls bought at $11.95 (~$25M) on 10/27 are still in open interest; put sellers have been active since, with 1,500 January $144, 1,500 April $135 at $8.20 and 1,000 December 2027 $100 sold, and ITM long-dated calls bought 11/27 and 12/1. Spot $150.80, down 29.6% YTD and under the 200-day since September; the 11/25 low near $144 is support and a break of the 50-day near $157 targets $174. Trades about 16x earnings, P/E near the bottom of its 10-year range. Desk lean: quality leader back at attractive levels; put sales and long-dated calls into the 2/18 report make sense. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-01T17:14:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-01-desk-recap",
+      "section": "options-flow",
+      "title": "Desk market wrap 12/1",
+      "summary": "Stocks rallied on strong Eurozone manufacturing and a 5% bitcoin jump; S&P ran into the 21-day, a 50% retracement and heavy supply, and Nasdaq into the 21-day and 38.2% retracement. AI and electrification led again, with energy and metals strong; breadth hit highs and volatility lows by midday as SPY approached the 740 call wall. US manufacturing missed but stayed in expansion. S&P resistance 7,330 / 7,500 / 7,700, support 6,970 / 6,830 / 6,700. Rebound is getting a bit overbought; Friday's jobs report is the confirmation into year-end. Size bullish tech/AI flow keeps focusing on February 2027. No portfolio changes.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-01T14:25:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-01-desk-blitz",
+      "section": "options-flow",
+      "title": "Desk morning brief 12/1",
+      "summary": "Futures rally as December opens, led by tech and crypto; bitcoin up 5%, commodities firm on silver and oil, dollar easing off 20-month highs, VIX down 6% near 20. South Korea exports surged on AI demand. Light calendar: ISM Manufacturing, with software earnings after the close (MRVL, OKTA, NTAP, MDB, CRDO). ADP and ECB's Lagarde speak Wednesday; jobs report Friday.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-01T06:39:00-06:00",
+      "sourceLabel": "Desk"
+    },
     {
       "id": "2026-11-30-unm-flow",
       "section": "options-flow",
