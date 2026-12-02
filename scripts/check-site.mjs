@@ -2636,8 +2636,8 @@ for (const [id, spec] of [
 }
 assert(!/tradingview|darkmatter|optionshawk|stockcharts/i.test(JSON.stringify(breadthDocs.nyhl)), "NYHL stays desk-labeled without vendor branding");
 assert(breadthDocs.nyhl.bars.find((bar) => bar.t === "2026-10-30")?.c === 10231, "NYHL Oct 30 official-scale close is 10231");
-assert(breadthDocs.nyhl.bars.at(-1).t === "2026-11-30" && breadthDocs.nyhl.bars.at(-1).c === 6867, "NYHL last official-scale close is 6867 on 2026-11-30");
-assert(breadthSma(breadthDocs.nyhl.bars, 10).at(-1) === 7652.9 && breadthSma(breadthDocs.nyhl.bars, 21).at(-1) === 8865.67, "NYHL 11/30 SMA(10)/SMA(21) are 7652.90 and 8865.67");
+assert(breadthDocs.nyhl.bars.at(-1).t === "2026-12-01" && breadthDocs.nyhl.bars.at(-1).c === 6823, "NYHL last official-scale close is 6823 on 2026-12-01");
+assert(breadthSma(breadthDocs.nyhl.bars, 10).at(-1) === 7426.5 && breadthSma(breadthDocs.nyhl.bars, 21).at(-1) === 8703.38, "NYHL 12/01 SMA(10)/SMA(21) are 7426.50 and 8703.38");
 assert(!wallTemplate.includes("50-session average"), "NYHL wall card is off the 50-session average");
 assert(wallTemplate.includes("10- and 21-session averages"), "NYHL wall card names the 10- and 21-session averages");
 assert(wallTemplate.includes("89-session average"), "NYAD wall card keeps the 89-session average");
@@ -2646,7 +2646,7 @@ assert(dualAverageStatus(8500, 7905.1, 9029.52).label === "Between", "close betw
 assert(dualAverageStatus(9500, 7905.1, 9029.52).label === "Above both", "close over both averages is Above both");
 assert(dualAverageStatus(7905.1, 7905.1, 9029.52).label === "Between" && dualAverageStatus(9029.52, 7905.1, 9029.52).label === "Between", "equal-to-an-average is Between, not Above both");
 const nyhlDual = dualAverageRead(breadthDocs.nyhl);
-assert(dualAveragePeriods(breadthDocs.nyhl)?.join() === "10,21" && nyhlDual?.label === "Below both MAs" && nyhlDual.close === 6867 && nyhlDual.date === "2026-11-30", "NYHL wall read is Below both MAs on 2026-11-30");
+assert(dualAveragePeriods(breadthDocs.nyhl)?.join() === "10,21" && nyhlDual?.label === "Below both MAs" && nyhlDual.close === 6823 && nyhlDual.date === "2026-12-01", "NYHL wall read is Below both MAs on 2026-12-01");
 assert(dualAveragePeriods(breadthDocs.nyad) == null, "NYAD has no dual-average field");
 
 const pctWant = {
