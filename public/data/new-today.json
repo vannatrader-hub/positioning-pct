@@ -1,9 +1,45 @@
 {
   "timeZone": "America/Chicago",
   "dayStartsAt": "00:00",
-  "dayStart": "2026-12-01T00:00:00-06:00",
-  "updatedAt": "2026-12-02T00:05:30-06:00",
+  "dayStart": "2026-12-02T00:00:00-06:00",
+  "updatedAt": "2026-12-02T23:59:00-06:00",
   "items": [
+    {
+      "id": "2026-12-02-panw-flow",
+      "section": "options-flow",
+      "title": "PANW ($$): 750 June $420 calls bought, put sales in open interest",
+      "summary": "750 June $420 calls bought at $62.90 (~$4.7M) on 12/2, on top of 1,800 December 2027 $410 calls bought 11/9 (~$10M, 3,413 open). Put sellers opened 1,300 January 2027 $270 and 550 January 2028 $270 in early November. Spot $404.70, up 190% from the 2/24 low and back over the 50-day since 11/27; $432 October high is the next target. Trades 82x forward earnings with fiscal Q1 revenue +39% and security ARR +66%. Desk lean: strong trend and sticky flow, but a rich multiple; calls into dips or put sales below the 50-day fit best. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-02T16:52:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-02-dell-flow",
+      "section": "options-flow",
+      "title": "DELL ($$): long-dated calls bought as shares reclaim the 200-day",
+      "summary": "1,000 November 2027 $440 calls bought 11/16 (~$6.3M, 1,034 open) and 500 November 2027 $450 calls 11/18 as stock replacement, plus 600 January 2029 $500 calls bought 11/9 (569 open). Spot $357.20, +184% YTD but well off the September high; closed back above the 200-day near $355 on 12/2 after four higher closes off the 11/25 low. 50-day near $438 is resistance. Trades about 10.6x forward earnings with a record $132B AI backlog. Desk lean: cheap for the growth; the 200-day is the line to hold. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-02T16:52:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-02-desk-recap",
+      "section": "options-flow",
+      "title": "Desk market wrap 12/2",
+      "summary": "Stocks opened soft on tech, then turned green on commodity strength; SPY cleared the 740 call wall and breadth improved with volatility staying low. Money rotated out of AI names into biotech, consumer and pharma; semis and software lagged on post-earnings selling (MDB, CRDO, ALAB). SPY needs a close above 741.5 to clear the biggest volume node; Friday's jobs report is the next catalyst. S&P resistance 7,330 / 7,500 / 7,700, support 6,970 / 6,830 / 6,700. Flow stayed bullish with long-dated put sales in dipped semis, while memory names saw longer-term bearish positioning. No portfolio changes.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-02T14:30:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-02-desk-blitz",
+      "section": "options-flow",
+      "title": "Desk morning brief 12/2",
+      "summary": "Futures slightly lower as tech gives back gains after beat-and-raise reports from Credo, Mongo, Okta and Marvell drew negative reactions; commodities strong for a second day on energy and silver, VIX back under 20. ES consolidating near the 7,400 50% retracement; SPY running into the 740 call wall. Europe higher on industrials and commodities; Asia mostly higher on semis. On tap: ADP, EIA oil inventories, ECB's Lagarde, earnings from CRM and SNOW; jobs report Friday.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-02T06:37:00-06:00",
+      "sourceLabel": "Desk"
+    },
     {
       "id": "2026-12-01-crcl-flow",
       "section": "options-flow",
