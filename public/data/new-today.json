@@ -2,8 +2,26 @@
   "timeZone": "America/Chicago",
   "dayStartsAt": "00:00",
   "dayStart": "2026-12-02T00:00:00-06:00",
-  "updatedAt": "2026-12-02T23:59:00-06:00",
+  "updatedAt": "2026-12-03T06:30:00-06:00",
   "items": [
+    {
+      "id": "2026-12-02-teva-spotlight",
+      "section": "options-flow",
+      "title": "TEVA Spotlight: long January $40 calls on the dip",
+      "summary": "Long January $40 calls at $2 or better (debit $2) with shares near $40, a 6-week window. Stock stop $36, stock target $47; profit zone is TEVA above $42 at January OpEx. Shares pulled back to the 21-week average and the 38.2% retracement after a +28% year, and $41 is the level to clear. Cheap at about 13x earnings with consensus looking for 50%+ EPS growth next year; 2027 drug pricing changes and Q4 revenue dip are the watch items.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-02T21:48:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-02-lii-flow",
+      "section": "options-flow",
+      "title": "LII ($$): 750 January $380 calls bought on thin open interest",
+      "summary": "750 January $380 calls bought to open at $7.50 to $8 on 12/2 in a strike with very little prior open interest. Spot $354, down 27% YTD and far below the 2024 peak near $675; shares are basing under the 200-week average with a bullish daily RSI divergence and still need a first close above the 55-day in a long time. Cheap near ten-year lows (about 15x earnings) but two straight operating misses and 8% short interest. Desk lean: valuation is attractive and a takeover is an upside tail; prefer waiting for the 55-day reclaim. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-02T21:47:00-06:00",
+      "sourceLabel": "Desk"
+    },
     {
       "id": "2026-12-02-panw-flow",
       "section": "options-flow",
