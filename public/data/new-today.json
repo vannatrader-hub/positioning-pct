@@ -1,9 +1,45 @@
 {
   "timeZone": "America/Chicago",
   "dayStartsAt": "00:00",
-  "dayStart": "2026-12-02T00:00:00-06:00",
-  "updatedAt": "2026-12-03T06:30:00-06:00",
+  "dayStart": "2026-12-03T00:00:00-06:00",
+  "updatedAt": "2026-12-04T00:05:00-06:00",
   "items": [
+    {
+      "id": "2026-12-03-dpz-flow",
+      "section": "options-flow",
+      "title": "DPZ ($$): long-dated calls bought on a base near $356",
+      "summary": "Large January 2029 $340 call purchase on 11/5 (about $4M), plus earlier January 2028 and December 2028 call buys that are now well in the money. Shares held the 21-day and year-to-date VWAP support this week above the 200-day after a base-building October. Desk lean: patient long-term bullish; calls on pullbacks to support fit best. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-03T21:01:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-03-avgo-flow",
+      "section": "options-flow",
+      "title": "AVGO ($$): January 2028 calls bought, put sales below",
+      "summary": "2,500 January 2028 $380 calls bought 11/25 (~$9.5M) and 6,750 February $320 calls bought 11/12, with long-dated put sales in May 2027 and January 2029 strikes. Spot $344, flat YTD after a bounce off the 11/25 low and back above the 50-day; the 200-day near $367 is next resistance. Desk lean: bullish on AI networking demand; reclaiming the 200-day is the tell. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-03T17:14:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-03-nvo-flow",
+      "section": "options-flow",
+      "title": "NVO ($$): long-dated put sales build near $42",
+      "summary": "Put sellers active since November: 3,000 June 2027 $45 puts (~$2.1M), 1,150 June 2027 $42.50 and 800 June 2028 $35. Spot $41.60, back above the 50-day and just under the 200-day near $42.55; $44.82 is the September high to clear. Cheap at about 11x earnings after a down year. Desk lean: bullish to neutral; premium sellers are happy to own it lower. $$ Featured.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-03T17:14:00-06:00",
+      "sourceLabel": "Desk"
+    },
+    {
+      "id": "2026-12-03-desk-recap",
+      "section": "options-flow",
+      "title": "Desk market wrap 12/3",
+      "summary": "Split tape: futures opened sharply lower with VIX jumping back above 21, as cyber-security and quantum names rallied on encryption headlines while crypto-linked stocks were sold hard. Leaders were cyber, quantum and semis; laggards were advertising, med-tech and packaged food. Bearish option activity showed up in names like COIN, JPM and INTC. No portfolio changes.",
+      "href": "options-flow/",
+      "publishedAt": "2026-12-03T14:30:00-06:00",
+      "sourceLabel": "Desk"
+    },
     {
       "id": "2026-12-02-teva-spotlight",
       "section": "options-flow",
