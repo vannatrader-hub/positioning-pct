@@ -44,7 +44,9 @@ function patternOf(raw) {
     .map((part) => (part === "|" ? "\\s?" : /^\s+$/.test(part) ? "\\s*" : escape(part)))
     .join("");
   const name = display(raw);
-  return new RegExp(raw.startsWith("~") || name.length <= 3 || /^[a-z ]+$/.test(name) ? `\\b${body}\\b` : body, "i");
+  /* "~" names are ordinary-word prefixes: also catch plural and Master; -ish forms still pass. */
+  if (raw.startsWith("~")) return new RegExp(`\\b${body}(?:s|master)?\\b`, "i");
+  return new RegExp(name.length <= 3 || /^[a-z ]+$/.test(name) ? `\\b${body}\\b` : body, "i");
 }
 
 const listOf = (encoded) =>
