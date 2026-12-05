@@ -6,8 +6,9 @@
  * an index over what is already committed, grouped by ISO week.
  */
 
+import { onDeskReady } from "./when-mounted.js";
 import { isoWeek, isoWeekRange } from "./iso-week.js";
-import { NT_SECTIONS, ctTime, deskDay } from "./new-today-window.js";
+import { PUBLIC_NT_SECTIONS, ctTime, deskDay, publicDeskItems, shownSource } from "./new-today-window.js";
 import { CANON, WEEKS, buildReading } from "./readings.js";
 
 const BASE = import.meta.env?.BASE_URL ?? "/";
@@ -20,7 +21,6 @@ const LEVELS = [
   ["mid", "mid"],
   ["crowded", "crowded"],
 ];
-const PRESS = ["W", "SJ"].join("");
 
 export function longDay(iso) {
   const [year, month, day] = iso.split("-").map(Number);
@@ -34,10 +34,9 @@ function dateTokens(iso) {
   return [iso, `${MONTHS[month - 1].toLowerCase()} ${day}`, `${MONTHS_LONG[month - 1]} ${day}`, `${month}/${day}`, `${month}/${day}/${year}`, weekday, week.toLowerCase(), week.slice(5).toLowerCase()].join(" ");
 }
 
-/** Public label for a New Today source. Press labels read as a press note. */
+/** Public label for a New Today source: approved labels as filed, anything else as Desk. */
 export function displaySource(label) {
-  if (!label) return "Desk";
-  return label === PRESS ? "Press note" : label;
+  return shownSource(label);
 }
 
 /**
@@ -87,7 +86,7 @@ function weekEntry(week, at, pack, house) {
 /** New Today grouped into desk days, newest first. */
 export function newTodayDays(items) {
   const byDay = new Map();
-  for (const item of items ?? []) {
+  for (const item of publicDeskItems(items)) {
     const day = deskDay(item.publishedAt);
     if (!day) continue;
     if (!byDay.has(day)) byDay.set(day, []);
@@ -97,7 +96,7 @@ export function newTodayDays(items) {
     .sort(([a], [b]) => b.localeCompare(a))
     .map(([day, list]) => {
       const sorted = [...list].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-      const sections = NT_SECTIONS.map((section) => [section.title, sorted.filter((item) => item.section === section.id).length]).filter(([, count]) => count);
+      const sections = PUBLIC_NT_SECTIONS.map((section) => [section.title, sorted.filter((item) => item.section === section.id).length]).filter(([, count]) => count);
       return {
         kind: "day",
         date: day,
@@ -108,7 +107,7 @@ export function newTodayDays(items) {
         items: sorted.map((item) => ({
           id: item.id,
           time: ctTime(item.publishedAt),
-          section: NT_SECTIONS.find((section) => section.id === item.section)?.title ?? item.section,
+          section: PUBLIC_NT_SECTIONS.find((section) => section.id === item.section)?.title ?? item.section,
           source: displaySource(item.sourceLabel),
           title: item.title,
           summary: item.summary ?? "",
@@ -312,7 +311,7 @@ async function load(root) {
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("vault-open", () => {
+  onDeskReady(() => {
     const root = document.getElementById("archive");
     if (!root || root.dataset.ready === "1") return;
     root.dataset.ready = "1";

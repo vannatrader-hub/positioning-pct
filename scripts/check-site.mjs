@@ -18,9 +18,28 @@ import { VAULT_ALLOWLIST, isAllowlisted } from "../src/vault-allowlist.js";
 import { FAMILY_ALLOWLIST, FAMILY_ENTRY } from "../src/family-allowlist.js";
 import { PRODUCT_FEEDS } from "../src/product-feeds.js";
 import { PUBLIC_DESK, checkPublicLayer } from "./check-public-layer.mjs";
+import { LIVE_STAGE, STAGE_1_HELD_DIST, STAGE_2_REMOVALS } from "./live-stage.mjs";
+import { findChrome, printsMissing } from "./prints-missing.mjs";
+
+/** A Family site URL, a URL or link constant that names Family, or a netlify.app host; "" when clean. */
+function offsiteLeak(text) {
+  const hit =
+    text.match(/[\w-]+\.netlify\.app/i) ??
+    text.match(/https?:\/\/[^\s"'`<>)]*(?:family|m4c8q)/i) ??
+    text.match(/\b[A-Za-z_$]*family[A-Za-z_$]*(?:url|href|link|site|domain|host)[A-Za-z_$]*\b/i) ??
+    text.match(/\b[A-Za-z_$]*(?:url|href|link|site|domain|host)[A-Za-z_$]*family[A-Za-z_$]*\b/i);
+  return hit?.[0] ?? "";
+}
+{
+  const fam = ["fam", "ily"].join("");
+  const probes = [`const ${fam.toUpperCase()}_SITE_URL = 'x'`, `export const ${fam}Link = '/'`, `href="https://pct-${fam}.example.com/"`, `x.${["net", "lify"].join("")}.app`];
+  for (const probe of probes) assert(offsiteLeak(probe), `the Family URL scan catches ${probe}`);
+}
+assert(!offsiteLeak("isFamilySurface data-family-entry Family site"), "the Family URL scan leaves the Family surface flag alone");
+
 import { checkTheme } from "./check-theme.mjs";
 import { errorCopy, nextStep } from "../src/vault-signin.js";
-import { NT_SECTIONS, PUBLIC_NT_SECTIONS, SOURCE_LABELS, catchUpChip, catchUpCountText, catchUpDays, catchUpRange, catchUpSummary, catchUpWindowLabel, dayRelation, deskDay, deskDayStart, deskStateUrl, deskWindow, earlierState, emptyDeskMessage, feedLine, isMondayCatchUp, itemsForDay, laterState, priorWindowWord, publicDeskItems, readDeskState, rowDayLabel, usesSinceFriday, visibleDeskItems, windowLabel, yesterdayNote } from "../src/new-today-window.js";
+import { NT_SECTIONS, PUBLIC_NT_SECTIONS, SOURCE_LABELS, shownSource, catchUpChip, catchUpCountText, catchUpDays, catchUpRange, catchUpSummary, catchUpWindowLabel, dayRelation, deskDay, deskDayStart, deskStateUrl, deskWindow, earlierState, emptyDeskMessage, feedLine, isMondayCatchUp, itemsForDay, laterState, priorWindowWord, publicDeskItems, readDeskState, rowDayLabel, usesSinceFriday, visibleDeskItems, windowLabel, yesterdayNote } from "../src/new-today-window.js";
 import { itemFromSoftCrowded, itemFromVolStress, planNewToday, runSelfTest, scrubCopy } from "./new-today-pack.mjs";
 import { BUY_LINE, CROWDED_PCTILE, DEFAULT_MONTHS, MAX_MONTHS, PCT_RAILS, RANGES, SOFT_PCTILE, averageCrosses, averageOf, breadthRead, bucketPctile, dayChange, dualAveragePeriods, dualAverageRead, dualAverageStatus, isPublicChipSurface, monthsBack, percentileRank, pctileOrdinal, pctileRead, sma as breadthSma, summationChip, summationDetail, summationStatusLine, windowStart as breadthWindowStart } from "../src/breadth.js";
 import { CSR_PARAMS, biasOf, csrPanel, csrSeries, cycleOf, panelText, regimeOf as csrRegimeOf, zColor } from "../src/csr.js";
@@ -359,7 +378,7 @@ assert(!/bbb|aa\b/i.test(pulse.credit.legs.map((leg) => leg.label).join(" ")), "
   const pulseRenderJs = readFileSync(join(root, "src/pulse-render.js"), "utf8");
   assert(pulseRenderJs.includes("export function setFinancialsSource") && !pulseRenderJs.includes("vault-basis") && !pulseRenderJs.includes("prints.json"), "the public renderer never names the Vault prints");
   const vaultPackJs = readFileSync(join(root, "src/vault-pack.js"), "utf8");
-  assert(/classList\.contains\("is-vault"\)\) setFinancialsSource\(\(\) => packFinancials\)/.test(vaultPackJs) && vaultPackJs.includes("settleFinancials(wanted ? filedFinancials(week) : loadPrints().then(financialsOf))"), "the Vault page feeds the bull case from the current print, or the filed week on screen");
+  assert(/classList\.contains\("is-vault"\)\) setFinancialsSource\(\(\) => packFinancials\)/.test(vaultPackJs) && /settleFinancials\(pub \? null : wanted \? filedFinancials\(week\) : printFinancials\(\)\)/.test(vaultPackJs), "the Desk research pack feeds the bull case from the current print, or the filed week on screen; the public page never asks for the print");
   assert((vaultPackJs.match(/\}prints\.json/g) ?? []).length === 1 && /prints \?\?= fetch\(/.test(vaultPackJs) && vaultPackJs.includes("await loadPrints()"), "the Vault page fetches prints.json once and shares it");
   const filedWant = { "2026-10-16": "Financials are at the 22nd on the Oct 16 filed pack, extreme soft.", "2026-10-23": "Financials are at the 18th on the Oct 23 filed pack, extreme soft.", "2026-10-30": "Financials are at the 18th in the W44 pack (carried forward from Oct 23), extreme soft." };
   for (const [day, want] of Object.entries(filedWant)) {
@@ -943,6 +962,12 @@ for (const item of nt.items ?? []) {
   }
   if (item.href && /^https?:/.test(item.href)) assert(/^https:\/\//.test(item.href), `${where} external link uses https`);
 }
+for (const label of SOURCE_LABELS) assert(shownSource(label) === label, `approved source ${label} shows as filed`);
+for (const label of ["Some Outlet", "", undefined, null, "jpm", ["W", "SJ"].join("")]) assert(shownSource(label) === "Desk", `unapproved source ${JSON.stringify(label)} shows as Desk`);
+{
+  const ntJs = readFileSync(join(root, "src/new-today.js"), "utf8");
+  assert(ntJs.includes("const source = shownSource(item.sourceLabel);") && !/el\("span", `house[^;]*item\.sourceLabel\)\)/.test(ntJs), "New Today rows show the source through shownSource");
+}
 const ntNewest = [...(nt.items ?? [])].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0];
 if (ntNewest) assert(deskDay(ntNewest.publishedAt) === deskDay(nt.dayStart), "new-today.json dayStart is the desk day of the newest item");
 assert(itemsForDay(nt.items ?? [], "2026-10-28").length === 0, "Oct 28 desk day rolled off the eight-day New Today window");
@@ -1344,33 +1369,35 @@ assert(JSON.stringify(ntSorted) === JSON.stringify([...ntSorted].sort((a, b) => 
 
 const nav = /<nav class="nav" aria-label="Pages">[\s\S]*?<\/nav>/;
 const dashboardPages = ["desk/index.html", "positioning/index.html", "positioning/desk/index.html", "positioning/charts/index.html", "positioning/ideas/index.html", "vol/index.html", "spx-levels/index.html", "new-today/index.html"];
+/* Former Vault research, now public under Desk research. URLs stay under /vault/. */
 const vaultSurface = {
-  "vault/index.html": { dashboard: "../", vault: "./" },
-  "vault/soft-crowded/index.html": { dashboard: "../../", vault: "../" },
-  "vault/vol-credit-momentum/index.html": { dashboard: "../../", vault: "../" },
-  "vault/portfolio/index.html": { dashboard: "../../", vault: "../" },
-  "vault/archive/index.html": { dashboard: "../../", vault: "../" },
-  "vault/new-today/index.html": { dashboard: "../../", vault: "../" },
+  "vault/index.html": { dashboard: "../desk/", vault: "./" },
+  "vault/soft-crowded/index.html": { dashboard: "../../desk/", vault: "../" },
+  "vault/vol-credit-momentum/index.html": { dashboard: "../../desk/", vault: "../" },
+  "vault/archive/index.html": { dashboard: "../../desk/", vault: "../" },
 };
-const flowSurface = {
+/* Stage 2 holds: still gated, unlinked from public pages, deleted with the Family cutover. */
+const heldSurface = {
+  "vault/portfolio/index.html": { dashboard: "../../", vault: "../" },
   "options-flow/index.html": { dashboard: "../", vault: "../vault/" },
   "options-flow/dollar/index.html": { dashboard: "../../", vault: "../../vault/" },
   "options-flow/spotlights/index.html": { dashboard: "../../", vault: "../../vault/" },
   "options-flow/scorecard/index.html": { dashboard: "../../", vault: "../../vault/" },
 };
-const publicPages = [...dashboardPages, ...Object.keys(vaultSurface), ...Object.keys(flowSurface), "coming-soon/index.html"];
-for (const file of publicPages) {
+const flowSurface = Object.fromEntries(Object.entries(heldSurface).filter(([file]) => file.startsWith("options-flow/")));
+const redirectPages = ["vault/new-today/index.html"];
+const publicPages = [...dashboardPages, ...Object.keys(vaultSurface)];
+const heldPages = Object.keys(heldSurface);
+for (const file of [...publicPages, ...heldPages]) {
   if (file === PUBLIC_DESK) continue;
   const html = readFileSync(join(root, file), "utf8");
   const order = [...(html.match(nav)?.[0] ?? "").matchAll(/>(Positioning|Options Flow|Desk wall|New Today|Portfolio)</g)].map((m) => m[1]);
-  const expectedPublic = '["Positioning","Desk wall","New Today"]';
-  const expectedVault = '["Positioning","Options Flow","Portfolio","Desk wall"]';
-  const expected = file.startsWith("vault/") || file.startsWith("options-flow/") || file.startsWith("coming-soon/") ? expectedVault : expectedPublic;
+  const expected = heldSurface[file] ? '["Positioning","Options Flow","Portfolio","Desk wall"]' : vaultSurface[file] ? '["Positioning","Desk wall"]' : '["Positioning","Desk wall","New Today"]';
   assert(JSON.stringify(order) === expected, `${file} nav order ${order}, expected ${expected}`);
 }
 
 const surfaceNav = /<nav class="surface" aria-label="Surface">([\s\S]*?)<\/nav>/;
-for (const file of publicPages) {
+for (const file of [...publicPages, ...heldPages]) {
   if (file === PUBLIC_DESK) continue;
   const html = readFileSync(join(root, file), "utf8");
   const topbar = html.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] ?? "";
@@ -1380,20 +1407,34 @@ for (const file of publicPages) {
     current: /class="is-current"/.test(attrs) && /aria-current="(page|true)"/.test(attrs),
   }));
   const where = `${file} surface switcher`;
-  assert(JSON.stringify(links.map((link) => link.label)) === '["Dashboard","Vault"]', `${where} reads Dashboard | Vault, got ${links.map((link) => link.label)}`);
+  const second = heldSurface[file] ? "Vault" : "Desk research";
+  assert(JSON.stringify(links.map((link) => link.label)) === JSON.stringify(["Dashboard", second]), `${where} reads Dashboard | ${second}, got ${links.map((link) => link.label)}`);
   assert(!/insight/i.test(links.map((link) => link.label).join(" ")), `${where} does not name Insight`);
   if (links.length !== 2) continue;
   const [dashboard, vault] = links;
-  const vaultLinks = vaultSurface[file] || flowSurface[file];
-  const isVault = Boolean(vaultLinks) || file.startsWith("coming-soon/");
-  assert(dashboard.current === !isVault && vault.current === isVault, `${where} marks ${isVault ? "Vault" : "Dashboard"} as current`);
-  if (vaultSurface[file] || flowSurface[file]) {
-    assert(dashboard.href === vaultLinks.dashboard && vault.href === vaultLinks.vault, `${where} Dashboard ${dashboard.href} Vault ${vault.href}`);
+  const vaultLinks = vaultSurface[file] || heldSurface[file];
+  const isVault = Boolean(vaultLinks);
+  assert(dashboard.current === !isVault && vault.current === isVault, `${where} marks ${isVault ? second : "Dashboard"} as current`);
+  if (vaultLinks) {
+    assert(dashboard.href === vaultLinks.dashboard && vault.href === vaultLinks.vault, `${where} Dashboard ${dashboard.href} Desk research ${vault.href}`);
   } else {
     assert(/^(\.\.\/)+desk\/$/.test(dashboard.href), `${where} Dashboard links to /desk/, got ${dashboard.href}`);
-    assert(vault.href === `${dashboard.href.replace(/desk\/$/, "")}vault/`, `${where} Vault links to /vault/, got ${vault.href}`);
+    assert(vault.href === `${dashboard.href.replace(/desk\/$/, "")}vault/`, `${where} Desk research links to /vault/, got ${vault.href}`);
   }
 }
+for (const file of publicPages) {
+  if (file === PUBLIC_DESK) continue;
+  const html = readFileSync(join(root, file), "utf8");
+  for (const held of ["options-flow/", "portfolio/", "coming-soon/", "vault/new-today/"]) {
+    assert(!new RegExp(`href="[^"]*${held}`).test(html), `${file} links ${held}, which is off the public site`);
+  }
+}
+for (const file of redirectPages) {
+  const html = readFileSync(join(root, file), "utf8");
+  assert(html.includes('http-equiv="refresh" content="0; url=../../new-today/"') && html.includes('location.replace("../../new-today/"'), `${file} redirects to the public New Today`);
+  assert(!/<script[^>]+src=/.test(html), `${file} loads no module`);
+}
+assert(!existsSync(join(root, "coming-soon")) && !viteConfig.includes("coming-soon/"), "the Coming soon upsell page is gone");
 const home = readFileSync(join(root, PUBLIC_DESK), "utf8");
 assert(!home.includes('class="phase"'), "the Desk topbar has no phase badge");
 for (const file of dashboardPages) {
@@ -1403,22 +1444,17 @@ for (const file of dashboardPages) {
 
 const vaultPage = readFileSync(join(root, "vault/index.html"), "utf8");
 assert(viteConfig.includes('"vault/index.html"'), "vite builds vault/index.html");
-assert(vaultPage.includes('<body class="is-vault">'), "Vault page carries the Vault theme");
-assert(css.includes(".is-vault {"), "stylesheet scopes Vault theme tokens under .is-vault");
+assert(vaultPage.includes('<body class="is-vault">'), "Desk research keeps its gold accent");
+assert(css.includes(".is-vault {"), "stylesheet scopes the Desk research accent under .is-vault");
 assert(dashboardPages.every((file) => !readFileSync(join(root, file), "utf8").includes("is-vault")), "Dashboard pages stay on the light theme");
-assert(/<h1>Vault/.test(vaultPage), "Vault hero");
-assert((vaultPage.match(/class="tile vault-tile"/g) ?? []).length === 3, "Vault shows three preview tiles");
-for (const href of ["../coming-soon/#live-pulls", "../coming-soon/#alerts", "../coming-soon/#sizing"]) {
-  assert(vaultPage.includes(`class="tile vault-tile" href="${href}"`), `Vault preview tile links to ${href}`);
-}
-assert(viteConfig.includes('"coming-soon/index.html"'), "vite builds the coming-soon notes");
-assert(!/checkout/i.test(vaultPage), "Vault has no checkout");
+assert(/<h1>Desk research/.test(vaultPage), "Desk research hero");
+assert(!/vault-tile|coming-soon/.test(vaultPage), "Desk research has no Coming soon tiles");
+assert(!/checkout/i.test(vaultPage), "Desk research has no checkout");
 const vaultTopbar = vaultPage.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] ?? "";
-assert(!/on the desk|nav-tag/i.test(vaultTopbar), "Vault topbar drops the On the Desk label");
+assert(!/on the desk|nav-tag/i.test(vaultTopbar), "Desk research topbar drops the On the Desk label");
 const vaultFooter = vaultPage.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
-assert(vaultFooter.includes('<p class="foot-note">Vault · by invitation.</p>'), "Vault footer reads Vault · by invitation.");
-assert(!/opening later/i.test(vaultTopbar + vaultFooter), "Vault chrome no longer says opening later");
-
+assert(vaultFooter.includes('<p class="foot-note">Desk research · public reading.</p>'), "Desk research footer reads Desk research · public reading.");
+assert(!/opening later/i.test(vaultTopbar + vaultFooter), "Desk research chrome no longer says opening later");
 
 const monetization = /\b(free|paid|premium|subscri\w*|paywall\w*|upgrad\w*|trials?|pric(e|es|ed|ing)|members?hips?|unlock\w*)\b/i;
 const chromeCopy = [
@@ -1444,42 +1480,33 @@ const hubScript = readFileSync(join(root, "src/options-flow-hub.js"), "utf8").ma
 const hubHit = hubScript.find((text) => monetization.test(text));
 assert(!hubHit, `src/options-flow-hub.js UI copy says ${hubHit}`);
 
-/* Vault wall: signed-out visitors get a sign-in card; Vault content only renders from an inert template. */
+/* No sign-in wall on public pages: content renders directly, with no gate script, template, or Clerk. */
 const vaultMain = vaultPage.match(/<main id="content">([\s\S]*?)<\/main>/)?.[1] ?? "";
-const vaultTemplate = vaultMain.match(/<template id="vault-content">([\s\S]*?)<\/template>/)?.[1] ?? "";
-const vaultOutside = vaultMain.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "");
-assert(vaultPage.includes('src="/src/vault-gate.js"'), "Vault page runs vault-gate.js");
-assert(/<section class="vault-wall" id="vault-wall" data-state="checking"/.test(vaultOutside), "Vault wall renders by default, before the gate decides");
-assert(/<h1 id="vault-wall-title">Sign in to open Vault<\/h1>/.test(vaultOutside), "Vault wall reads Sign in to open Vault");
-assert(/<input id="wall-email"[^>]*type="email"/.test(vaultOutside), "Vault wall asks for an email");
-assert(/<input id="wall-password"[^>]*type="password"/.test(vaultOutside), "Vault wall asks for a password");
-assert(/<input id="wall-code"[^>]*autocomplete="one-time-code"/.test(vaultOutside), "Vault wall has a code field for the email check");
+for (const file of [...publicPages, ...redirectPages, "404.html"]) {
+  if (file === PUBLIC_DESK) continue;
+  const html = readFileSync(join(root, file), "utf8");
+  assert(!/vault-gate\.js|hub-gate\.js|id="vault-wall"|<template id="vault-content">|id="wall-form"|vault-signout|wall-create/.test(html), `${file} carries no sign-in wall`);
+  assert(!/sign in|sign-in|create account/i.test(html.replace(/<script[\s\S]*?<\/script>/g, "")), `${file} shows no sign-in copy`);
+}
+assert(vaultMain.includes('class="tile vault-pack" href="soft-crowded/"'), "Desk research links to the Soft ↔ Crowded pack");
 assert(
-  /<button class="wall-create-button" id="wall-create" type="button" disabled aria-disabled="true">Create account <span class="badge is-soon">Coming soon<\/span><\/button>/.test(vaultOutside),
-  "Vault wall shows Create account disabled as Coming soon",
+  [...vaultMain.matchAll(/<span class="vault-dash-num">(\d+)<\/span>/g)].map((match) => match[1]).join() === "01,02,03,04",
+  "Desk research dash tiles run 01 through 04",
 );
-assert(!/magic link|sign-in link|email me a link/i.test(vaultOutside), "Vault wall no longer offers email links");
-assert(/<h1>Vault/.test(vaultTemplate) && (vaultTemplate.match(/class="tile vault-tile"/g) ?? []).length === 3, "Vault hero and tiles live in the template");
-assert(vaultTemplate.includes('href="../options-flow/"') && vaultTemplate.includes(">Portfolio</h2>"), "signed-in Vault links Options Flow and Portfolio");
-assert(vaultTemplate.includes('class="tile vault-pack" href="soft-crowded/"'), "signed-in Vault links to the Soft ↔ Crowded pack");
-assert(
-  [...vaultTemplate.matchAll(/<span class="vault-dash-num">(\d+)<\/span>/g)].map((match) => match[1]).join() === "01,02,03,04,05,06",
-  "Vault dash tiles run 01 through 06",
-);
-assert(
-  vaultTemplate.includes('href="new-today/"') && vaultTemplate.includes('data-new-today') && vaultTemplate.includes('data-public="0"'),
-  "signed-in Vault dash has a vault-scope New Today chip linking to /vault/new-today/",
-);
-assert(vaultPage.includes('src="/src/new-today-chip.js"'), "Vault home runs the New Today chip");
-assert(!vaultOutside.includes("soft-crowded"), "the pack link stays inside the signed-in template");
-assert(!vaultOutside.includes("new-today"), "the New Today tile stays inside the signed-in template");
-assert(!/vault-hero|vault-tile|vault-desk|vault-pack|vault-dash/.test(vaultOutside), "no Vault content renders outside the template");
+assert(vaultMain.includes('href="../new-today/"') && vaultMain.includes("data-new-today") && vaultMain.includes('data-public="1"'), "Desk research New Today tile opens the public New Today with the public count");
+assert(vaultPage.includes('src="/src/new-today-chip.js"'), "Desk research home runs the New Today chip");
+for (const name of ["vault-home.js", "vault-archive.js"]) {
+  const text = readFileSync(join(root, "src", name), "utf8");
+  assert(text.includes("onDeskReady(") && !text.includes('"vault-open"'), `src/${name} boots on page load, not on a gate event`);
+}
 const gateSource = readFileSync(join(root, "src/vault-gate.js"), "utf8");
-assert(gateSource.includes("import.meta.env.VITE_CLERK_PUBLISHABLE_KEY"), "Vault gate reads VITE_CLERK_PUBLISHABLE_KEY");
-assert(gateSource.includes('import("@clerk/clerk-js")'), "Vault gate loads Clerk only on demand");
+assert(gateSource.includes("import.meta.env.VITE_CLERK_PUBLISHABLE_KEY"), "held Vault gate reads VITE_CLERK_PUBLISHABLE_KEY until stage 2");
+assert(gateSource.includes('import("@clerk/clerk-js")'), "held Vault gate loads Clerk only on demand");
 assert(!/setActive\(\{[^}]*redirectUrl/.test(gateSource), "setActive stays on this page");
-assert(gateSource.includes('strategy: "password"'), "Vault signs in with email and password");
-assert(gateSource.includes("isAllowlisted(email)"), "Vault checks the allowlist before calling Clerk");
+assert(gateSource.includes("isAllowlisted(email)"), "held Vault gate checks the allowlist before calling Clerk");
+for (const file of heldPages) {
+  assert(readFileSync(join(root, file), "utf8").includes('src="/src/vault-gate.js"'), `${file} stays behind the gate until stage 2`);
+}
 
 /* Allowlist sign-in only: the wall never opens a sign-up, an email link, a transfer, or the waitlist. */
 const signInSource = readFileSync(join(root, "src/vault-signin.js"), "utf8");
@@ -1560,7 +1587,8 @@ assert(readFileSync(join(root, `${FAMILY_ENTRY}/options-flow/scorecard/index.htm
 assert(readFileSync(join(root, `${FAMILY_ENTRY}/new-today/index.html`), "utf8").includes(`data-flow-base="${FAMILY_ENTRY}/options-flow/"`), "private New Today rewrites flow rows into the private entry");
 assert(readFileSync(join(root, "src/new-today.js"), "utf8").includes("dataset.flowBase"), "New Today can retarget flow links");
 const privateGate = readFileSync(join(root, "src/hub-gate.js"), "utf8");
-assert(privateGate.includes("FAMILY_ALLOWLIST") && privateGate.includes("FAMILY_ENTRY") && privateGate.includes('new CustomEvent("vault-open")'), "private gate uses the allowlist and the shared mount event");
+assert(privateGate.includes("FAMILY_ALLOWLIST") && privateGate.includes('new CustomEvent("vault-open")'), "private gate uses the allowlist and the shared mount event");
+assert(!privateGate.includes("FAMILY_ENTRY"), "the shared Hub gate does not name the entry path, so no shared bundle carries it");
 for (const feed of PRODUCT_FEEDS) {
   assert(existsSync(join(root, feed.file)), `shared feed ${feed.id} is missing at ${feed.file}`);
   assert(feed.surfaces.length > 0, `${feed.id} names a product`);
@@ -1590,25 +1618,16 @@ for (const name of readdirSync(join(root, "src"))) {
 assert(page.includes("Soft") && page.includes("Crowded"), "cards render Soft and Crowded labels");
 assert(!page.includes("linear-gradient(90deg, #3"), "no blue-green card fill");
 
-/* Vault SKU1 slice 1: Soft ↔ Crowded pack stays behind the wall and off the Desk. */
+/* Soft ↔ Crowded pack: former Vault research, public under Desk research at /vault/soft-crowded/. */
 assert(viteConfig.includes('"vault/soft-crowded/index.html"'), "vite builds vault/soft-crowded/index.html");
 const packPage = readFileSync(join(root, "vault/soft-crowded/index.html"), "utf8");
-assert(packPage.includes('<body class="is-vault">'), "pack page carries the Vault theme");
-assert(packPage.includes('src="/src/vault-gate.js"') && packPage.includes('src="/src/vault-pack.js"'), "pack page runs the gate and the pack");
+assert(packPage.includes('<body class="is-vault">'), "pack page carries the Desk research accent");
+assert(!packPage.includes("vault-gate.js") && packPage.includes('src="/src/vault-pack.js"'), "pack page runs the pack with no gate");
 assert(/class="lockup" href="\.\.\/\.\.\/"/.test(packPage), "pack lockup links home");
 const packMain = packPage.match(/<main id="content">([\s\S]*?)<\/main>/)?.[1] ?? "";
-const packTemplate = packMain.match(/<template id="vault-content">([\s\S]*?)<\/template>/)?.[1] ?? "";
-const packOutside = packMain.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "");
-assert(/<section class="vault-wall" id="vault-wall" data-state="checking"/.test(packOutside), "pack wall renders before the gate opens");
-assert(/<h1 id="vault-wall-title">Sign in to open Vault<\/h1>/.test(packOutside), "pack wall reads Sign in to open Vault");
-assert(
-  packOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0].replaceAll('href="../../"', 'href="../"') ===
-    vaultOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0],
-  "pack wall is the same sign-in card as the Vault wall",
-);
-assert(packTemplate.includes('id="pack"') && packTemplate.includes('href="#read"') && packTemplate.includes('href="#sectors"') && packTemplate.includes('href="#charts"'), "pack shell lives in the template");
-assert(!/id="pack"|pack-sheet|bucket-grid/.test(packOutside), "pack content does not render outside the template");
-assert(readFileSync(join(root, "src/vault-gate.js"), "utf8").includes('new CustomEvent("vault-open")'), "gate tells the pack when Vault opens");
+assert(packMain.includes('id="pack"') && packMain.includes('href="#read"') && packMain.includes('href="#sectors"') && packMain.includes('href="#charts"'), "pack shell renders on load");
+assert(!packMain.includes("<template") && !packMain.includes("vault-wall"), "pack has no wall and no template");
+assert(packMain.includes('<span class="vault-next-label">More Desk research</span>') && !packMain.includes("portfolio/"), "pack next links stay on Desk research");
 for (const file of [...dashboardPages, "404.html", "index.html"]) {
   assert(!readFileSync(join(root, file), "utf8").includes("soft-crowded"), `${file} links into the Vault pack`);
 }
@@ -2134,6 +2153,37 @@ for (const file of ["public/data/vault/soft-crowded/prints.json", "src/vault-bas
       const leak = vaultSectorLeak(readFileSync(path, "utf8"));
       assert(!leak, `public ${rel(path)} carries Vault sector data: ${leak}`);
     }
+    for (const path of builtFiles) {
+      const text = readFileSync(path, "utf8");
+      const leak = offsiteLeak(text);
+      assert(!leak, `built ${rel(path)} names ${leak}`);
+      const held = LIVE_STAGE === "1" && STAGE_1_HELD_DIST.some((prefix) => rel(path).startsWith(prefix));
+      if (!held) assert(!/m4c8q/i.test(text), `built ${rel(path)} hard-codes the Family entry path`);
+    }
+    if (process.env.SKIP_BROWSER_CHECK === "1") {
+      console.log("skipped the prints-missing browser check (SKIP_BROWSER_CHECK=1)");
+    } else {
+      try {
+        for (const result of await printsMissing(outDir)) {
+          const where = `${result.path} with prints.json missing`;
+          assert(!result.uncaught.length, `${where} throws: ${result.uncaught.join(" | ")}`);
+          assert(result.page?.ready === "1" && result.page.children > 0 && !result.page.failed, `${where} renders the pack, got ${JSON.stringify(result.page)}`);
+          if (result.path === "positioning/ideas/") {
+            assert(!result.printsRequests.length, `${where} requests ${result.printsRequests.join(", ")}`);
+            assert(!result.consoleErrors.length, `${where} logs ${result.consoleErrors.join(" | ")}`);
+          }
+        }
+      } catch (error) {
+        assert(false, `prints-missing browser check could not run: ${error.message}`);
+      }
+    }
+    if (LIVE_STAGE === "2") {
+      assert(!existsSync(join(outDir, "m4c8q")), "stage 2: /m4c8q/ is not built, so it is a plain 404");
+      for (const path of builtFiles) {
+        const hit = readFileSync(path, "utf8").match(/clerk|m4c8q|allowlist/i);
+        assert(!hit, `stage 2: built ${rel(path)} carries "${hit?.[0]}"`);
+      }
+    }
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
@@ -2144,26 +2194,16 @@ const wallFile = "vault/vol-credit-momentum/index.html";
 assert(viteConfig.includes(`"${wallFile}"`), `vite builds ${wallFile}`);
 const wallPage = readFileSync(join(root, wallFile), "utf8");
 assert(wallPage.includes('<body class="is-vault">'), "wall page carries the Vault theme");
-assert(wallPage.includes('src="/src/vault-gate.js"') && wallPage.includes('src="/src/vault-wall.js"'), "wall page runs the gate and the wall");
+assert(!wallPage.includes("vault-gate.js") && wallPage.includes('src="/src/vault-wall.js"'), "wall page runs the wall with no gate");
 assert(/class="lockup" href="\.\.\/\.\.\/"/.test(wallPage), "wall lockup links home");
-const wallMain = wallPage.match(/<main id="content">([\s\S]*?)<\/main>/)?.[1] ?? "";
-const wallTemplate = wallMain.match(/<template id="vault-content">([\s\S]*?)<\/template>/)?.[1] ?? "";
-const wallOutside = wallMain.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "");
-assert(/<section class="vault-wall" id="vault-wall" data-state="checking"/.test(wallOutside), "wall page sign-in card renders before the gate opens");
-assert(/<h1 id="vault-wall-title">Sign in to open Vault<\/h1>/.test(wallOutside), "wall page reads Sign in to open Vault");
-assert(
-  wallOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0].replaceAll('href="../../"', 'href="../"') ===
-    vaultOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0],
-  "wall page sign-in card is the same allowlist sign-in card as the Vault",
-);
-assert(!/id="mag7"|mo-pane|wall-grid|wall-slot/.test(wallOutside), "wall content does not render outside the template");
+const wallTemplate = wallPage.match(/<main id="content">([\s\S]*?)<\/main>/)?.[1] ?? "";
+assert(!wallTemplate.includes("<template") && !wallTemplate.includes("vault-wall"), "wall page has no sign-in card and no template");
 const wallOrder = [...wallTemplate.matchAll(/<article class="[^"]*" id="([^"]+)"/g)].map((match) => match[1]);
 assert(JSON.stringify(wallOrder) === '["spot-vol-beta","credit-spread-regime","mag7","nysi","nasi","ncfd","ndtw","ncfi","ncth","nyhl","nyad"]', `wall order ${wallOrder}`);
 for (const id of ["mo-controls", "mo-pane", "mo-plot", "mo-legend", "mo-table", "mo-now", "mo-basis"]) assert(wallTemplate.includes(`id="${id}"`), `MAG7 card keeps #${id}`);
 assert(wallTemplate.includes("Caution +9") && wallTemplate.includes("Stretched −5"), "MAG7 key names the caution and stretched lines");
 assert(wallTemplate.includes("Bullish above +2") && wallTemplate.includes("Bearish below −2"), "MAG7 key names the ±2 signal thresholds");
-assert(vaultTemplate.includes('class="tile vault-pack" href="vol-credit-momentum/"'), "signed-in Vault links to the wall");
-assert(!vaultOutside.includes("vol-credit-momentum"), "the wall link stays inside the signed-in template");
+assert(vaultMain.includes('class="tile vault-pack" href="vol-credit-momentum/"'), "Desk research links to the wall");
 for (const file of [...dashboardPages, "404.html"]) {
   assert(!readFileSync(join(root, file), "utf8").includes("vol-credit-momentum"), `${file} links into the Vault wall`);
 }
@@ -2246,7 +2286,6 @@ for (const stray of ["vault/vol-credit", "vault/vol", "public/data/vault/vol-cre
 }
 
 /* Credit Spread Regime, card 02 on the wall. */
-assert(!/csr-|id="csr-title"/.test(wallOutside), "Credit Spread Regime does not render outside the template");
 const csrCard = wallTemplate.match(/<article class="[^"]*\bcsr-card\b[^"]*" id="credit-spread-regime"[\s\S]*?<\/article>/)?.[0] ?? "";
 assert(csrCard && !/wall-slot|is-soon|Not open yet/.test(csrCard), "Credit Spread Regime is a live card, not a Soon slot");
 for (const id of ["csr-frame", "csr-panel", "csr-legend", "csr-spx", "csr-asof"]) assert(csrCard.includes(`id="${id}"`), `Credit Spread Regime card keeps #${id}`);
@@ -2315,7 +2354,6 @@ assert(csrCss.includes(".csr-panel") && !/backdrop-filter|filter:\s*blur|-webkit
 assert(csrCss.includes("background: var(--p-card)") && csrCss.includes("background: var(--chart-plot)") && csrCss.includes("background: var(--p-fill)") && !/#000\b|#171717|#050608/.test(csrCss), "Credit Spread Regime uses the card and plot tokens, never a black plate");
 
 /* Spot Vol Beta, card 01 on the wall: the gauge first, the desk estimate second, then the daily close line. */
-assert(!/svb-|id="svb-title"/.test(wallOutside), "Spot Vol Beta does not render outside the template");
 const svbCard = wallTemplate.match(/<article class="[^"]*\bsvb-card\b[^"]*" id="spot-vol-beta"[\s\S]*?<\/article>/)?.[0] ?? "";
 assert(svbCard && !/wall-slot|is-soon|Not open yet/.test(svbCard), "Spot Vol Beta is a live card, not a Soon slot");
 for (const id of ["svb-title", "svb-asof", "svb-body", "svb-status"]) assert(svbCard.includes(`id="${id}"`), `Spot Vol Beta card keeps #${id}`);
@@ -2453,7 +2491,7 @@ for (const [name, html] of [
 }
 assert(wallPage.includes('<body class="is-vault">') && !wallPage.includes('data-surface="public"'), "Vault wall is not the public chip surface");
 const familyWall = readFileSync(join(root, "insight/vol/index.html"), "utf8");
-assert(FAMILY_ENTRY === "m4c8q" && familyWall.includes(`data-family-entry="${FAMILY_ENTRY}"`) && familyWall.includes('src="/src/hub-gate.js"') && familyWall.includes('id="vault-content"'), "the gauge stays on the family wall");
+assert(FAMILY_ENTRY === "m4c8q" && familyWall.includes('data-family-entry="hub"') && !familyWall.includes(FAMILY_ENTRY) && familyWall.includes('src="/src/hub-gate.js"') && familyWall.includes('id="vault-content"'), "the gauge stays on the family wall");
 assert(svbJs.includes("isFamilySurface") && svbJs.includes("publicBody") && svbJs.includes("svbDial("), "family renders the gauge and the public card renders the desk number");
 assert(readFileSync(join(root, "positioning/desk/index.html"), "utf8").includes(">Trade Idea</h2>"), "the public desk names Trade Idea");
 assert(!readFileSync(join(root, "positioning/desk/index.html"), "utf8").includes("Study desk"), "Study desk is renamed on the public desk");
@@ -2545,9 +2583,8 @@ for (const [id, label] of [
   assert(wallTemplate.includes(`<article class="pchart is-wide bw-card" id="${id}" data-breadth="${id}"`), `wall carries the ${label} card`);
   assert(wallTemplate.includes(`>${label}</h2>`) && wallTemplate.includes(`<a href="#${id}">${label}</a>`), `wall names ${label} and links it from the subnav`);
 }
-assert(!/data-breadth|bw-card/.test(wallOutside), "breadth cards do not render outside the template");
 assert(!statSync(join(root, "vault/wall"), { throwIfNoEntry: false }) && !viteConfig.includes("vault/wall/"), "breadth lives on the one Vault wall, not a second /vault/wall/ page");
-assert(vaultTemplate.includes("NY · Nasdaq Summation"), "Vault home wall tile names the breadth cards");
+assert(vaultMain.includes("NY · Nasdaq Summation"), "Desk research wall tile names the breadth cards");
 assert(DEFAULT_MONTHS === 12 && MAX_MONTHS === 120 && BUY_LINE === -1000, "wall defaults: 1Y window, 10Y range, −1000 buy line");
 assert(JSON.stringify(RANGES.map((range) => range.label)) === '["3M","6M","1Y","2Y","3Y","5Y","10Y"]', `wall range presets ${RANGES.map((range) => range.label)}`);
 assert(monthsBack("2026-10-29", 12) === "2025-10-29" && monthsBack("2026-03-31", 1) === "2026-02-28", "monthsBack keeps the calendar day");
@@ -2888,17 +2925,11 @@ const bookTemplate = bookMain.match(/<template id="vault-content">([\s\S]*?)<\/t
 const bookOutside = bookMain.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "");
 assert(/<section class="vault-wall" id="vault-wall" data-state="checking"/.test(bookOutside), "portfolio sign-in card renders before the gate opens");
 assert(/<h1 id="vault-wall-title">Sign in to open Vault<\/h1>/.test(bookOutside), "portfolio page reads Sign in to open Vault");
-assert(
-  bookOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0].replaceAll('href="../../"', 'href="../"') ===
-    vaultOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0],
-  "portfolio sign-in card is the same allowlist sign-in card as the Vault",
-);
 assert(bookTemplate.includes('id="journal"') && bookTemplate.includes('aria-current="page">Portfolio'), "portfolio shell lives in the template");
 assert(!bookPage.includes("Every line is a 4,000 ticket") && !bookPage.includes("4,000 ticket on every line"), "portfolio copy does not size every line to 4,000");
 assert(bookTemplate.includes("are 1 contract") && bookTemplate.includes("4,000 ticket"), "portfolio lede states both sizing rules");
 assert(!/id="journal"|pf-table|pf-board/.test(bookOutside), "portfolio content does not render outside the template");
-assert(vaultTemplate.includes('class="tile vault-pack" href="portfolio/"') && vaultTemplate.includes(">Portfolio</h2>"), "signed-in Vault links to Portfolio");
-assert(!vaultOutside.includes("portfolio/"), "the portfolio link stays inside the signed-in template");
+assert(!vaultPage.includes("portfolio/") && !vaultPage.includes(">Portfolio</h2>"), "Desk research does not link the held portfolio page");
 for (const file of [...dashboardPages, "404.html"]) {
   assert(!readFileSync(join(root, file), "utf8").includes("portfolio/"), `${file} links into the Vault portfolio`);
 }
@@ -2929,53 +2960,28 @@ for (const rule of ["@page {", "#pack #read { break-after: page; }", "#pack #cha
   assert(printCss.includes(rule), `pack print keeps ${rule}`);
 }
 
-/* Vault desk-day archive: an index over committed Desk weeks and New Today days, gated, grouped by ISO week. */
+/* Desk-day archive: an index over committed Desk weeks and New Today days, public, grouped by ISO week. */
 const archiveFile = "vault/archive/index.html";
 assert(viteConfig.includes(`"${archiveFile}"`), `vite builds ${archiveFile}`);
 const archivePage = readFileSync(join(root, archiveFile), "utf8");
-assert(archivePage.includes('<body class="is-vault">'), "archive page carries the Vault theme");
-assert(archivePage.includes('src="/src/vault-gate.js"') && archivePage.includes('src="/src/vault-archive.js"'), "archive page runs the gate and the archive");
-const archiveMain = archivePage.match(/<main id="content">([\s\S]*?)<\/main>/)?.[1] ?? "";
-const archiveTemplate = archiveMain.match(/<template id="vault-content">([\s\S]*?)<\/template>/)?.[1] ?? "";
-const archiveOutside = archiveMain.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "");
-assert(
-  archiveOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0].replaceAll('href="../../"', 'href="../"') ===
-    vaultOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0],
-  "archive sign-in card is the same allowlist sign-in card as the Vault",
-);
+assert(archivePage.includes('<body class="is-vault">'), "archive page carries the Desk research accent");
+assert(!archivePage.includes("vault-gate.js") && archivePage.includes('src="/src/vault-archive.js"'), "archive page runs the archive with no gate");
+const archiveTemplate = archivePage.match(/<main id="content">([\s\S]*?)<\/main>/)?.[1] ?? "";
 for (const piece of ['id="archive-search"', 'id="archive-q"', 'data-kind="all"', 'data-kind="pack"', 'data-kind="day"', 'id="archive-count"', 'id="archive"', 'aria-current="page">Desk-day archive']) {
-  assert(archiveTemplate.includes(piece), `archive template has ${piece}`);
+  assert(archiveTemplate.includes(piece), `archive page has ${piece}`);
 }
-assert(!/id="archive|archive-search/.test(archiveOutside), "archive content does not render outside the template");
-assert(vaultTemplate.includes('class="tile vault-pack" href="archive/"') && !vaultOutside.includes("archive/"), "signed-in Vault links to the archive inside the template");
+assert(vaultMain.includes('class="tile vault-pack" href="archive/"'), "Desk research links to the archive");
 for (const file of [...dashboardPages, "404.html"]) {
   const html = readFileSync(join(root, file), "utf8");
-  assert(!html.includes("vault/archive"), `${file} links into the Vault archive`);
-  assert(!html.includes("vault/new-today"), `${file} links into the Vault New Today page`);
+  assert(!html.includes("vault/archive"), `${file} links into the archive`);
+  assert(!html.includes("vault/new-today"), `${file} links into the old Vault New Today page`);
 }
-for (const file of ["vault/soft-crowded/index.html", "vault/vol-credit-momentum/index.html", "vault/portfolio/index.html", "vault/new-today/index.html"]) {
-  assert(readFileSync(join(root, file), "utf8").includes('href="../archive/"'), `${file} links to the archive from the Vault nav`);
+for (const file of ["vault/soft-crowded/index.html", "vault/vol-credit-momentum/index.html", "vault/portfolio/index.html"]) {
+  assert(readFileSync(join(root, file), "utf8").includes('href="../archive/"'), `${file} links to the archive from the Desk research nav`);
 }
-
 const vaultNtFile = "vault/new-today/index.html";
-assert(viteConfig.includes(`"${vaultNtFile}"`), `vite builds ${vaultNtFile}`);
-const vaultNtPage = readFileSync(join(root, vaultNtFile), "utf8");
-assert(vaultNtPage.includes('<body class="is-vault">'), "Vault New Today carries the Vault theme");
-assert(!vaultNtPage.includes('data-surface="public"'), "Vault New Today is not the public surface");
-assert(vaultNtPage.includes('src="/src/vault-gate.js"') && vaultNtPage.includes('src="/src/new-today.js"'), "Vault New Today runs the Vault gate and new-today.js");
-const vaultNtMain = vaultNtPage.match(/<main id="content">([\s\S]*?)<\/main>/)?.[1] ?? "";
-const vaultNtTemplate = vaultNtMain.match(/<template id="vault-content">([\s\S]*?)<\/template>/)?.[1] ?? "";
-const vaultNtOutside = vaultNtMain.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "");
-assert(
-  vaultNtOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0].replaceAll('href="../../"', 'href="../"') ===
-    vaultOutside.match(/<section class="vault-wall"[\s\S]*?<\/section>/)?.[0],
-  "Vault New Today sign-in card is the same allowlist sign-in card as the Vault",
-);
-for (const piece of ['id="nt-body"', 'id="nt-pill"', 'id="nt-fresh"', 'href="#nt-options-flow"', "including Options Flow"]) {
-  assert(vaultNtTemplate.includes(piece), `Vault New Today template has ${piece}`);
-}
-assert(!vaultNtOutside.includes("nt-body") && !vaultNtOutside.includes("nt-options-flow"), "Vault New Today rows stay inside the signed-in template");
-assert(readFileSync(join(root, "src/new-today.js"), "utf8").includes('dataset.surface === "public"'), "New Today only hides Options Flow on the public surface");
+assert(viteConfig.includes(`"${vaultNtFile}"`), `vite builds ${vaultNtFile} as a redirect`);
+assert(readFileSync(join(root, "src/new-today.js"), "utf8").includes('dataset.surface === "public"') || readFileSync(join(root, "src/new-today.js"), "utf8").includes("hasFlow"), "New Today only shows Options Flow when the surface allows it");
 for (const file of Object.keys(vaultSurface)) {
   const ids = [...readFileSync(join(root, file), "utf8").matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
   const repeated = ids.filter((id, at) => ids.indexOf(id) !== at);
@@ -3014,9 +3020,10 @@ const w43 = archiveGroups(filterEntries(archiveEntries, "2026-W43"));
 assert(w43[0]?.entries[0]?.kind === "pack" && w43[0].entries[0].title === "2026-W43 Soft ↔ Crowded" && w43[0].gap === "", "W43 leads with its pack");
 const archivePacks = archiveGroups(filterEntries(archiveEntries, "", "pack"));
 assert(archivePacks.every((group) => group.entries.every((entry) => entry.kind === "pack")) && archivePacks[0].week === "2026-W44", "Soft ↔ Crowded filter lists packs newest first");
-const wordHit = filterEntries(newTodayDays(novDeskFixture), "kkr", "day");
-assert(wordHit.length > 0 && wordHit.every((entry) => entry.items.every((item) => item.text.includes("kkr"))), "a word search cuts a desk day to its matching lines");
-assert(displaySource(["W", "SJ"].join("")) === "Press note" && displaySource("GS") === "GS" && displaySource("") === "Desk", "archive press labels read as a press note");
+const wordHit = filterEntries(newTodayDays(novDeskFixture), "goldman", "day");
+assert(wordHit.length > 0 && wordHit.every((entry) => entry.items.length === 1 && entry.items.every((item) => item.text.includes("goldman"))), "a word search cuts a desk day to its matching lines");
+assert(!newTodayDays(novDeskFixture).some((entry) => entry.items.some((item) => /options-flow/.test(item.href) || item.section === "Options Flow")), "the public archive drops Options Flow rows");
+assert(displaySource(["W", "SJ"].join("")) === "Desk" && displaySource("GS") === "GS" && displaySource("") === "Desk" && displaySource("Some Outlet") === "Desk", "archive shows unapproved source labels as Desk");
 const archiveShown = archiveEntries.flatMap((entry) => [entry.title, entry.label, entry.summary, entry.headline ?? "", ...(entry.items ?? []).flatMap((item) => [item.title, item.summary, item.source])]).join("\n");
 assert(!bannedSource(archiveShown) && !/\bwsj\b/i.test(archiveShown), "archive shows no source names");
 assert(css.includes(".archive-entry") && css.includes(".archive-gap") && css.includes(".archive-items"), "archive styles entries, gaps, and items");
@@ -3095,7 +3102,7 @@ assert(fnBody(breadthJs, "drawCumulative").includes("Cross above") && fnBody(bre
 for (const label of ["Below both MAs", "Between", "Above both"]) {
   assert(readFileSync(join(root, "src/breadth.js"), "utf8").includes(`"${label}"`), `NYHL status helper names ${label}`);
 }
-assert(familyWall.includes(`data-family-entry="${FAMILY_ENTRY}"`) && familyWall.includes('src="/src/vault-breadth.js"'), "Hub vol page keeps the family surface for the full strip");
+assert(familyWall.includes('data-family-entry="hub"') && familyWall.includes('src="/src/vault-breadth.js"'), "Hub vol page keeps the family surface for the full strip");
 assert(wallPage.includes('src="/src/vault-breadth.js"') && !wallPage.includes('data-surface="public"'), "Vault wall stays off the public chip flag");
 
 for (const file of ["src/vault-breadth.js", "src/breadth.js", "scripts/pull-breadth.mjs", "scripts/seed-nasdaq-ma.mjs"]) {
@@ -3121,6 +3128,7 @@ for (const file of viteInputs) {
   assert(boot > -1 && boot < html.indexOf('href="/src/styles.css"'), `${file} sets data-theme before the stylesheet paints`);
   assert(html.includes('if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}'), `${file} first-visit boot is light`);
   assert(!html.includes("prefers-color-scheme"), `${file} boot does not follow the OS color scheme`);
+  if (redirectPages.includes(file)) continue;
   assert(html.includes('<script type="module" src="/src/theme.js"></script>'), `${file} loads the theme toggle`);
   if (!html.includes('class="topbar"')) continue;
   const toggles = html.match(/<div class="theme-toggle" role="group" aria-label="Theme">[\s\S]*?<\/div>/g) ?? [];
@@ -3291,6 +3299,29 @@ checkTheme(assert);
 for (const name of readdirSync(join(root, "scripts/checks")).filter((file) => /^check-.+\.mjs$/.test(file)).sort()) {
   const mod = await import(pathToFileURL(join(root, "scripts/checks", name)).href);
   await mod.run({ assert, root });
+}
+
+
+assert(["1", "2"].includes(LIVE_STAGE), `LIVE_STAGE is 1 or 2, got ${LIVE_STAGE}`);
+{
+  const tracked = spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+  for (const file of tracked) {
+    if (!existsSync(join(root, file)) || ![".html", ".js", ".mjs", ".css", ".json", ".md", ".yml", ".yaml", ".toml", ".txt", ".example", ""].includes(extname(file))) continue;
+    const text = readFileSync(join(root, file), "utf8");
+    const where = offsiteLeak(text);
+    assert(!where, `${file} names ${where}`);
+  }
+  const removed = readFileSync(join(root, "REMOVED_TO_FAMILY.md"), "utf8");
+  const rows = removed.split("\n").filter((line) => /^\| `/.test(line)).map((line) => line.split("|").map((cell) => cell.trim()));
+  assert(rows.length > 0 && rows.every((cells) => ["page", "route", "data", "script", "workflow"].includes(cells[2]) && ["stage 1", "stage 2"].includes(cells[4])), "REMOVED_TO_FAMILY.md rows carry a kind and stage 1 or stage 2");
+  for (const path of STAGE_2_REMOVALS) {
+    assert(rows.some((cells) => cells[4] === "stage 2" && (cells[1] === `\`${path}\`` || cells[1].startsWith(`\`${path}/`))), `REMOVED_TO_FAMILY.md lists ${path} for stage 2`);
+  }
+}
+if (LIVE_STAGE === "2") {
+  for (const path of STAGE_2_REMOVALS) assert(!existsSync(join(root, path)), `stage 2: ${path} is deleted`);
+} else {
+  for (const path of STAGE_2_REMOVALS) assert(existsSync(join(root, path)), `stage 1 keeps ${path} for the Family site until stage 2`);
 }
 
 if (failed) {

@@ -52,7 +52,6 @@ export default defineConfig({
         privateFlowSpotlights: resolve(root, "m4c8q/options-flow/spotlights/index.html"),
         privateFlowScorecard: resolve(root, "m4c8q/options-flow/scorecard/index.html"),
         privateNewToday: resolve(root, "m4c8q/new-today/index.html"),
-        comingSoon: resolve(root, "coming-soon/index.html"),
         notFound: resolve(root, "404.html"),
       },
     },

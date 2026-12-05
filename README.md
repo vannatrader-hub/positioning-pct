@@ -8,19 +8,18 @@ Public sources are bank labels only: JPM, Morgan Stanley, BoA, GS, and a desk co
 
 ## Surfaces
 
-Two surfaces, switched from the `Dashboard | Vault` control in every topbar. `/insight/` only tells the reader the old surface moved, then opens the Dashboard.
+Two surfaces, switched from the `Dashboard | Desk research` control on Desk pages. Both are free and public, with no login. The landing is at `/`; the Dashboard lives at `/desk/`. `/insight/` only tells the reader the old surface moved, then opens the Dashboard.
 
-- Landing (`/`). The public front door and the X bio link: the standing thesis, this week's one-line Desk read (pulled from the latest Soft ↔ Crowded pack only when its ISO week is the current week on the Chicago calendar, otherwise the thesis), up to four public New Today rows, three stamped example cards that open their live sections, and the How to read index. Old Dashboard links (`/#wall`, `/#market-health`, any other Dashboard anchor, and `/insight/`) forward to `/desk/`.
-- How to read (`/how-to-read/`). Seven plain-English chart guides with made-up figures; the Nasdaq pane draws the live `PCT_RAILS`.
-- Dashboard (`/desk/`). Public, no login. Positioning hub, the Soft ↔ Crowded desk, the six charts, trade ideas, a New Today chip, the Market Health Snapshot (a weekly Soft ↔ Crowded color board under the Pulse read), and the vol wall widgets on the page: Vol Stress, Credit Spread Regime, the MAG7 Oscillator, NY and Nasdaq Summation, Nasdaq % stocks above the 5 / 20 / 50 / 200-day averages, NY Highs − Lows, and NY Advance − Decline. The first visit opens in light; the toggle keeps an explicit stored dark choice. Options Flow, Spotlights, and Portfolio are not on this surface. SPX Levels is an unlinked placeholder.
-- Vault (`/vault/`). Behind a sign-in wall. Signed out, the page shows one centered card ("Sign in to open Vault", email and password fields, a disabled "Create account · Coming soon", and a link back to Dashboard) and nothing else. Signed in, it has everything on the Dashboard plus Options Flow (`/options-flow/`, Shopping List, Spotlights, and the scorecard), the Desk mock book (`/vault/portfolio/`), the Soft ↔ Crowded weekly pack (`/vault/soft-crowded/`), the desk-day archive (`/vault/archive/`), and New Today with Options Flow rows (`/vault/new-today/`). The full wall page remains at `/vault/vol-credit-momentum/`. Three preview tiles open short Coming soon notes (`/coming-soon/`). It has its own darker theme scoped under `body.is-vault`. Sign-in is email and password for allowlisted emails only (`src/vault-allowlist.js`), and there is no checkout. See [Vault sign-in](#vault-sign-in).
+- Landing (`/`). The public front door: thesis, this week's Desk read, New Today rows, example cards, and How to read.
+- How to read (`/how-to-read/`). Seven plain-English chart guides.
+- Dashboard (`/desk/`). Positioning hub, the Soft ↔ Crowded desk, the six charts, trade ideas, a New Today chip, the Market Health Snapshot, and the vol wall widgets. Light is the default theme. SPX Levels is an unlinked placeholder.
+- Desk research (`/vault/`, the former Vault; URLs are unchanged). The Soft ↔ Crowded weekly pack with the J.P. Morgan basis and the filed weeks (`/vault/soft-crowded/`), the vol and credit wall (`/vault/vol-credit-momentum/`), and the desk-day archive (`/vault/archive/`). `/vault/new-today/` redirects to the public `/new-today/`. It keeps its gold accent under `body.is-vault`.
 
-**Access model:**
-- `VAULT_ALLOWLIST` (`src/vault-allowlist.js`): Emails that can open Vault, including Options Flow and the mock book.
+Options Flow (`/options-flow/`), the Desk mock book (`/vault/portfolio/`), and the Family pages are moving to the Family site. Until stage 2 of that cutover they still build here behind their old sign-in, linked from no public page. Paid flow / portfolio / analyzer JSON is already gone from Live (#114 / #116). [`REMOVED_TO_FAMILY.md`](REMOVED_TO_FAMILY.md) lists every path and when it goes; `scripts/live-stage.mjs` holds the stage `npm run check` enforces.
 
-Reports, flow files, and the vol wall read one set of files under `public/data/` and the render modules in `src/`. Change a feed once and every page that reads it updates on the next deploy. The book file is read only from Vault. `src/product-feeds.js` is the map. Do not keep a second copy of a feed.
+Reports, flow files, and the vol wall read one set of files under `public/data/` and the render modules in `src/`. Change a feed once and every page that reads it updates on the next deploy. `src/product-feeds.js` is the map. Do not keep a second copy of a feed.
 
-Surface chrome (home, hubs, Vault, 404, and every topbar and footer) never carries monetization words or `$` outside the `$$$` flow mark; `npm run check` enforces this along with the two-surface switcher on every page.
+Surface chrome (home, hubs, Desk research, 404, and every topbar and footer) never carries monetization words or `$` outside the `$$$` flow mark; `npm run check` enforces this along with the two-surface switcher on every page.
 
 ## Pages
 
@@ -207,34 +206,11 @@ npm run preview
 
 Preview serves the production build at http://127.0.0.1:4173/positioning-pct/
 
-## Vault sign-in
+## Held sign-in (until stage 2)
 
-`vault/index.html` renders the wall by default and keeps the Vault content in an inert `<template id="vault-content">`. `src/vault-gate.js` decides what happens next, based on `VITE_CLERK_PUBLISHABLE_KEY` at build time:
+Only the held Options Flow, Portfolio, and Family pages still load a Clerk gate when `VITE_CLERK_PUBLISHABLE_KEY` is set at build time. The publishable key lives only in env and the repository's Actions variables, never in a committed file. No public page loads the gate, Clerk, or the key. Stage 2 deletes the gate, the allowlists, and the Clerk package.
 
-- Key set. Allowlisted emails sign in with email and password through Clerk (`@clerk/clerk-js`, loaded on demand). Everything happens on this page with no redirect, and the wall swaps for the Vault with a quiet "Signed in as … / Sign out" line. `/vault/`, `/vault/soft-crowded/`, `/vault/vol-credit-momentum/`, `/vault/portfolio/`, `/vault/archive/`, and `/vault/new-today/` share the same gate.
-- Key empty. Same card, but sign-in is switched off and the card says so. Clerk is left out of the build entirely.
-
-Rules the wall follows:
-
-- Only emails in `src/vault-allowlist.js` are sent to Clerk. Any other email gets "That email is not on the Vault list" and nothing leaves the browser. To add someone, follow the comment at the top of that file.
-- The wall never signs anyone up. There is no sign-up call, no email link, no sign-up transfer, and no waitlist. **Create account** is shown disabled as **Coming soon**. New people are added as users in the Clerk Dashboard.
-- If Clerk asks for a code on a new device (`needs_client_trust`) or a second step (`needs_second_factor`), the same card asks for the 6-digit code from the email (or an authenticator app).
-- **Set or reset password** sends a 6-digit code to an allowlisted email and sets a new password on the same card. Use it when an account has no password yet.
-
-To set this up with Clerk's Hobby plan (no cost, up to 50,000 monthly retained users):
-
-1. Create an application at [dashboard.clerk.com](https://dashboard.clerk.com) with **Email** as the identifier and **Password** turned on.
-2. Under **Restrictions**, set sign-up to **Restricted** and add allowlisted emails, so Clerk itself refuses new accounts.
-3. Create each Vault user under **Users → Create user** (email and password), or set a password on an existing user from that user's page.
-4. Copy the publishable key from **API keys**. Locally: `cp .env.example .env.local`, paste it into `VITE_CLERK_PUBLISHABLE_KEY`, and restart `npm run dev`. `.env.local` is git-ignored.
-5. For GitHub Pages: **Settings → Secrets and variables → Actions → Variables → New repository variable**, name `VITE_CLERK_PUBLISHABLE_KEY`. The Pages workflow passes it to the build. Re-run **Deploy to GitHub Pages**.
-6. Keep `https://vannatrader-hub.github.io/positioning-pct/vault/`, `https://vannatrader-hub.github.io/positioning-pct/vault/soft-crowded/`, `https://vannatrader-hub.github.io/positioning-pct/vault/vol-credit-momentum/`, `https://vannatrader-hub.github.io/positioning-pct/vault/portfolio/`, `https://vannatrader-hub.github.io/positioning-pct/vault/archive/`, and `https://vannatrader-hub.github.io/positioning-pct/vault/new-today/` in the Clerk allowed origins and redirect URLs. Password sign-in does not redirect, but sign-out and any later SSO do.
-
-Password sign-in replaced the magic link because a link has to come back through a redirect. On `github.io` the development instance keeps the session in the dev-browser token (`__clerk_db_jwt`), and links opened in another browser, or a new email that Clerk turned into a sign-up transfer, left Vault on the signed-out wall.
-
-A publishable key is meant to ship in browser code, but it still lives only in env and repo settings, never in a committed file. Clerk secret keys (`sk_…`) are never needed by this site. Clerk production instances need a domain you own; on `github.io`, use the development instance key until the site moves to its own domain.
-
-The gate is a client-side UX lock for GitHub Pages, not access control. The Vault page and its template still ship in the public static build, so anyone can read them from the source or the `dist` files. Before Vault carries anything that must stay private, move hosting to Vercel or Cloudflare (Pages/Workers) and gate Vault on the server (Clerk middleware or an edge check of the session), so Vault HTML, data, and assets are only served to signed-in users and are not part of the public bundle.
+The gate is a client-side UX lock, not access control: anything in the static build is public.
 
 ## GitHub Pages
 

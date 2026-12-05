@@ -2,6 +2,7 @@
  * Vault home: the weekly pack list, latest first, read from the pack index
  * once the gate opens the page.
  */
+import { onDeskReady } from "./when-mounted.js";
 
 const DATA = `${import.meta.env.BASE_URL}data/vault/soft-crowded/index.json`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -52,7 +53,7 @@ async function renderPacks(host) {
   if (fact && latest) fact.textContent = `${latest.title} · ${latest.weekLabel}`;
 }
 
-document.addEventListener("vault-open", () => {
+onDeskReady(() => {
   const host = document.getElementById("vault-pack-weeks");
   if (!host || host.dataset.ready === "1") return;
   host.dataset.ready = "1";
