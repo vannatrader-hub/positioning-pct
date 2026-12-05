@@ -38,6 +38,9 @@
  * America/Chicago desk-day rows, dedupes by id, sorts newest first, and sets
  * updatedAt only when the item list changes. Public labels are Desk, a bank
  * or outlet from SOURCE_LABELS, or X. Copy is scrubbed before it is written.
+ * Options-flow, Spotlight and portfolio rows (isPaidRow) are never written:
+ * flow-watcher posts are withheld, and any such row already in the feed is
+ * dropped on the next pack.
  * Vault-owned ids (vol-stress-*, soft-crowded-*) are refreshed in place when
  * the artifact changes. Watcher rows are append-only. Retention stays wide
  * enough for the shared catch-up window in src/new-today-window.js: today plus
@@ -59,6 +62,14 @@ const DESK_TZ = "America/Chicago";
 const KEEP_DAYS = 8;
 const SECTIONS = new Set(["positioning", "options-flow", "spx", "research"]);
 const OWNED_ID = /(?:^|-)(?:vol-stress|soft-crowded)(?:-|$)/;
+const PAID_SECTION = /options-flow|spotlight|portfolio/i;
+const PAID_HREF = /(?:^|\/)(?:options-flow|spotlights?|portfolio)(?:[/#?]|$)/i;
+
+/** Options-flow, Spotlight and portfolio rows are paid content and never ship in the public feed. */
+export function isPaidRow(item) {
+  if (!item || typeof item !== "object") return false;
+  return PAID_SECTION.test(String(item.section ?? "")) || PAID_HREF.test(String(item.href ?? "")) || /\bspotlight\b|\bportfolio\b/i.test(`${item.id ?? ""} ${item.title ?? ""}`);
+}
 
 /** Longest first so a brand inside a longer token is removed in one pass. */
 const SCRUB_PHRASES = [
@@ -591,8 +602,9 @@ function emptyFeed() {
 
 export function mergeFeed(feed, candidates, now = new Date()) {
   const prior = feed && Array.isArray(feed.items) ? feed : emptyFeed();
-  const incoming = dedupe(candidates.filter(Boolean));
-  const byId = new Map(prior.items.map((item) => [item.id, item]));
+  const incoming = dedupe(candidates.filter((item) => item && !isPaidRow(item)));
+  const dropped = prior.items.filter(isPaidRow);
+  const byId = new Map(prior.items.filter((item) => !isPaidRow(item)).map((item) => [item.id, item]));
   const added = [];
   const updated = [];
   for (const candidate of incoming) {
@@ -629,7 +641,7 @@ export function mergeFeed(feed, candidates, now = new Date()) {
     updatedAt: changed ? chicagoStamp(now) : prior.updatedAt,
     items: kept,
   };
-  return { feed: next, added, updated, pruned, changed };
+  return { feed: next, added, updated, pruned, dropped, changed };
 }
 
 export function resolvePackPaths(options = {}) {
@@ -679,7 +691,8 @@ export function planNewToday(options = {}) {
 
   const freshDays = [deskDay(now), ...(feed.items ?? []).map((item) => deskDay(item.publishedAt)).filter(Boolean)];
   const start = shiftDay(freshDays.sort().at(-1), -(KEEP_DAYS - 1));
-  let candidates = dedupe([...flow.items, ...charts.items, soft, vol, ...closes].filter((item) => within(item, start, now)));
+  if (flow.items.length) gaps.push(`${flow.items.length} flow-post row(s) withheld: options-flow rows never ship in the public feed`);
+  let candidates = dedupe([...charts.items, soft, vol, ...closes].filter((item) => item && within(item, start, now)));
   if (latest?.closed && candidates.some((item) => item.id === `${latest.session}-vol-stress-close`)) {
     candidates = candidates.filter((item) => item.id !== vol?.id);
   }
@@ -725,7 +738,7 @@ export function runSelfTest() {
     ticker: "QQQ",
     kind: "flow",
   });
-  if (!flow || banned(JSON.stringify(flow)) || flow.sourceLabel !== "Desk" || flow.section !== "options-flow") throw new Error("flow post was not made public");
+  if (!flow || banned(JSON.stringify(flow)) || flow.sourceLabel !== "Desk" || flow.section !== "options-flow") throw new Error("flow post did not parse as an options-flow row");
   if (flow.title.toLowerCase().includes("hawk")) throw new Error("flow title kept a banned name");
   const empty = itemsFromChartState("# STATE\n\nWatcher healthy at 2026-10-30T10:45:00-05:00. No new charts.\n");
   if (empty.length) throw new Error("a chart state without a note invented a row");
@@ -742,10 +755,34 @@ export function runSelfTest() {
     rmSync(scratch, { recursive: true, force: true });
   }
   const feed = { timeZone: DESK_TZ, dayStartsAt: "00:00", dayStart: "2026-10-30T00:00:00-05:00", updatedAt: "2026-10-30T06:30:00-05:00", items: [] };
-  const once = mergeFeed(feed, [flow, flow], new Date("2026-11-01T18:00:00Z"));
-  const twice = mergeFeed(once.feed, [flow], new Date("2026-11-01T19:00:00Z"));
+  const once = mergeFeed(feed, [notes[0], notes[0]], new Date("2026-11-01T18:00:00Z"));
+  const twice = mergeFeed(once.feed, [notes[0]], new Date("2026-11-01T19:00:00Z"));
   if (once.added.length !== 1 || twice.added.length || twice.changed) throw new Error("pack merge is not idempotent");
   if (once.feed.items[0].id !== twice.feed.items[0].id) throw new Error("dedupe dropped the row");
+  const research = publicView(notes[0]);
+  const paid = [
+    publicView(flow),
+    { ...research, id: "2026-10-30-teva-spotlight", section: "options-flow", title: "TEVA Spotlight: long calls", href: "options-flow/spotlights/#TEVA" },
+    { ...research, id: "2026-10-30-spot", section: "spotlights", href: "new-today/" },
+    { ...research, id: "2026-10-30-book", section: "positioning", title: "Book update", href: "vault/portfolio/" },
+    { ...research, id: "2026-10-30-desk-recap", section: "research", title: "Desk market wrap", href: "options-flow/" },
+  ];
+  if (!paid.every(isPaidRow) || isPaidRow(research)) throw new Error("paid-row filter missed a planted row or caught a research row");
+  const cleaned = mergeFeed({ ...feed, items: [research, ...paid] }, paid, new Date("2026-11-01T18:00:00Z"));
+  if (JSON.stringify(cleaned.feed.items) !== JSON.stringify([research]) || cleaned.added.length) throw new Error("the public feed kept or re-added a paid row");
+  const asResearch = itemFromFlowPost({ id: "2026-10-30-qqq", title: "QQQ chart", summary: "Puts bought.", section: "research", publishedAt: "2026-10-30T15:04:00-05:00" });
+  const plan = planNewToday({
+    feed,
+    now: new Date("2026-10-30T22:00:00Z"),
+    lastShipDoc: { at: null, missing: false },
+    flow: { items: [flow, asResearch], gaps: [] },
+    charts: { items: [], gaps: [] },
+    pack: {},
+    weekDoc: null,
+    volLatestDoc: {},
+    volSeries: {},
+  });
+  if (plan.feed.items.length || plan.added.length) throw new Error("a flow-watcher post reached the public feed");
   if (JSON.stringify(catchUpDays("2026-11-07")) !== '["2026-11-07","2026-11-06"]') {
     throw new Error("Saturday catch-up must cover Friday and Saturday");
   }
@@ -794,6 +831,7 @@ function main() {
     added: plan.added.map((item) => item.id),
     updated: plan.updated.map((item) => item.id),
     pruned: plan.pruned.map((item) => item.id),
+    dropped: plan.dropped.map((item) => item.id),
     updatedAt: plan.feed.updatedAt,
     lastShip: plan.lastShip,
     gaps: plan.gaps,
@@ -801,6 +839,7 @@ function main() {
   if (args.json) console.log(JSON.stringify(report, null, 2));
   else if (!plan.changed) console.log("new-today: unchanged");
   else console.log(`new-today: added ${report.added.length}${report.added.length ? ` (${report.added.join(", ")})` : ""}`);
+  if (!args.json && report.dropped.length) console.log(`new-today: dropped ${report.dropped.length} options-flow row(s) from the public feed`);
   if (!args.json) for (const gap of plan.gaps) console.log(`new-today gap: ${gap}`);
   if (args["dry-run"]) return;
   if (!plan.changed) return;

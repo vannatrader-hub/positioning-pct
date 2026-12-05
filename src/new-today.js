@@ -116,7 +116,9 @@ function withFlowBase(items) {
 function render(state, items, updatedAt) {
   const routed = withFlowBase(items);
   const publicOnly = document.body?.dataset.surface === "public";
-  const sections = publicOnly ? PUBLIC_NT_SECTIONS : NT_SECTIONS;
+  const hasFlow = !publicOnly && routed.some((item) => item.section === "options-flow");
+  const sections = hasFlow ? NT_SECTIONS : PUBLIC_NT_SECTIONS;
+  for (const link of document.querySelectorAll('a[href="#nt-options-flow"]')) link.hidden = !hasFlow;
   const rows = visibleDeskItems(routed, {
     today: state.today,
     mode: state.mode,
