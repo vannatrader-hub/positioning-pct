@@ -297,7 +297,7 @@ function primeFlowRead() {
       ],
     },
     notes: [
-      `Long sales ran ${entryOf(p, "long_to_short_sales_ratio_text").value} against short sales, as printed.`,
+      `Selling was driven by long-and-short sales (${entryOf(p, "long_to_short_sales_ratio_text").value}), as printed.`,
       `${entryOf(p, "de_grossing_rank_text").value.replace(/^./, (c) => c.toUpperCase())}, as printed.`,
       APPROX_NOTE,
     ],
