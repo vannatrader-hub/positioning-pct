@@ -25,6 +25,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(root, "index.html"),
+        desk: resolve(root, "desk/index.html"),
+        howToRead: resolve(root, "how-to-read/index.html"),
         positioning: resolve(root, "positioning/index.html"),
         positioningDesk: resolve(root, "positioning/desk/index.html"),
         positioningCharts: resolve(root, "positioning/charts/index.html"),

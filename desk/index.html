@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Desk · Positioning %.</title>
+    <meta
+      name="description"
+      content="The Dashboard: positioning reads, the Soft to Crowded desk, the market health snapshot, charts, New Today, and the vol, credit, and momentum wall."
+    />
+    <meta name="theme-color" content="#f3f1ec" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" />
+    <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/public-top.css" />
+    <script type="module" src="/src/theme.js"></script>
+  </head>
+  <body data-surface="public">
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="pub-top">
+      <div class="pub-top-in">
+        <a class="lockup" href="../">Positioning<span class="mark">%.</span></a>
+        <nav class="pub-nav" aria-label="Main">
+          <a href="./" aria-current="page">The Desk</a>
+          <a href="#wall">Desk wall</a>
+          <a href="../new-today/">New Today</a>
+          <a href="../how-to-read/">How to read</a>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Theme">
+          <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 0 0 12.5Z" fill="currentColor" /></svg></button>
+          <button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="currentColor" /><path d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.2 3.2l1.2 1.2M11.6 11.6l1.2 1.2M3.2 12.8l1.2-1.2M11.6 4.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg></button>
+        </div>
+        <a class="x-link" href="#follow-x">Follow on X <span class="arr" aria-hidden="true">↗</span></a>
+        <a class="pub-btn" href="./"><span class="pub-btn-full">Open the Desk</span><span class="pub-btn-short">Open Desk</span></a>
+      </div>
+    </header>
+
+    <div class="wrap is-wide">
+      <main id="content">
+        <section class="hero">
+          <span class="pill"><i class="surface-dot" aria-hidden="true"></i>Dashboard</span>
+          <div class="hero-row">
+            <h1><a class="lockup" href="./">Positioning<span class="mark">%.</span></a></h1>
+            <a class="nt-chip" data-new-today data-public="1" href="../new-today/">
+              <span class="nt-chip-top"><i class="nt-dot" aria-hidden="true"></i>New Today</span>
+              <span class="nt-chip-sub" data-nt="sub">Checking the catch-up…</span>
+            </a>
+          </div>
+          <p class="tagline">Where positioning sits — soft, crowded, or somewhere between.</p>
+          <p class="tagline-sub">Public reads, the desk, the charts, and the vol wall. One surface, open as you land.</p>
+        </section>
+
+        <section class="pulse" id="pulse-pack" data-pulse="pack" data-desk-href="../positioning/desk/#themes" aria-busy="true" aria-label="Soft to Crowded desk read">
+          <p class="hint">Reading the desk…</p>
+        </section>
+
+        <section class="mh" id="market-health" aria-labelledby="mh-title">
+          <p class="mh-eye">MARKET HEALTH SNAPSHOT · as of Fri Oct 30, 2026 close CT</p>
+          <h2 class="mh-title" id="mh-title">Soft ↔ Crowded — weekly board</h2>
+          <p class="mh-sub" id="mh-legend-line">Green = buy index funds / possible bottom · Grey = mid · Red = crowded / don’t add.</p>
+          <ul class="mh-leg">
+            <li class="mh-pill"><i class="mh-cell" data-state="soft" aria-hidden="true"></i>Buy index / possible bottom</li>
+            <li class="mh-pill"><i class="mh-cell" data-state="mid" aria-hidden="true"></i>Mid</li>
+            <li class="mh-pill"><i class="mh-cell" data-state="crowded" aria-hidden="true"></i>Crowded / don’t add</li>
+          </ul>
+          <div class="mh-card">
+            <table class="mh-board" id="mh-board" aria-describedby="mh-legend-line mh-note">
+              <caption class="visually-hidden">Weekly Soft, Mid, and Crowded through the Fri Oct 30, 2026 close. Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, Sharpies, and NAAIM are as-of Desk proxies, not percentiles.</caption>
+            </table>
+            <p class="mh-tip" id="mh-tip" aria-live="polite">Hover a box — Row · W{n} · Soft|Mid|Crowded</p>
+          </div>
+          <p class="mh-note" id="mh-note">Desk read · not a forecast · Put/Call stays Demo · Global fund, Sharpies, and NAAIM are Desk proxies · Nasdaq % above MA uses that series’ historical percentile (soft ≤20th, crowded ≥80th)</p>
+        </section>
+
+        <div class="tile-grid">
+          <a class="tile" href="../positioning/">
+            <div class="tile-kicker">
+              <span class="tile-num">01</span>
+              <span class="badge is-live"><i aria-hidden="true"></i>Live</span>
+            </div>
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28">
+                <path d="M5 4 L11 4 L8 9 Z" fill="#0b0d12" />
+                <rect x="1" y="12" width="8.4" height="10" rx="3" fill="#2f8a55" />
+                <rect x="9.8" y="12" width="8.4" height="10" rx="1.5" fill="#cdd1d8" />
+                <rect x="18.6" y="12" width="8.4" height="10" rx="3" fill="#464b54" />
+              </svg>
+            </span>
+            <h2>Positioning</h2>
+            <p>Four calling cards into the Soft ↔ Crowded desk: sectors, credit, options and soft vol, and the full ten-category desk. Trade ideas for the week sit with the charts.</p>
+            <span class="open">Open <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+          <a class="tile" href="../positioning/ideas/">
+            <div class="tile-kicker">
+              <span class="tile-num">02</span>
+              <span class="badge is-live"><i aria-hidden="true"></i>Weekly</span>
+            </div>
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round">
+                <path d="M6 20 L12 8 L16 14 L22 6" stroke="#0b0d12" stroke-width="2" />
+                <path d="M6 22 H22" stroke="#8b919c" stroke-width="2" />
+              </svg>
+            </span>
+            <h2>Trade ideas</h2>
+            <p>This week's Soft ↔ Crowded read, and one short idea under each chart.</p>
+            <span class="open">Open <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+          <a class="tile" href="../positioning/desk/">
+            <div class="tile-kicker">
+              <span class="tile-num">03</span>
+              <span class="badge is-live"><i aria-hidden="true"></i>Live</span>
+            </div>
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round">
+                <path d="M4 20 C8 20 8 8 14 8 C20 8 20 20 24 20" stroke="#2f8a55" stroke-width="2" />
+                <path d="M4 22 H24" stroke="#464b54" stroke-width="2" />
+              </svg>
+            </span>
+            <h2>Soft ↔ Crowded desk</h2>
+            <p>Eleven sector cards on the scale, credit, vol, and Trade Ideas. One week slider moves the whole read.</p>
+            <span class="open">Open the desk <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+          <a class="tile" href="../positioning/charts/">
+            <div class="tile-kicker">
+              <span class="tile-num">04</span>
+              <span class="badge is-live"><i aria-hidden="true"></i>Live</span>
+            </div>
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20 L10 12 L16 15 L24 6" stroke="#0b0d12" stroke-width="2" />
+                <path d="M4 23 H24" stroke="#8b919c" stroke-width="1.6" />
+              </svg>
+            </span>
+            <h2>Charts</h2>
+            <p>Six Soft ↔ Crowded charts on one history slider. Tap a week on any chart and the rest follow.</p>
+            <span class="open">Open charts <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </div>
+
+        <section class="home-wall" id="wall" aria-labelledby="wall-title">
+          <div class="section-head">
+            <div class="section-title-row">
+              <h2 id="wall-title">Vol · Credit · Momentum</h2>
+              <span class="section-count">Public wall</span>
+            </div>
+                        <p class="hint">Vol Stress, credit, mega-cap momentum, and breadth. Hover a chart to read a session.</p>
+          </div>
+          <nav class="subnav" aria-label="Desk wall">
+            <a href="#spot-vol-beta">Vol Stress</a>
+            <a href="#credit-spread-regime">Credit Spread Regime</a>
+            <a href="#mag7">MAG7 Oscillator</a>
+            <a href="#nysi">NY Summation</a>
+                        <a href="#nasi">Nasdaq Summation</a>
+            <a href="#ncfd">Nasdaq 5-day</a>
+            <a href="#ndtw">Nasdaq-100 20-day</a>
+            <a href="#ncfi">Nasdaq 50-day</a>
+            <a href="#ncth">Nasdaq 200-day</a>
+            <a href="#nyhl">NY Highs − Lows</a>
+            <a href="#nyad">NY Advance − Decline</a>
+          </nav>
+<section class="wall-asof" aria-labelledby="wall-asof-title">
+            <div class="wall-asof-head">
+              <h2 id="wall-asof-title">Data as of</h2>
+              <p class="hint">Committed sessions. Not a live quote.</p>
+            </div>
+            <div id="wall-asof">
+              <p class="hint">Checking data dates…</p>
+            </div>
+          </section>
+
+          <div class="wall-grid">
+            <article class="pchart svb-card" id="spot-vol-beta" aria-labelledby="svb-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">01</span>
+                  <span class="basis svb-asof" id="svb-asof"></span>
+                  <span class="house h-desk">Desk</span>
+                </div>
+                <h2 id="svb-title">Vol Stress</h2>
+                <p class="wall-sub">Today's read. At or above 2, the desk watches for a possible bottom.</p>
+              </header>
+              <div id="svb-body">
+                <p class="hint" id="svb-status">Loading Vol Stress…</p>
+              </div>
+            </article>
+
+            <article class="pchart csr-card" id="credit-spread-regime" aria-labelledby="csr-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">02</span>
+                  <span class="csr-asof" id="csr-asof">FRED ICE BofA OAS</span>
+                  <span class="house h-desk">Desk</span>
+                </div>
+                <h2 id="csr-title">Credit Spread Regime</h2>
+                <p class="wall-sub">How stressed credit is. Hover a session. The line is the spread, the shading is the zone.</p>
+              </header>
+
+              <div class="csr-controls">
+                <div class="seg" data-seg="range" role="group" aria-label="Window">
+                  <button type="button" data-range="3m" aria-pressed="false">3M</button>
+                  <button type="button" data-range="6m" aria-pressed="false">6M</button>
+                  <button type="button" data-range="1y" aria-pressed="false">1Y</button>
+                  <button type="button" class="is-on" data-range="all" aria-pressed="true">All</button>
+                </div>
+                <div class="seg" data-seg="metric" role="group" aria-label="Spread">
+                  <button type="button" class="is-on" data-metric="excess" aria-pressed="true">HY−IG excess</button>
+                  <button type="button" data-metric="hy" aria-pressed="false">HY only</button>
+                </div>
+                <button type="button" class="toggle csr-spx" id="csr-spx" aria-pressed="true"><i aria-hidden="true"></i>SPX overlay</button>
+              </div>
+
+              <div class="csr-stage">
+                <div class="csr-frame" id="csr-frame">
+                  <div class="csr-legend" id="csr-legend" aria-hidden="true"></div>
+                </div>
+                <table class="csr-panel" id="csr-panel" aria-label="Credit Spread Regime statistics"></table>
+                <p class="hint" id="csr-status">Loading the credit series…</p>
+              </div>
+              <p class="csr-help">Hover a session. Click the chart, then scroll to zoom.</p>
+              <p class="visually-hidden" id="csr-live" aria-live="polite"></p>
+
+              <div class="csr-notes">
+                <div class="csr-key">
+                  <span><i class="k-low" aria-hidden="true"></i>Low</span>
+                  <span><i class="k-normal" aria-hidden="true"></i>Normal</span>
+                  <span><i class="k-elevated" aria-hidden="true"></i>Elevated</span>
+                  <span><i class="k-stress" aria-hidden="true"></i>Stress</span>
+                  <span><i class="k-dot" aria-hidden="true"></i>Stress rolling over</span>
+                  <span><i class="k-cross" aria-hidden="true"></i>Calm turning up</span>
+                </div>
+                <p class="csr-source">Source: Desk · Positioning %</p>
+              </div>
+            </article>
+
+            <article class="pchart is-wide mo-card" id="mag7" aria-labelledby="mag7-title">
+              <header class="pchart-head mo-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">03</span>
+                  <span class="house h-desk">Desk</span>
+                </div>
+                <h2 id="mag7-title">MAG7 Oscillator</h2>
+                <p class="mo-sub">Are the seven biggest stocks pulling the market up or dragging it down? Hover a session.</p>
+              </header>
+
+              <div class="pchart-controls" id="mo-controls"></div>
+
+              <div class="mo-pane" id="mo-pane">
+                <div class="mo-plot" id="mo-plot"></div>
+                <p class="mo-legend" id="mo-legend" aria-live="off"><span class="mo-legend-name">MAG7</span></p>
+                <table class="mo-table" id="mo-table" aria-label="MAG7 Oscillator, latest bar"></table>
+                <p class="mo-status" id="mo-status">Loading the oscillator…</p>
+              </div>
+
+              <div class="legend mo-key" id="mo-key">
+                <span><i class="sw" style="background: #4caf50"></i><b data-key="bull">Bullish above +2</b></span>
+                <span><i class="sw" style="background: #2196f3"></i>Neutral</span>
+                <span><i class="sw" style="background: #ff5252"></i><b data-key="bear">Bearish below −2</b></span>
+                <span data-key="caution"><i class="mo-dash is-caution"></i>Caution +9</span>
+                <span data-key="stretched"><i class="mo-dash is-stretched"></i>Stretched −5</span>
+              </div>
+
+              <footer class="pchart-foot mo-foot">
+                <div class="pchart-notes">
+                  <p class="mo-now" id="mo-now"></p>
+                  <p class="basis mo-basis" id="mo-basis"></p>
+                </div>
+              </footer>
+            </article>
+
+            <article class="pchart is-wide bw-card" id="nysi" data-breadth="nysi" aria-labelledby="nysi-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">04</span>
+                  <span class="badge is-live"><i aria-hidden="true"></i>Daily close</span>
+                </div>
+                <h2 id="nysi-title">NY Summation</h2>
+              </header>
+              <p class="hint bw-load">Loading NY Summation…</p>
+            </article>
+
+            <article class="pchart is-wide bw-card" id="nasi" data-breadth="nasi" aria-labelledby="nasi-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">05</span>
+                  <span class="badge is-live"><i aria-hidden="true"></i>Daily close</span>
+                </div>
+                <h2 id="nasi-title">Nasdaq Summation</h2>
+              </header>
+              <p class="hint bw-load">Loading Nasdaq Summation…</p>
+            </article>
+
+
+            <article class="pchart is-wide bw-card" id="ncfd" data-breadth="ncfd" data-months="24" aria-labelledby="ncfd-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">06</span>
+                  <span class="badge is-live"><i aria-hidden="true"></i>Daily close</span>
+                </div>
+                <h2 id="ncfd-title">Nasdaq 5-day</h2>
+                <p class="wall-sub">Share of Nasdaq Composite stocks closing above their 5-day average. Red is high. Green is a washout.</p>
+              </header>
+              <p class="hint bw-load">Loading Nasdaq 5-day…</p>
+            </article>
+
+            <article class="pchart is-wide bw-card" id="ndtw" data-breadth="ndtw" data-months="60" aria-labelledby="ndtw-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">07</span>
+                  <span class="badge is-live"><i aria-hidden="true"></i>Daily close</span>
+                </div>
+                <h2 id="ndtw-title">Nasdaq-100 20-day</h2>
+                <p class="wall-sub">Share of Nasdaq-100 stocks closing above their 20-day average. Red is high. Green is a washout.</p>
+              </header>
+              <p class="hint bw-load">Loading Nasdaq-100 20-day…</p>
+            </article>
+
+            <article class="pchart is-wide bw-card" id="ncfi" data-breadth="ncfi" data-months="24" aria-labelledby="ncfi-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">08</span>
+                  <span class="badge is-live"><i aria-hidden="true"></i>Daily close</span>
+                </div>
+                <h2 id="ncfi-title">Nasdaq 50-day</h2>
+                <p class="wall-sub">Share of Nasdaq Composite stocks closing above their 50-day average. Red is high. Green is a washout.</p>
+              </header>
+              <p class="hint bw-load">Loading Nasdaq 50-day…</p>
+            </article>
+
+            <article class="pchart is-wide bw-card" id="ncth" data-breadth="ncth" data-months="60" aria-labelledby="ncth-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">09</span>
+                  <span class="badge is-live"><i aria-hidden="true"></i>Daily close</span>
+                </div>
+                <h2 id="ncth-title">Nasdaq 200-day</h2>
+                <p class="wall-sub">Share of Nasdaq Composite stocks closing above their 200-day average. Red is high. Green is a washout.</p>
+              </header>
+              <p class="hint bw-load">Loading Nasdaq 200-day…</p>
+            </article>
+
+            <article class="pchart is-wide bw-card" id="nyhl" data-breadth="nyhl" data-months="60" aria-labelledby="nyhl-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">10</span>
+                  <span class="badge is-live"><i aria-hidden="true"></i>Daily close</span>
+                </div>
+                <h2 id="nyhl-title">NY Highs − Lows</h2>
+                <p class="wall-sub">Cumulative new highs minus new lows, with 10- and 21-session averages.</p>
+              </header>
+              <p class="hint bw-load">Loading NY Highs − Lows…</p>
+            </article>
+
+            <article class="pchart is-wide bw-card" id="nyad" data-breadth="nyad" data-months="36" aria-labelledby="nyad-title">
+              <header class="pchart-head">
+                <div class="tile-kicker">
+                  <span class="tile-num">11</span>
+                  <span class="badge is-live"><i aria-hidden="true"></i>Daily close</span>
+                </div>
+                <h2 id="nyad-title">NY Advance − Decline</h2>
+                <p class="wall-sub">Cumulative advances minus declines, with an 89-session average. Green is a cross above. Red is a cross below.</p>
+              </header>
+              <p class="hint bw-load">Loading NY Advance − Decline…</p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div>
+          <a class="lockup" href="./">Positioning<span class="mark">%.</span></a>
+          <p class="foot-note">Dashboard · public reading.</p>
+        </div>
+        <nav class="foot-links" aria-label="Footer">
+          <a class="is-current" href="./" aria-current="page">Dashboard</a>
+          <a href="../positioning/">Positioning</a>
+          <a href="#wall">Desk wall</a>
+          <a href="../new-today/">New Today</a>
+        </nav>
+      </footer>
+    </div>
+    <script type="module" src="/src/pulse-render.js"></script>
+    <script type="module" src="/src/market-health.js"></script>
+    <script type="module" src="/src/vault-wall.js"></script>
+    <script type="module" src="/src/vault-breadth.js"></script>
+    <script type="module" src="/src/new-today-chip.js"></script>
+  </body>
+</html>

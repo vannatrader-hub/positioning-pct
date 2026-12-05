@@ -17,6 +17,7 @@ import { activeSpotlights, earningsBoxes, spotlightStar, tradeDates } from "../s
 import { VAULT_ALLOWLIST, isAllowlisted } from "../src/vault-allowlist.js";
 import { FAMILY_ALLOWLIST, FAMILY_ENTRY } from "../src/family-allowlist.js";
 import { PRODUCT_FEEDS } from "../src/product-feeds.js";
+import { PUBLIC_DESK, checkPublicLayer } from "./check-public-layer.mjs";
 import { errorCopy, nextStep } from "../src/vault-signin.js";
 import { NT_SECTIONS, PUBLIC_NT_SECTIONS, SOURCE_LABELS, catchUpChip, catchUpCountText, catchUpDays, catchUpRange, catchUpSummary, catchUpWindowLabel, dayRelation, deskDay, deskDayStart, deskStateUrl, deskWindow, earlierState, emptyDeskMessage, feedLine, isMondayCatchUp, itemsForDay, laterState, priorWindowWord, publicDeskItems, readDeskState, rowDayLabel, usesSinceFriday, visibleDeskItems, windowLabel, yesterdayNote } from "../src/new-today-window.js";
 import { itemFromSoftCrowded, itemFromVolStress, planNewToday, runSelfTest, scrubCopy } from "./new-today-pack.mjs";
@@ -353,7 +354,7 @@ const pulseCss = readFileSync(join(root, "src/styles.css"), "utf8");
 assert(pulseCss.includes("--p-armed: #c43c3c") && pulseCss.includes("--p-near-trigger: #c4784a") && pulseCss.includes("--p-brief-kw: var(--p-pct)") && !pulseCss.includes("sparkline"), "pick-3 tokens use the brand red and the stylesheet has no sparkline treatment");
 assert(pulseCss.includes(".pulse-track") && pulseCss.includes(".pulse-runway") && !/\.pulse[^{]*needle|\.pulse[^{]*gauge/.test(pulseCss), "the dial pattern is a track, not a gauge");
 for (const [file, href] of [
-  ["index.html", 'data-pulse="pack"'],
+  ["desk/index.html", 'data-pulse="pack"'],
   ["positioning/desk/index.html", 'data-pulse="pack"'],
   ["vault/soft-crowded/index.html", 'data-pulse="cases"'],
 ]) {
@@ -1143,7 +1144,7 @@ assert(
 );
 
 const ntPage = readFileSync(join(root, "new-today/index.html"), "utf8");
-const homePage = readFileSync(join(root, "index.html"), "utf8");
+const homePage = readFileSync(join(root, "desk/index.html"), "utf8");
 assert(ntPage.includes("12:00 AM through 11:59 PM"), "New Today lede describes the calendar desk day");
 assert(ntPage.includes("today and yesterday") && ntPage.includes("Friday through Monday") && ntPage.includes("Each row keeps"), "New Today lede includes yesterday, the Monday window, and keeps the original calendar day");
 assert(
@@ -1152,7 +1153,7 @@ assert(
 );
 for (const [file, text] of [
   ["new-today/index.html", ntPage],
-  ["index.html", homePage],
+  ["desk/index.html", homePage],
   ["README.md", readFileSync(join(root, "README.md"), "utf8")],
 ]) {
   assert(!/5:00 AM|4:59 AM|(^|[^0-9:])5 AM CT/.test(text), `${file} still describes the overnight desk-day cut`);
@@ -1648,7 +1649,7 @@ const ntSorted = [...(nt.items ?? [])].map((item) => item.publishedAt);
 assert(JSON.stringify(ntSorted) === JSON.stringify([...ntSorted].sort((a, b) => Date.parse(b) - Date.parse(a) || 0)), "new-today.json is newest first");
 
 const nav = /<nav class="nav" aria-label="Pages">[\s\S]*?<\/nav>/;
-const dashboardPages = ["index.html", "positioning/index.html", "positioning/desk/index.html", "positioning/charts/index.html", "positioning/ideas/index.html", "vol/index.html", "spx-levels/index.html", "new-today/index.html"];
+const dashboardPages = ["desk/index.html", "positioning/index.html", "positioning/desk/index.html", "positioning/charts/index.html", "positioning/ideas/index.html", "vol/index.html", "spx-levels/index.html", "new-today/index.html"];
 const vaultSurface = {
   "vault/index.html": { dashboard: "../", vault: "./" },
   "vault/soft-crowded/index.html": { dashboard: "../../", vault: "../" },
@@ -1665,6 +1666,7 @@ const flowSurface = {
 };
 const publicPages = [...dashboardPages, ...Object.keys(vaultSurface), ...Object.keys(flowSurface), "coming-soon/index.html"];
 for (const file of publicPages) {
+  if (file === PUBLIC_DESK) continue;
   const html = readFileSync(join(root, file), "utf8");
   const order = [...(html.match(nav)?.[0] ?? "").matchAll(/>(Positioning|Options Flow|Desk wall|New Today|Portfolio)</g)].map((m) => m[1]);
   const expectedPublic = '["Positioning","Desk wall","New Today"]';
@@ -1675,6 +1677,7 @@ for (const file of publicPages) {
 
 const surfaceNav = /<nav class="surface" aria-label="Surface">([\s\S]*?)<\/nav>/;
 for (const file of publicPages) {
+  if (file === PUBLIC_DESK) continue;
   const html = readFileSync(join(root, file), "utf8");
   const topbar = html.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] ?? "";
   const links = [...(topbar.match(surfaceNav)?.[1] ?? "").matchAll(/<a([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inner]) => ({
@@ -1693,12 +1696,12 @@ for (const file of publicPages) {
   if (vaultSurface[file] || flowSurface[file]) {
     assert(dashboard.href === vaultLinks.dashboard && vault.href === vaultLinks.vault, `${where} Dashboard ${dashboard.href} Vault ${vault.href}`);
   } else {
-    assert(dashboard.href === "./" || /^(\.\.\/)+$/.test(dashboard.href), `${where} Dashboard links home, got ${dashboard.href}`);
-    assert(vault.href === `${dashboard.href === "./" ? "" : dashboard.href}vault/`, `${where} Vault links to /vault/, got ${vault.href}`);
+    assert(/^(\.\.\/)+desk\/$/.test(dashboard.href), `${where} Dashboard links to /desk/, got ${dashboard.href}`);
+    assert(vault.href === `${dashboard.href.replace(/desk\/$/, "")}vault/`, `${where} Vault links to /vault/, got ${vault.href}`);
   }
 }
-const home = readFileSync(join(root, "index.html"), "utf8");
-assert(!home.includes('class="phase"'), "home topbar swaps the phase badge for the surface switcher");
+const home = readFileSync(join(root, PUBLIC_DESK), "utf8");
+assert(!home.includes('class="phase"'), "the Desk topbar has no phase badge");
 for (const file of dashboardPages) {
   const footer = readFileSync(join(root, file), "utf8").match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
   assert(footer.includes('<p class="foot-note">Dashboard · public reading.</p>'), `${file} footer reads Dashboard · public reading.`);
@@ -1725,7 +1728,7 @@ assert(!/opening later/i.test(vaultTopbar + vaultFooter), "Vault chrome no longe
 
 const monetization = /\b(free|paid|premium|subscri\w*|paywall\w*|upgrad\w*|trials?|pric(e|es|ed|ing)|members?hips?|unlock\w*)\b/i;
 const chromeCopy = [
-  ...["index.html", "positioning/index.html", "positioning/charts/index.html", "options-flow/index.html", "spx-levels/index.html", "new-today/index.html", "vault/index.html", "vault/soft-crowded/index.html", "vault/vol-credit-momentum/index.html", "vault/portfolio/index.html", "vault/archive/index.html", "vault/new-today/index.html", "insight/index.html", "404.html", `${FAMILY_ENTRY}/index.html`, `${FAMILY_ENTRY}/options-flow/index.html`, `${FAMILY_ENTRY}/new-today/index.html`].map((file) => [
+  ...["desk/index.html", "positioning/index.html", "positioning/charts/index.html", "options-flow/index.html", "spx-levels/index.html", "new-today/index.html", "vault/index.html", "vault/soft-crowded/index.html", "vault/vol-credit-momentum/index.html", "vault/portfolio/index.html", "vault/archive/index.html", "vault/new-today/index.html", "insight/index.html", "404.html", `${FAMILY_ENTRY}/index.html`, `${FAMILY_ENTRY}/options-flow/index.html`, `${FAMILY_ENTRY}/new-today/index.html`].map((file) => [
     file,
     readFileSync(join(root, file), "utf8"),
   ]),
@@ -1818,8 +1821,8 @@ assert(!gateHit, `Vault gate UI copy says ${gateHit}`);
 /* Insight is not a tab. The old URL returns to the public Dashboard and does not name the private entry. */
 const insightPage = readFileSync(join(root, "insight/index.html"), "utf8");
 assert(viteConfig.includes('"insight/index.html"'), "vite builds insight/index.html");
-assert(insightPage.includes('http-equiv="refresh"') && insightPage.includes("url=%BASE_URL%"), "Insight refreshes to the Dashboard");
-assert(insightPage.includes('location.replace("%BASE_URL%")') && insightPage.includes('href="%BASE_URL%"'), "Insight link returns to the Dashboard");
+assert(insightPage.includes('http-equiv="refresh"') && insightPage.includes("url=%BASE_URL%desk/"), "Insight refreshes to the Dashboard");
+assert(insightPage.includes('location.replace("%BASE_URL%desk/")') && insightPage.includes('href="%BASE_URL%desk/"'), "Insight link returns to the Dashboard");
 assert(!/<link[^>]+href="\.\.\/"/.test(insightPage), "Insight canonical link is not a directory path");
 assert(!insightPage.includes(FAMILY_ENTRY) && !insightPage.includes("hub/"), "Insight does not reveal the private entry");
 assert(!insightPage.includes('aria-label="Surface"'), "Insight redirect does not carry the Positioning % switcher");
@@ -1918,7 +1921,7 @@ for (const file of [...dashboardPages, "404.html", "index.html"]) {
 }
 for (const name of readdirSync(join(root, "src"))) {
   if (extname(name) !== ".js" || name.startsWith("vault-")) continue;
-  assert(!readFileSync(join(root, "src", name), "utf8").includes("soft-crowded"), `src/${name} links into the Vault pack`);
+  assert(!readFileSync(join(root, "src", name), "utf8").replaceAll("data/vault/soft-crowded/", "").includes("soft-crowded"), `src/${name} links into the Vault pack`);
 }
 
 const packDir = join(root, "public/data/vault/soft-crowded");
@@ -2709,7 +2712,7 @@ for (const [input, message] of [
 }
 const svbIndex = JSON.parse(readFileSync(join(svbDir, "index.json"), "utf8"));
 assert(svbIndex.routine?.cadence.includes("3:30 PM CT") && svbIndex.routine.command.startsWith("npm run svb:close"), "series index documents the weekday 3:30 CT close routine");
-const publicWall = readFileSync(join(root, "index.html"), "utf8");
+const publicWall = readFileSync(join(root, PUBLIC_DESK), "utf8");
 const volPage = readFileSync(join(root, "vol/index.html"), "utf8");
 assert(publicWall.includes(">Vol Stress</h2>") && publicWall.includes("NY Highs − Lows") && publicWall.includes("NY Advance − Decline"), "the public Dashboard wall names Vol Stress, NY highs−lows, and advance−decline");
 assert(!/Spot Vol Beta|UV_|desk estimate|svb-dial/i.test(publicWall + volPage), "the public wall hides the gauge, the formula, and the old name");
@@ -3682,6 +3685,8 @@ assert(anMarks.short.bid <= anMarks.short.mark && anMarks.short.mark <= anMarks.
 assert(anMarks.long.bid <= anMarks.long.mark && anMarks.long.mark <= anMarks.long.ask, "snapshot long mark sits inside bid/ask");
 assert(anMarks.short.strike < anMarks.long.strike && anMarks.short.type === "call" && anMarks.long.type === "call", "snapshot is a short call over a higher long call");
 assert(PRODUCT_FEEDS.some((feed) => feed.id === "hub-analyzer-marks" && feed.surfaces.join() === "private"), "analyzer marks stay on the private Hub feed");
+
+checkPublicLayer(assert);
 
 if (failed) {
   console.error(`${failed} check(s) failed`);
