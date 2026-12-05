@@ -2296,7 +2296,7 @@ assert(csrRead.t[peak] >= "2025-04-01" && csrRead.t[peak] <= "2025-04-30" && csr
 const octDots = csrRead.t.filter((day, i) => csrRead.sell[i] && day >= "2026-10-01");
 assert(JSON.stringify(octDots) === '["2026-10-21","2026-10-26","2026-10-27"]', `October 2026 stress roll-over dots ${octDots}`);
 assert(csrRegimeOf(2) === "STRESS" && csrRegimeOf(1.99) === "ELEVATED" && csrRegimeOf(1) === "ELEVATED" && csrRegimeOf(-1) === "NORMAL" && csrRegimeOf(-1.01) === "LOW", "regime thresholds");
-assert(JSON.stringify(zColor(2.5)) === "[239,68,68]" && JSON.stringify(zColor(-1.5)) === "[34,197,94]" && JSON.stringify(zColor(1)) === "[115,115,115]", "Z line runs green, grey, red");
+assert(JSON.stringify(zColor(2.5)) === "[193,59,59]" && JSON.stringify(zColor(-1.5)) === "[37,121,74]" && JSON.stringify(zColor(1)) === "[138,151,163]", "Z line runs Soft green, Mid grey, Crowded red");
 assert(cycleOf(1.5, -1) === "RECOVERING" && cycleOf(1.5, 1) === "DETERIORATING" && cycleOf(-1.5, -1) === "TIGHTENING" && cycleOf(0, 1) === "STABLE", "credit cycle phases");
 assert(biasOf(1) === "RISK-OFF" && biasOf(-1.01) === "RISK-ON" && biasOf(0) === "NEUTRAL", "bias");
 const csrJs = readFileSync(join(root, "src/vault-csr.js"), "utf8");
@@ -2307,7 +2307,7 @@ for (const piece of ["drawSpx", "drawZones", "drawBackground", "drawMarkers", "d
 assert(!/shadowBlur|backdrop-filter|feGaussian|filter:\s*blur|globalAlpha|drawImage\(/.test(csrChartJs), "Credit Spread Regime chart draws a sharp line with no glow or blur");
 const csrCss = css.slice(css.indexOf("/* Credit Spread Regime"), css.indexOf("/* Wall breadth"));
 assert(csrCss.includes(".csr-panel") && !/backdrop-filter|filter:\s*blur|-webkit-mask|mask-image/.test(csrCss), "Credit Spread Regime styles have no frost, blur, or soft mask");
-assert(csrCss.includes("background: #171717") && csrCss.includes("background: #262626") && !/rgba\(23,\s*23,\s*23,/.test(csrCss), "Credit Spread Regime stats panel is opaque");
+assert(csrCss.includes("background: var(--p-card)") && csrCss.includes("background: var(--chart-plot)") && csrCss.includes("background: var(--p-fill)") && !/#000\b|#171717|#050608/.test(csrCss), "Credit Spread Regime uses the card and plot tokens, never a black plate");
 
 /* Spot Vol Beta, card 01 on the wall: the gauge first, the desk estimate second, then the daily close line. */
 assert(!/svb-|id="svb-title"/.test(wallOutside), "Spot Vol Beta does not render outside the template");
@@ -3121,7 +3121,9 @@ for (const file of viteInputs) {
 const familyEntry = readFileSync(join(root, "m4c8q/index.html"), "utf8");
 assert(familyEntry.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "").includes("theme-toggle") === false && familyEntry.includes("theme-toggle"), "family entry toggle lives inside the gated header");
 for (const file of ["src/vault-breadth.js", "src/csr-chart.js", "src/mag7-chart.js", "src/flow-chart.js"]) {
-  assert(!/data-theme|var\(--p-/.test(readFileSync(join(root, file), "utf8")), `${file} chart embed stays as shipped`);
+  const embed = readFileSync(join(root, file), "utf8");
+  assert(/--chart-plot|--sc-soft|--sc-crowded|--chart-/.test(embed), `${file} chart embed draws from the Calm Product tokens`);
+  assert(!/#050608|#171717|#000000\b/.test(embed), `${file} chart embed has no black plate`);
 }
 
 /* Market Health engine: inverse vol, credit stress, and honest gaps. */

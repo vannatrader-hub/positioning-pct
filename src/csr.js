@@ -16,12 +16,13 @@ export const CSR_PARAMS = Object.freeze({
 });
 
 export const CSR_COLORS = Object.freeze({
-  bull: [34, 197, 94],
-  bear: [239, 68, 68],
-  neutral: [115, 115, 115],
-  text: [250, 250, 250],
-  table: [23, 23, 23],
-  header: [38, 38, 38],
+  /* Soft / Crowded / Mid light tokens; the canvas re-reads live ink for chrome. */
+  bull: [37, 121, 74],
+  bear: [193, 59, 59],
+  neutral: [138, 151, 163],
+  text: [24, 28, 31],
+  table: [255, 255, 255],
+  header: [243, 244, 245],
 });
 
 export const CSR_REGIMES = ["LOW", "NORMAL", "ELEVATED", "STRESS"];

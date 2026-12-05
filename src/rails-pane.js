@@ -9,7 +9,7 @@ import { PCT_RAILS } from "./breadth.js";
 export const EXAMPLE_LANDING = [46, 53, 58, 64, 59, 75, 81, 77, 82, 73, 59, 60, 40, 44, 45, 44, 37, 37, 37, 35, 52, 59, 67, 72, 83, 91, 92, 90, 92, 92, 87, 86, 64, 70, 49, 32, 30, 26, 27, 36, 54, 58, 49, 58, 63, 69, 74, 75, 78, 78, 78, 73, 72, 64, 44, 48, 34, 33, 20, 16, 25, 31, 44, 34, 56, 53, 62, 65, 72, 69, 71, 79, 65, 65, 54, 46, 37, 37, 34, 31, 33, 22, 25, 42, 35, 52, 61, 60, 72, 75];
 export const EXAMPLE_GUIDE = [6, 6, 27, 26, 47, 50, 47, 44, 21, 17, 7, 10, 12, 17, 13, 44, 54, 64, 70, 80, 79, 69, 52, 44, 25, 9, 13, 8, 11, 27, 51, 51, 58, 53, 66, 62, 73, 57, 54, 36, 34, 17, 6, 10, 13, 16, 24, 29, 58, 50, 73, 69, 75, 62, 49, 25, 19, 27, 23, 11, 16, 17, 45, 62, 75, 76, 76, 84, 84, 71, 50, 52, 37, 33, 32, 27, 24, 40, 49, 59, 60, 66, 73, 78, 69, 70, 57, 51, 52, 37];
 
-const MONO = "ui-monospace,monospace";
+const MONO = '"DM Mono", ui-monospace, monospace';
 
 /** SVG markup for one pane. `id` names the line gradient and must be unique on the page. */
 export function railsPaneSvg({ values, id, width = 320, plot = 290, height = 120, top = 6, bottom = height - 6, rails = PCT_RAILS }) {

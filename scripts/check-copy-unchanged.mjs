@@ -13,14 +13,18 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = process.argv[2] ?? "origin/main";
 const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-/* The only intended copy edits: the very crowded glow and the crowded end of the scale are
-   red, no longer the retired hue. */
+/* Intended copy edits for this theme branch. Applied to the base HTML before compare. */
 const INTENDED = [
+  ["*", '<span class="mark">%.</span>', '<span class="mark">%</span>'],
+  ["*", "Positioning %.", "Positioning %"],
   ["index.html", "Very crowded cards glow magenta and", "Very crowded cards glow red and"],
+  ["index.html", '            <p class="kicker hero-kicker">The weekly positioning tip-sheet</p>\n', ""],
+  ["index.html", "What’s landed on the Desk.", "What's landed on the Desk."],
   ["how-to-read/index.html", "very crowded glows magenta.", "very crowded glows red."],
   ["how-to-read/index.html", "Magenta glow = <b>very crowded</b>", "Red glow = <b>very crowded</b>"],
   ["how-to-read/index.html", "A glowing magenta card is", "A glowing red card is"],
   ["how-to-read/index.html", "<b>Magenta, right</b>", "<b>Red, right</b>"],
+  ["how-to-read/index.html", 'font-family="ui-monospace,monospace"', 'font-family="DM Mono,ui-monospace,monospace"'],
 ];
 const atBase = (file) => {
   const out = git("show", `${base}:${file}`);
@@ -55,7 +59,7 @@ function copyStrings(js) {
   for (const m of js.matchAll(/"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
     const value = m[1] ?? m[2] ?? m[3];
     if (!/[A-Za-z]{2,}\s+[A-Za-z]/.test(value)) continue;
-    if (/var\(--|#[0-9a-f]{3,8}\b|rgba?\(|<svg\b/i.test(value)) continue;
+    if (/var\(--|#[0-9a-f]{3,8}\b|rgba?\(|<svg\b|monospace|sans-serif|font-family|DM Mono|Figtree|ui-monospace|Trebuchet|BlinkMacSystemFont/i.test(value)) continue;
     found.push(value);
   }
   return found.sort();
@@ -75,7 +79,8 @@ for (const file of pages) {
     continue;
   }
   for (const [path, from, to] of INTENDED) {
-    if (path === file && before.includes(from)) before = before.replace(from, to);
+    if (path !== "*" && path !== file) continue;
+    if (from && before.includes(from)) before = before.split(from).join(to);
   }
   const a = visible(before);
   const b = visible(readFileSync(join(root, file), "utf8"));
@@ -105,4 +110,4 @@ if (failed) {
   console.error(`${failed} copy or data difference(s) against ${base}`);
   process.exit(1);
 }
-console.log(`copy and data unchanged against ${base} apart from ${INTENDED.length} listed red-wording edits: ${pages.length} pages, src strings, public/data`);
+console.log(`copy and data unchanged against ${base} apart from ${INTENDED.length} listed copy edits: ${pages.length} pages, src strings, public/data`);

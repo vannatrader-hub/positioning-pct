@@ -93,7 +93,7 @@
     scrollbar-width: none;
   }
   .pub-top .pub-nav a { padding: 8px 10px; margin-bottom: 8px; }
-  .pub-top .lockup { font-size: 1.25rem; }
+  .pub-top .lockup { font-size: 1.125rem; }
   .pub-top .pub-btn { padding: 9px 14px; font-size: 0.84375rem; }
   .pub-top .pub-btn-full { display: none; }
   .pub-top .pub-btn-short { display: inline; }

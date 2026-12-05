@@ -6,7 +6,7 @@
  */
 import { CSR_COLORS, bgAlpha, zColor } from "./csr.js";
 
-const FONT = '-apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, sans-serif';
+const FONT = '"DM Mono", ui-monospace, monospace';
 const AXIS_RIGHT = 66;
 const AXIS_BOTTOM = 28;
 const MARKER_ROW = 56;
@@ -17,6 +17,25 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const rgba = (rgb, alpha = 1) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+
+function chrome() {
+  const style = getComputedStyle(document.documentElement);
+  const read = (name, fallback) => {
+    const value = style.getPropertyValue(name).trim();
+    return value || fallback;
+  };
+  return {
+    plot: read("--chart-plot", "#ffffff"),
+    axis: read("--chart-axis", "#6a7178"),
+    series: read("--chart-series", "#2c3a47"),
+    grid: read("--chart-grid-strong", "rgba(24, 28, 31, 0.16)"),
+    cross: read("--chart-crosshair", "rgba(24, 28, 31, 0.28)"),
+    label: read("--chart-label", "#6a7178"),
+    card: read("--p-card", "#ffffff"),
+    ink: read("--p-ink", "#181c1f"),
+  };
+}
+
 const minus = (text) => text.replace(/^-/, "−");
 
 function parseDay(iso) {
@@ -227,7 +246,7 @@ export function createCsrChart(frame, { onHover } = {}) {
       if (i === Math.max(0, g.lo - 1)) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
-    ctx.strokeStyle = "rgba(214, 220, 230, 0.34)";
+    ctx.strokeStyle = chrome().series;
     ctx.lineWidth = 1.25;
     ctx.lineJoin = "round";
     ctx.stroke();
@@ -235,7 +254,7 @@ export function createCsrChart(frame, { onHover } = {}) {
 
     ctx.save();
     ctx.font = `10.5px ${FONT}`;
-    ctx.fillStyle = "rgba(214, 220, 230, 0.5)";
+    ctx.fillStyle = chrome().series;
     ctx.textBaseline = "middle";
     const step = niceStep(g.sMax - g.sMin, 3);
     for (let v = Math.ceil(g.sMin / step) * step; v <= g.sMax; v += step) {
@@ -305,7 +324,7 @@ export function createCsrChart(frame, { onHover } = {}) {
   function drawPriceAxis(g) {
     ctx.save();
     ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = "#b2b5be";
+    ctx.fillStyle = chrome().axis;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
     const step = niceStep(g.zMax - g.zMin, Math.max(3, Math.floor((g.bottom - g.plotTop) / 46)));
@@ -338,7 +357,7 @@ export function createCsrChart(frame, { onHover } = {}) {
   function drawTimeAxis(g) {
     ctx.save();
     ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = "#b2b5be";
+    ctx.fillStyle = chrome().axis;
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
     const yy = g.bottom + AXIS_BOTTOM / 2 + 1;
@@ -358,11 +377,11 @@ export function createCsrChart(frame, { onHover } = {}) {
     const h = 20;
     let x0 = align === "center" ? cx - w / 2 : cx;
     x0 = Math.max(0, Math.min(width - w, x0));
-    ctx.fillStyle = "#363a45";
+    ctx.fillStyle = chrome().card;
     ctx.beginPath();
     ctx.roundRect(x0, cy - h / 2, w, h, 3);
     ctx.fill();
-    ctx.fillStyle = "#f0f3fa";
+    ctx.fillStyle = chrome().ink;
     ctx.textBaseline = "middle";
     ctx.fillText(text, x0 + 6, cy + 0.5);
     ctx.restore();
@@ -372,7 +391,7 @@ export function createCsrChart(frame, { onHover } = {}) {
     if (hover === null) return;
     const px = Math.round(g.x(hover)) + 0.5;
     ctx.save();
-    ctx.strokeStyle = "rgba(150, 155, 168, 0.75)";
+    ctx.strokeStyle = chrome().cross;
     ctx.setLineDash([5, 4]);
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -402,7 +421,7 @@ export function createCsrChart(frame, { onHover } = {}) {
     if (!series || !width || !height) return;
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = chrome().plot;
     ctx.fillRect(0, 0, width, height);
     const g = geometry();
     ctx.save();
@@ -526,6 +545,7 @@ export function createCsrChart(frame, { onHover } = {}) {
   });
 
   new ResizeObserver(resize).observe(frame);
+  document.addEventListener("p-theme", schedule);
 
   const api = {
     setSeries(next, { keepView = false } = {}) {

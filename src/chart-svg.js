@@ -79,6 +79,7 @@ export function mountPlot(host, draw) {
   root.addEventListener("pointerleave", () => hooks.leave?.());
   root.addEventListener("click", (event) => hooks.click?.(...local(event)));
   new ResizeObserver(paint).observe(host);
+  document.addEventListener("p-theme", paint);
 
   return (next) => {
     spec = next;
