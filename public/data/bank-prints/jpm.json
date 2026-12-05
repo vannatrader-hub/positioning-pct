@@ -1,0 +1,1818 @@
+{
+  "schema": "bank-prints v1",
+  "surface": "public",
+  "scope": "J.P. Morgan prints on the public desk",
+  "statusLegend": {
+    "VERIFIED": "printed number or text read from the bank chart",
+    "AXIS_ESTIMATE": "read off a chart axis; shown with ~ and approx.",
+    "UNREADABLE": "on the chart but not readable; value null",
+    "NOT_IN_IMAGE": "not printed on the chart; value null"
+  },
+  "prints": [
+    {
+      "id": "jpm-tpm-2026-11-30",
+      "bank": "J.P. Morgan",
+      "sourceLabel": "J.P. Morgan Positioning Intelligence",
+      "series": "Tactical Positioning Monitor",
+      "asOf": "2026-11-30",
+      "asOfPrecision": "day",
+      "status": "VERIFIED",
+      "values": [
+        {
+          "key": "current_signal",
+          "value": "NEUTRAL",
+          "unit": "signal",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "last_attractive_signal",
+          "value": "Aug 5",
+          "unit": "date (year not printed)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "one_week_positioning_change_label",
+          "value": "Moderate Positioning Increase",
+          "unit": "text",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "four_week_positioning_change_label",
+          "value": "Moderate Positioning Reduction",
+          "unit": "text",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "average_rescaled_1wk_z",
+          "value": 1,
+          "unit": "z-score",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "average_rescaled_4wk_z",
+          "value": -0.1,
+          "unit": "z-score",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "average_rescaled_3day_1wk_z",
+          "value": 1,
+          "unit": "z-score",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "average_rescaled_3day_4wk_z",
+          "value": -0.3,
+          "unit": "z-score",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "attractive_trigger_3day_avg_4wk_z",
+          "value": -1.5,
+          "unit": "z-score (signal is ATTRACTIVE if 3-day average of 4Wk z-score is below this)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "sparklines",
+          "value": null,
+          "unit": null,
+          "status": "NOT_IN_IMAGE"
+        }
+      ],
+      "rows": [
+        {
+          "id": "call-put-cboe",
+          "label": "Call/Put ratio - CBOE",
+          "kind": "metric",
+          "category": "Volatility",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 0.9,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": 0.1,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "call-put-spx",
+          "label": "Call/Put ratio - SPX",
+          "kind": "metric",
+          "category": "Volatility",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": -0.3,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": -1.6,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "am-futures",
+          "label": "US Asset Mgr Futures Positioning",
+          "kind": "metric",
+          "category": "AM",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 0.3,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": -0.5,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "etf-net-flows",
+          "label": "ETF Net Flows",
+          "kind": "metric",
+          "category": "AM/Retail",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 0.3,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": 1.9,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "aaii-bull-bear",
+          "label": "Bull / Bear ratio - AAII",
+          "kind": "metric",
+          "category": "Retail",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 0.1,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": -0.3,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "retail-single-stock",
+          "label": "Retail Net Flows - Single-Stock",
+          "kind": "metric",
+          "category": "Retail",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": -0.2,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": -1.5,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "hf-net-flows",
+          "label": "HF Net Flows",
+          "kind": "metric",
+          "category": "HF",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 0.3,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": -1.1,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "hf-etf-short-cover",
+          "label": "HF ETF Shorting (neg.) or Covering (pos.)",
+          "kind": "metric",
+          "category": "HF",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": -0.6,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": -1.8,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "hf-gross-exposure",
+          "label": "HF Gross Exposure % Chg",
+          "kind": "metric",
+          "category": "HF",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 1,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": 0.2,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "hf-eq-ls-net-exposure",
+          "label": "Eq. L/S Net Exposure % Chg",
+          "kind": "metric",
+          "category": "HF",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 2.6,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": 1.9,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "cycl-vs-def",
+          "label": "Cycl vs. Def - Average: Retail / HF / ETF Net Flows",
+          "kind": "metric",
+          "category": "HF/AM/Retail",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": -0.1,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": 0.7,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "average-rescaled",
+          "label": "Average: Re-Scaled",
+          "kind": "average",
+          "category": "Average",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 1,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": -0.1,
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "id": "average-rescaled-3day",
+          "label": "Average: Re-Scaled (3 Day Average)",
+          "kind": "average",
+          "category": "Average",
+          "values": [
+            {
+              "key": "z_1wk_chg",
+              "value": 1,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "z_4wk_chg",
+              "value": -0.3,
+              "status": "VERIFIED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jpm-cta-positioning-2026-11-30",
+      "bank": "J.P. Morgan",
+      "sourceLabel": "J.P. Morgan Positioning Intelligence",
+      "series": "CTA positioning by market",
+      "asOf": "30-Nov",
+      "asOfPrecision": "printed",
+      "status": "VERIFIED",
+      "values": [
+        {
+          "key": "scale_max_long",
+          "value": 1,
+          "unit": "position scale",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "scale_max_short",
+          "value": -1,
+          "unit": "position scale",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "scale_neutral",
+          "value": 0,
+          "unit": "position scale",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "percentile_history_start",
+          "value": "May-2002",
+          "unit": "date (month-year)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "position_30_nov_by_row",
+          "value": null,
+          "unit": "position on -1 to +1 scale",
+          "status": "NOT_IN_IMAGE"
+        },
+        {
+          "key": "position_2_nov_by_row",
+          "value": null,
+          "unit": "position on -1 to +1 scale",
+          "status": "NOT_IN_IMAGE"
+        },
+        {
+          "key": "four_week_change_bps_by_row",
+          "value": null,
+          "unit": "bps",
+          "status": "NOT_IN_IMAGE"
+        }
+      ],
+      "rows": [
+        {
+          "id": "europe-equity",
+          "label": "Europe Equity",
+          "section": "Equities",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 23,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "japan-equity",
+          "label": "Japan Equity",
+          "section": "Equities",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 27,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "us-equity",
+          "label": "US Equity",
+          "section": "Equities",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 19,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "hk-equity",
+          "label": "HK Equity",
+          "section": "Equities",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 8,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "jgb-10y",
+          "label": "JGB 10y",
+          "section": "Fixed Income",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 45,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "european-govt",
+          "label": "European Gov't",
+          "section": "Fixed Income",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 22,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "us-govt",
+          "label": "US Gov't",
+          "section": "Fixed Income",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 17,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "brent-crude",
+          "label": "Brent Crude",
+          "section": "Commodities",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 61,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "wti-crude",
+          "label": "WTI Crude",
+          "section": "Commodities",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 66,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "gold",
+          "label": "Gold",
+          "section": "Commodities",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 7,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "us-ig",
+          "label": "US IG",
+          "section": "Credit",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 65,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "europe-crossover",
+          "label": "Europe Crossover",
+          "section": "Credit",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 66,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "europe-main",
+          "label": "Europe Main",
+          "section": "Credit",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 32,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "us-hy",
+          "label": "US HY",
+          "section": "Credit",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 58,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "gbp-currency",
+          "label": "GBPCurrency",
+          "section": "Currency",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 10,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "jpy-currency",
+          "label": "JPYCurrency",
+          "section": "Currency",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 9,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        },
+        {
+          "id": "eur-currency",
+          "label": "EURCurrency",
+          "section": "Currency",
+          "values": [
+            {
+              "key": "current_percentile",
+              "value": 3,
+              "status": "VERIFIED"
+            },
+            {
+              "key": "position_30_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "position_2_nov",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            },
+            {
+              "key": "four_week_change_bps",
+              "value": null,
+              "status": "NOT_IN_IMAGE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jpm-fund-flows-2026-10-28",
+      "bank": "J.P. Morgan",
+      "sourceLabel": "J.P. Morgan Flows & Liquidity",
+      "series": "Fund flows by asset",
+      "asOf": "2026-10-28",
+      "asOfPrecision": "day",
+      "status": "AXIS_ESTIMATE",
+      "values": [],
+      "rows": [
+        {
+          "id": "all-equities",
+          "label": "All Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 21,
+              "printed": "21.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 8.1,
+              "printed": "8.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.95,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "all-bonds",
+          "label": "All Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 5.1,
+              "printed": "5.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 11.3,
+              "printed": "11.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.35,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-equities",
+          "label": "US Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 7.1,
+              "printed": "7.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 3.5,
+              "printed": "3.5",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.8,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-bonds",
+          "label": "US Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 3.2,
+              "printed": "3.2",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 4.3,
+              "printed": "4.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.4,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "non-us-equities",
+          "label": "Non-US Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 14,
+              "printed": "14.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 4.6,
+              "printed": "4.6",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.9,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "non-us-bonds",
+          "label": "Non-US Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 1.9,
+              "printed": "1.9",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 7,
+              "printed": "7.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.3,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-hg-bonds",
+          "label": "US HG Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 10.1,
+              "printed": "10.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 3.4,
+              "printed": "3.4",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.95,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-hy-bonds",
+          "label": "US HY Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0,
+              "printed": "0.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.4,
+              "printed": "0.4",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.5,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-lev-loans",
+          "label": "US Lev. Loans *",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 1,
+              "printed": "1.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0,
+              "printed": "0.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.95,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-mmfs",
+          "label": "US MMFs",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 1,
+              "printed": "1.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 4,
+              "printed": "4.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.4,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "em-equities",
+          "label": "EM Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 3.8,
+              "printed": "3.8",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.9,
+              "printed": "0.9",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.95,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "em-bonds",
+          "label": "EM Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -0.04,
+              "printed": "-0.04",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.5,
+              "printed": "0.50",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.35,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "japan-equities",
+          "label": "Japan Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 2.6,
+              "printed": "2.6",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": -0.1,
+              "printed": "-0.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.95,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "china-equities",
+          "label": "China Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -0.53,
+              "printed": "-0.53",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": -0.15,
+              "printed": "-0.15",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.15,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-equities",
+          "label": "Europe Equities",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -0.3,
+              "printed": "-0.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.9,
+              "printed": "0.9",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.5,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-bonds",
+          "label": "Europe Bonds",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.2,
+              "printed": "0.2",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 4.3,
+              "printed": "4.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.25,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-hg-bonds",
+          "label": "Europe HG Bonds",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.1,
+              "printed": "0.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.9,
+              "printed": "0.9",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.35,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-hy-bonds",
+          "label": "Europe HY Bonds",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.02,
+              "printed": "0.02",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.17,
+              "printed": "0.17",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.4,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-mmfs",
+          "label": "Europe MMFs",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 21.5,
+              "printed": "21.5",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 3.8,
+              "printed": "3.8",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 1,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "other-equities",
+          "label": "Other Equities",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 8.28,
+              "printed": "8.28",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 3,
+              "printed": "3.00",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.85,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jpm-fund-flows-2026-11-25",
+      "bank": "J.P. Morgan",
+      "sourceLabel": "J.P. Morgan Flows & Liquidity",
+      "series": "Fund flows by asset",
+      "asOf": "2026-11-25",
+      "asOfPrecision": "day",
+      "status": "AXIS_ESTIMATE",
+      "values": [],
+      "rows": [
+        {
+          "id": "all-equities",
+          "label": "All Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 45.9,
+              "printed": "45.9",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 8.1,
+              "printed": "8.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 1,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "all-bonds",
+          "label": "All Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -3.7,
+              "printed": "-3.7",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 11.3,
+              "printed": "11.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.1,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-equities",
+          "label": "US Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 30.3,
+              "printed": "30.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 3.5,
+              "printed": "3.5",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 1,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-bonds",
+          "label": "US Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -2.1,
+              "printed": "-2.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 4.3,
+              "printed": "4.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.1,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "non-us-equities",
+          "label": "Non-US Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 15.6,
+              "printed": "15.6",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 4.6,
+              "printed": "4.6",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.95,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "non-us-bonds",
+          "label": "Non-US Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -1.6,
+              "printed": "-1.6",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 7,
+              "printed": "7.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.15,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-hg-bonds",
+          "label": "US HG Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 3.5,
+              "printed": "3.5",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 3.4,
+              "printed": "3.4",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.45,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-hy-bonds",
+          "label": "US HY Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.3,
+              "printed": "0.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.4,
+              "printed": "0.4",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.6,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-lev-loans",
+          "label": "US Lev. Loans *",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.8,
+              "printed": "0.8",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0,
+              "printed": "0.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.85,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "us-mmfs",
+          "label": "US MMFs",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.9,
+              "printed": "0.9",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 4,
+              "printed": "4.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.4,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "em-equities",
+          "label": "EM Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 5.6,
+              "printed": "5.6",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 1,
+              "printed": "1.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 1,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "em-bonds",
+          "label": "EM Bonds",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -0.6,
+              "printed": "-0.60",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.5,
+              "printed": "0.50",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.1,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "japan-equities",
+          "label": "Japan Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0,
+              "printed": "0.0",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": -0.1,
+              "printed": "-0.1",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.35,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "china-equities",
+          "label": "China Equities",
+          "section": "MF & ETF Flows",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -0.52,
+              "printed": "-0.52",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": -0.15,
+              "printed": "-0.15",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.15,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-equities",
+          "label": "Europe Equities",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.2,
+              "printed": "0.2",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.9,
+              "printed": "0.9",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.65,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-bonds",
+          "label": "Europe Bonds",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": -0.8,
+              "printed": "-0.8",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 4.3,
+              "printed": "4.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.15,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-hg-bonds",
+          "label": "Europe HG Bonds",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.3,
+              "printed": "0.3",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.9,
+              "printed": "0.9",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.45,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-hy-bonds",
+          "label": "Europe HY Bonds",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 0.21,
+              "printed": "0.21",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 0.17,
+              "printed": "0.17",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.7,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "europe-mmfs",
+          "label": "Europe MMFs",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 4.6,
+              "printed": "4.6",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 3.8,
+              "printed": "3.8",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.65,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        },
+        {
+          "id": "other-equities",
+          "label": "Other Equities",
+          "section": "Europe",
+          "values": [
+            {
+              "key": "four_wk_avg_bn",
+              "value": 10.22,
+              "printed": "10.22",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "avg_2025_bn",
+              "value": 3,
+              "printed": "3.00",
+              "status": "VERIFIED"
+            },
+            {
+              "key": "percentile_dot",
+              "value": 0.95,
+              "status": "AXIS_ESTIMATE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

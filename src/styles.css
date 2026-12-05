@@ -1631,6 +1631,8 @@ input[type="range"]::-moz-range-thumb {
 .house.h-jpm { background: rgba(44, 63, 158, 0.08); color: var(--house-jpm); border-color: rgba(44, 63, 158, 0.15); }
 .house.h-gs { background: rgba(29, 95, 134, 0.08); color: var(--house-gs); border-color: rgba(29, 95, 134, 0.15); }
 .house.h-boa { background: rgba(163, 42, 38, 0.07); color: var(--house-boa); border-color: rgba(163, 42, 38, 0.15); }
+.house.h-citadel { background: rgba(31, 41, 55, 0.06); color: var(--ink); border-color: rgba(31, 41, 55, 0.16); }
+.house.h-db { background: rgba(0, 24, 168, 0.06); color: var(--ink); border-color: rgba(0, 24, 168, 0.16); }
 .house.h-ms { background: rgba(77, 58, 143, 0.07); color: var(--house-ms); border-color: rgba(77, 58, 143, 0.15); }
 .house.h-desk { background: var(--ink); color: var(--p-on-ink); border-color: var(--ink); }
 
@@ -6952,6 +6954,9 @@ a.nt-row:hover .nt-arrow { background: var(--ink); color: var(--p-on-ink); }
 }
 .pulse-sig.is-crowded { color: var(--sc-crowded); }
 .pulse-sig.is-soft { color: var(--sc-soft); }
+.pulse-desk-line { margin: 0 0 18px; padding: 10px 14px; border-left: 3px solid var(--house-jpm); background: var(--p-fill, #f4f5f7); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.pulse-desk-link { margin-left: 4px; white-space: nowrap; }
+
 .pulse-lede,
 .pulse-copy { margin: 0; max-width: 68ch; color: var(--p-body); font-size: 16.5px; line-height: 1.55; }
 .pulse-stack { display: grid; gap: 16px; margin-top: 28px; }

@@ -448,7 +448,8 @@ function monitorCard(read, top) {
   const scale = el("div", "mon-row mon-scale");
   scale.setAttribute("aria-hidden", "true");
   const ends = el("span", "mon-ends");
-  for (const [word, bound] of [["Soft", " · min 0"], ["Crowded", " · max 1"]]) {
+  const [low, high] = read.bounds ?? [" · min 0", " · max 1"];
+  for (const [word, bound] of [["Soft", low], ["Crowded", high]]) {
     const end = el("span", "", word);
     end.append(el("span", "mon-end-bound", bound));
     ends.append(end);
@@ -504,7 +505,7 @@ function monitorCard(read, top) {
 
 function indicatorCard(read) {
   const top = el("div", "icard-top");
-  top.append(el("span", `house h-${read.house}`, HOUSES[read.house]), el("span", "basis", read.basis));
+  top.append(el("span", `house h-${read.house}`, HOUSES[read.house] ?? read.houseLabel), el("span", "basis", read.basis));
   if (read.assets) return monitorCard(read, top);
 
   const card = themeCard(read, read.print ? "icard is-print" : "icard");
