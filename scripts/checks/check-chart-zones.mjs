@@ -58,6 +58,8 @@ export async function run({ assert, root }) {
   assert(tokens.includes("rgba(37, 121, 74, 0.07)") && tokens.includes("rgba(193, 59, 59, 0.06)"), "light zone alphas");
   assert(tokens.includes("rgba(76, 184, 122, 0.10)") && tokens.includes("rgba(236, 106, 104, 0.09)"), "dark zone alphas");
   assert(styles.includes(".zone-label") && styles.includes("DM Mono"), "zone-label recipe is in styles");
+  assert(/\.zone-label\s*\{[^}]*opacity:\s*1(?:\.0)?\s*;/s.test(styles), "zone-label opacity is 1.0 for AA contrast");
+  assert(!styles.includes(".mo-legend-zone"), "unused .mo-legend-zone CSS is gone");
 
   assert(breadthJs.includes("pctAboveMaZones") && breadthJs.includes("paintZoneFills"), "breadth paints %-above-MA zones");
   assert(!/summationZones/.test(breadthJs), "breadth does not paint summation zone bands");
