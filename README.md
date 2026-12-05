@@ -246,4 +246,4 @@ If the site is not public yet, a repo admin opens **Settings → Pages → Build
 
 ## Fonts
 
-Bodoni Moda (SIL Open Font License) and Inter (SIL Open Font License). License texts are in `src/fonts/`.
+Figtree (SIL Open Font License) and DM Mono (SIL Open Font License), self-hosted as woff2. License texts are in `src/fonts/`.
