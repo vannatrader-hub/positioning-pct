@@ -1,10 +1,10 @@
 /**
- * Landing: wires the weekly headline, the New Today strip, and the sample breadth pane.
+ * Landing: wires the weekly headline, the filed-print card, the New Today strip, and the example breadth pane.
  * The static HTML already shows the no-read deck, so a failed fetch leaves an honest page.
  */
 import "./theme.js";
 import { mountRailsPanes } from "./rails-pane.js";
-import { NEW_TODAY_FEED, PACK_INDEX, PACK_PRINTS, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "./landing-week.js";
+import { NEW_TODAY_FEED, PACK_INDEX, PACK_PRINTS, filedLine, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "./landing-week.js";
 import { resolveHref } from "./new-today-window.js";
 
 const BASE = import.meta.env.BASE_URL;
@@ -79,6 +79,33 @@ function paintNewToday(rows) {
   );
 }
 
+/** The filed-print card: repainted from the newest print so it never trails the Desk. */
+function paintFiled(line) {
+  const card = document.querySelector("[data-filed-card]");
+  if (!card || !line) return;
+  const part = (name) => card.querySelector(`[data-filed="${name}"]`);
+  const set = (name, text) => {
+    const node = part(name);
+    if (node) node.textContent = text;
+  };
+  card.classList.remove("glow-soft", "glow-crowded");
+  if (line.glow) card.classList.add(`glow-${line.glow}`);
+  set("value", line.display);
+  const chip = part("chip");
+  if (chip) {
+    chip.className = `chip ${line.tone}`;
+    chip.textContent = line.level.charAt(0).toUpperCase() + line.level.slice(1);
+  }
+  part("pin")?.style.setProperty("left", `${line.points}%`);
+  set("pctile", line.pctile);
+  part("pctile")?.setAttribute("class", `pctile tone-${line.tone}`);
+  set(
+    "change",
+    line.delta === null ? "First filed print." : line.delta === 0 ? `Unchanged from the ${line.priorLabel} print.` : `${line.delta > 0 ? "▲" : "▼"} ${Math.abs(line.delta)} pts from the ${line.priorLabel} print.`,
+  );
+  set("asof", `${line.sourceLabel} · as of ${line.asOfLabel}`);
+}
+
 async function run() {
   mountRailsPanes();
   const today = todayOf();
@@ -86,7 +113,8 @@ async function run() {
   const read = weeklyHeadline({ index, prints, today });
   paintMast(read);
   paintWeek(read);
-  paintNewToday(landingRows(feed?.items ?? [], today));
+  paintFiled(filedLine(prints, today));
+  paintNewToday(landingRows(feed?.items ?? []));
 }
 
 run();

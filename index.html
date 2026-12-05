@@ -10,7 +10,7 @@
     />
     <meta name="theme-color" content="#f3f1ec" />
     <link rel="icon" href="%BASE_URL%favicon.svg" />
-    <script>(function(){var h=location.hash.slice(1);if(!h)return;var own=" main mast mast-live hero-h this-week week-meta week-h week-note week-cta new-today nt-h nt-rows on-the-desk desk-h how-to-read rd-h straight-talk pair-h cta-h follow-x ";if(own.indexOf(" "+h+" ")<0)location.replace("%BASE_URL%desk/"+location.hash)})();</script>
+    <script>(function(){var h=location.hash.slice(1);if(!h)return;var own=" main mast mast-live hero-h this-week week-meta week-h week-note week-cta new-today nt-h nt-rows on-the-desk desk-h how-to-read rd-h straight-talk pair-h cta-h ";if(own.indexOf(" "+h+" ")<0)location.replace("%BASE_URL%desk/"+location.hash)})();</script>
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/public.css" />
     <link rel="stylesheet" href="/src/public-top.css" />
@@ -31,14 +31,13 @@
           <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 0 0 12.5Z" fill="currentColor" /></svg></button>
           <button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="currentColor" /><path d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.2 3.2l1.2 1.2M11.6 11.6l1.2 1.2M3.2 12.8l1.2-1.2M11.6 4.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg></button>
         </div>
-        <a class="x-link" href="#follow-x">Follow on X <span class="arr" aria-hidden="true">↗</span></a>
         <a class="pub-btn" href="desk/"><span class="pub-btn-full">Open the Desk</span><span class="pub-btn-short">Open Desk</span></a>
       </div>
     </header>
 
     <main id="main">
       <div class="wrap">
-        <div class="mast asof" id="mast"><span id="mast-live" class="mast-live"><span><i class="dot"></i><b>This week</b></span><span>Desk read</span><span>Not a forecast</span></span><span>Sample cards are illustrative</span></div>
+        <div class="mast asof" id="mast"><span id="mast-live" class="mast-live"><span><i class="dot"></i><b>This week</b></span><span>Desk read</span><span>Not a forecast</span></span><span>Example cards</span></div>
 
         <section class="hero" aria-labelledby="hero-h">
           <div>
@@ -48,12 +47,11 @@
             <div class="cta-row">
               <a class="btn btn-primary" href="desk/">Open the Desk <span class="arr" aria-hidden="true">→</span></a>
               <a class="btn btn-ghost" href="new-today/">New today</a>
-              <a class="x-link" href="#follow-x">Follow on X <span class="arr" aria-hidden="true">↗</span></a>
             </div>
             <p class="cta-note">The whole Desk is open. No account needed.</p>
           </div>
           <aside class="specimen" aria-label="How the scale works">
-            <span class="stamp stamp-abs">Illustrative</span>
+            <span class="stamp stamp-abs">Example</span>
             <h3>How the scale works</h3>
             <div class="meter"><i></i><i></i><i></i><span class="pin" style="left: 84%"></span></div>
             <div class="meter-ends"><span>Soft</span><span>Crowded</span></div>
@@ -105,7 +103,7 @@
             <p class="kicker"><span class="n">03</span>On the Desk</p>
             <div>
               <h2 id="desk-h">Every chart is on the Desk.</h2>
-              <p class="sec-sub">These cards show the grammar. The figures are illustrative. Each one opens that section on the Desk.</p>
+              <p class="sec-sub">One filed print and two cards marked Example that show the grammar with made-up figures. Each one opens that section on the Desk.</p>
             </div>
           </div>
           <div class="cadence">
@@ -115,26 +113,26 @@
           </div>
           <div class="samples">
             <div>
-              <a class="scard-link" href="positioning/desk/#themes" aria-label="Open Soft to Crowded theme cards on the Desk">
-                <article class="scard glow-crowded">
-                  <span class="stamp stamp-abs">Illustrative</span>
-                  <span class="src">Bank research</span>
-                  <h3>Theme A — share of fund exposure</h3>
-                  <p class="desc">How much of hedge-fund money sits in one theme.</p>
-                  <div class="big"><span class="blur" aria-hidden="true">27.4</span><small>% of exposure</small></div>
-                  <div class="chiprow"><span class="chip crowded">Crowded</span><span class="chip dir">Stretching</span></div>
-                  <div class="scard-meter"><div class="meter"><i></i><i></i><i></i><span class="pin" style="left: 94%"></span></div><div class="meter-ends"><span>Soft</span><span>Crowded</span></div></div>
-                  <p class="pctile"><span class="blur" aria-hidden="true">94th</span> %ile</p>
-                  <p class="foot"><b>▲ moving further from mid.</b> Most buyers are already in.</p>
+              <a class="scard-link" href="positioning/desk/#broad" aria-label="Open broad equity positioning on the Desk">
+                <article class="scard" data-filed-card>
+                  <span class="src">Bank print</span>
+                  <h3>Broad equity positioning</h3>
+                  <p class="desc">The Equities line of the cross-asset positioning monitor, as a percentile since 2016.</p>
+                  <div class="big"><span data-filed="value">0.66</span><small>percentile</small></div>
+                  <div class="chiprow"><span class="chip mid" data-filed="chip">Mid</span></div>
+                  <div class="scard-meter"><div class="meter"><i></i><i></i><i></i><span class="pin" data-filed="pin" style="left: 66%"></span></div><div class="meter-ends"><span>Soft</span><span>Crowded</span></div></div>
+                  <p class="pctile tone-mid" data-filed="pctile">66th %ile</p>
+                  <p class="foot" data-filed="change">Unchanged from the Oct 6 print.</p>
+                  <p class="filed-asof" data-filed="asof">J.P. Morgan Flows &amp; Liquidity · as of Nov 3, 2026</p>
                   <p class="open-live">Open on the Desk <span class="arr" aria-hidden="true">→</span></p>
                 </article>
               </a>
-              <p class="cap"><span class="kicker">Soft ↔ Crowded theme card</span>The glow means extreme. Magenta = very crowded; green = very soft. The chip says level, then direction.</p>
+              <p class="cap"><span class="kicker">Soft ↔ Crowded card · filed print</span>A real print with its own as-of date. Very crowded cards glow magenta and very soft ones glow green; this one sits mid, so it doesn't glow.</p>
             </div>
             <div>
               <a class="scard-link" href="desk/#market-health" aria-label="Open the Market Health board on the Desk">
                 <article class="scard">
-                  <span class="stamp stamp-abs">Illustrative</span>
+                  <span class="stamp stamp-abs">Example</span>
                   <span class="src">Desk</span>
                   <h3>Market Health weekly board</h3>
                   <p class="desc">One square per week. Twelve weeks shown.</p>
@@ -155,12 +153,12 @@
             <div>
               <a class="scard-link" href="desk/#ncfi" aria-label="Open the Nasdaq 50-day breadth pane on the Desk wall">
                 <article class="scard">
-                  <span class="stamp stamp-abs">Illustrative</span>
+                  <span class="stamp stamp-abs">Example</span>
                   <span class="src">Desk</span>
                   <h3>Breadth — % of stocks above average</h3>
                   <p class="desc">Share of Nasdaq stocks above their own trend line.</p>
                   <div class="pane">
-                    <div class="pane-head"><b>% above 50-day</b><span>Last <span class="blur" aria-hidden="true">75</span></span></div>
+                    <div class="pane-head"><b>% above 50-day</b><span>Example series</span></div>
                     <div data-rails-pane="landing"></div>
                   </div>
                   <p class="foot"><b>Red near the top</b> = most stocks stretched. <b>Green near the bottom</b> = a washout.</p>
@@ -221,7 +219,6 @@
           <div class="cta-row">
             <a class="btn btn-primary" href="desk/">Open the Desk <span class="arr" aria-hidden="true">→</span></a>
             <a class="btn btn-ghost" href="new-today/">New today</a>
-            <a class="x-link" href="#follow-x">Follow on X <span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </section>
       </div>
@@ -232,14 +229,13 @@
         <div>
           <a class="lockup" href="./">Positioning<span class="mark">%.</span></a>
           <p class="disc">Desk read — not a forecast / not investment advice.</p>
-          <p>Positioning % summarizes bank research and the Desk's own boards to show where money is already positioned. It does not predict prices and is not a recommendation to buy or sell anything. Do your own work; size for your own account. Sample cards and How to read figures are illustrative and are not live readings.</p>
+          <p>Positioning % summarizes bank research and the Desk's own boards to show where money is already positioned. It does not predict prices and is not a recommendation to buy or sell anything. Do your own work; size for your own account. Example cards and How to read figures use made-up data and are not live readings.</p>
         </div>
         <nav aria-label="Footer">
           <a href="desk/">The Desk</a>
           <a href="desk/#wall">Desk wall</a>
           <a href="new-today/">New Today</a>
           <a href="how-to-read/">How to read</a>
-          <a href="#follow-x">Follow on X</a>
         </nav>
       </div>
     </footer>

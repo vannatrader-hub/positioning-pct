@@ -11,8 +11,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { PCT_RAILS } from "../src/breadth.js";
-import { LANDING_ROWS, NO_READ_DECK, THESIS, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "../src/landing-week.js";
-import { SAMPLE_GUIDE, SAMPLE_LANDING, railsPaneSvg } from "../src/rails-pane.js";
+import { FILED_LINE, LANDING_ROWS, NO_READ_DECK, PACK_PRINTS, THESIS, bandOf, filedLine, landingRows, mastParts, ordinal, signalParts, todayOf, weekView, weeklyHeadline } from "../src/landing-week.js";
+import { levelOf } from "../src/readings.js";
+import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX } from "../src/desk.js";
+import { EXAMPLE_GUIDE, EXAMPLE_LANDING, railsPaneSvg } from "../src/rails-pane.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -26,7 +28,9 @@ export const HERO = "See what's soft. Know what's crowded.";
 /* Visible copy only. Asset paths such as data/vault/... are not copy. */
 const BLOCKED_COPY = /\b(vault|pricing|price plans?|checkout|subscri\w*|sign[\s-]?(in|up)|log[\s-]?in|members?(hip)?s?|paywall\w*|premium|upgrad\w*|unlock\w*|seats?|join (now|us|today))\b/i;
 const MONETIZATION = /\b(free|paid|premium|subscri\w*|paywall\w*|upgrad\w*|trials?|pric(e|es|ed|ing)|members?hips?|unlock\w*)\b/i;
-const BANNED = [/\bflow\s+show\b/i, /\bwsj\b/i, /wall street journal/i, /discord/i, /fuzion/i, /\bfzn\b/i, /wallstjesus/i, /darkroom/i, /hartnett/i, /stockcharts/i, /tradingview/i, /hawk/i, /volland/i, /m4c8q/i];
+const BANNED = [/\bflow\s+show\b/i, /3\s?peaks/i, /kunkle/i, /unusual\s?whales/i, /theta\s?trades/i, /\bwsj\b/i, /wall street journal/i, /discord/i, /fuzion/i, /\bfzn\b/i, /wallstjesus/i, /darkroom/i, /hartnett/i, /stockcharts/i, /tradingview/i, /hawk/i, /volland/i, /m4c8q/i];
+/* Report brands and outside services, scanned across every built file, data included. */
+const REPORT_BRANDS = [/\bflow\s+show\b/i, /3\s?peaks/i, /kunkle/i, /unusual\s?whales/i, /theta\s?trades/i];
 const PRIVATE_LINK = /href="[^"]*(m4c8q|family|\bhub\b)[^"]*"/i;
 
 /** Times the hero line reads on the page body, inline markup removed. */
@@ -46,6 +50,16 @@ function paintedLanding(html, view) {
     .replace(/(<p class="asof week-meta" id="week-meta">)[\s\S]*?(<\/p>)/, `$1${view.meta}$2`)
     .replace(/(<h2 id="week-h"[^>]*>)[\s\S]*?(<\/h2>)/, `$1${heading}$2`)
     .replace(/(<p class="lede" id="week-note">)[\s\S]*?(<\/p>)/, `$1${view.note}$2`);
+}
+
+function htmlPages(dir, prefix = "", out = []) {
+  for (const name of readdirSync(dir)) {
+    if (["node_modules", "dist", ".git", "public"].includes(name) || name.startsWith(".")) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) htmlPages(path, `${prefix}${name}/`, out);
+    else if (name.endsWith(".html")) out.push(`${prefix}${name}`);
+  }
+  return out;
 }
 
 function textFiles(dir, out = []) {
@@ -112,7 +126,7 @@ export function checkPublicLayer(assert) {
   assert(redirect, "landing head carries the old-hash redirect");
   const own = (redirect.match(/var own=" ([^"]*) "/)?.[1] ?? "").split(" ").filter(Boolean);
   const landingIds = ids(landing);
-  assert(JSON.stringify([...own].sort()) === JSON.stringify([...landingIds, "follow-x"].sort()), `redirect keeps exactly the landing's own anchors, got ${own}`);
+  assert(JSON.stringify([...own].sort()) === JSON.stringify([...landingIds].sort()), `redirect keeps exactly the landing's own anchors, got ${own}`);
   const deskIds = ids(desk);
   for (const id of deskIds) assert(!own.includes(id), `/#${id} is a Dashboard anchor and must forward to /desk/`);
   for (const id of ["wall", "pulse-pack", "market-health", "spot-vol-beta", "credit-spread-regime", "mag7", "nysi", "nasi", "ncfd", "ndtw", "ncfi", "ncth", "nyhl", "nyad", "content", "themes", "pulse-cases"]) {
@@ -133,9 +147,13 @@ export function checkPublicLayer(assert) {
   assert(weekStatic === NO_READ_DECK, `before any data loads, This week shows the no-read deck, got "${weekStatic}"`);
   assert(heroCount(landing) === 1, `the hero line appears once on the static landing, got ${heroCount(landing)}`);
 
-  /* No Vault, pricing, checkout, or sign-in copy; no private entry; no banned names. */
+  /* No Vault, pricing, checkout, or sign-in copy; no private entry; no banned names; no dead in-page links. */
   for (const file of PUBLIC_LAYER) {
     const html = read(file);
+    const pageIds = new Set(ids(html));
+    const dead = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((id) => !pageIds.has(id));
+    assert(!dead.length, `${file} links to missing anchors: ${dead.map((id) => `#${id}`).join(", ")}`);
+    assert(!/follow on x|follow-x|x\.com\/|twitter\.com\//i.test(html), `${file} has no X link without a confirmed handle`);
     const hit = visibleCopy(html).match(BLOCKED_COPY);
     assert(!hit, `${file} says "${hit?.[0]}"`);
     assert(!PRIVATE_LINK.test(html) && !html.includes("m4c8q"), `${file} links no private entry`);
@@ -150,7 +168,6 @@ export function checkPublicLayer(assert) {
     const hit = stripTags(chrome).replace("does not predict prices", "").match(MONETIZATION);
     assert(!hit, `${file} chrome says "${hit?.[0]}"`);
     assert(!stripTags(chrome).includes("$"), `${file} chrome shows no $`);
-    assert(html.includes('href="#follow-x"') && !/x\.com\/|twitter\.com\//.test(html), `${file} keeps the Follow on X placeholder`);
     assert(html.includes('if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}'), `${file} opens light and keeps a stored dark choice`);
     const didone = [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/g)].map((m) => stripTags(m[1]));
     assert(didone.every((text) => !text.includes("—")), `${file} Didone headings carry no em dash`);
@@ -164,27 +181,72 @@ export function checkPublicLayer(assert) {
   }
   assert(read("src/landing.js").includes('import "./theme.js"') && read("src/how-to-read.js").includes('import "./theme.js"'), "public pages wire the shared theme toggle");
 
-  /* Sample trio and New Today strip. */
-  const cards = landing.match(/<article class="scard[^"]*">/g) ?? [];
-  assert(cards.length === 3 && (landing.match(/<span class="stamp stamp-abs">Illustrative<\/span>/g) ?? []).length === 4, "landing keeps the stamped sample trio plus the scale specimen");
-  for (const href of ["positioning/desk/#themes", "desk/#market-health", "desk/#ncfi"]) assert(landing.includes(`class="scard-link" href="${href}"`), `sample card opens ${href}`);
+  /* On the Desk: one filed print plus two Example cards. Example values never pose as prints. */
+  const cards = landing.match(/<article class="scard[^"]*"[^>]*>/g) ?? [];
+  assert(cards.length === 3 && (landing.match(/<span class="stamp stamp-abs">Example<\/span>/g) ?? []).length === 3, "landing keeps the filed card, two Example cards, and the Example scale specimen");
+  for (const href of ["positioning/desk/#broad", "desk/#market-health", "desk/#ncfi"]) assert(landing.includes(`class="scard-link" href="${href}"`), `landing card opens ${href}`);
+  for (const file of PUBLIC_LAYER) {
+    const copy = visibleCopy(read(file));
+    assert(!/illustrative|\bsamples?\b|\btheme [ab]\b|\bdesk [ab]\b|sample series/i.test(copy), `${file} copy says Example, not sample or a lettered placeholder`);
+  }
+  for (const file of [LANDING, HOW_TO_READ]) assert(read(file).includes("Example cards and How to read figures use made-up data and are not live readings."), `${file} footer names Example cards`);
+  assert(landing.includes("<span>Example cards</span></div>") && guide.includes("<span>Example cards</span>"), "the as-of strips say Example cards");
+  const exampleCards = landing.split(/<article class="scard/).slice(1).map((chunk) => chunk.split("</article>")[0]);
+  for (const card of exampleCards.filter((chunk) => chunk.includes(">Example</span>"))) {
+    assert(!/class="blur"|>Last\b|as of/i.test(card), "an Example card shows no print-like latest value or as-of");
+  }
+  const filedCard = exampleCards.find((chunk) => chunk.includes("data-filed-card")) ?? "";
+  assert(filedCard && !filedCard.includes(">Example</span>") && PACK_PRINTS === "data/desk/cross-asset-prints.json", "the filed card is real and reads the public desk prints file");
+  const deskPrints = JSON.parse(read(`public/${PACK_PRINTS}`));
+  const staticValue = filedCard.match(/data-filed="value">([\d.]+)</)?.[1];
+  const staticAsOf = filedCard.match(/data-filed="asof">[^<]*as of ([A-Z][a-z]{2} \d{1,2}, \d{4})</)?.[1];
+  const filedMatch = deskPrints.prints.find((print) => filedLine({ ...deskPrints, prints: [print] }, print.asOf)?.asOfLabel === staticAsOf);
+  assert(filedMatch && (filedMatch.crossAsset[FILED_LINE]).toFixed(2) === staticValue, `static filed card (${staticValue}, ${staticAsOf}) is a filed ${FILED_LINE} print`);
+  const nov = filedLine(deskPrints, "2026-12-05");
+  assert(nov.asOf === "2026-11-03" && nov.display === "0.66" && nov.level === "mid" && nov.delta === 0 && nov.priorLabel === "Oct 6", `filed line reads the Nov 3 print, got ${JSON.stringify(nov)}`);
+  assert(filedLine(deskPrints, "2026-10-20").asOf === "2026-10-06" && filedLine(deskPrints, "2026-10-20").delta === null, "a print is not shown before its own date");
+  assert(filedLine(deskPrints, "2026-09-01") === null && filedLine(null, "2026-12-05") === null, "no filed print, no card update");
+  for (let points = 0; points <= 100; points += 1) {
+    const band = bandOf(points);
+    assert(band.level === levelOf(points), `landing band ${band.level} matches levelOf at ${points}`);
+    assert(band.glow === (points <= GLOW_SOFT_MAX ? "soft" : points >= GLOW_CROWDED_MIN ? "crowded" : null), `landing glow matches the Desk at ${points}`);
+  }
+  assert([1, 2, 3, 11, 12, 13, 21, 66, 100].map(ordinal).join(" ") === "1st 2nd 3rd 11th 12th 13th 21st 66th 100th", "percentile ordinals");
+
+  /* New Today strip: exactly one row, with the day it landed, plus See all. */
   assert(landing.includes('id="nt-rows"') && !landing.includes('class="nt-row"') && landing.includes('href="new-today/">See all of New Today'), "New Today rows come from the feed, with See all");
-  assert(LANDING_ROWS >= 3 && LANDING_ROWS <= 4, "landing shows 3 to 4 New Today rows");
+  assert(LANDING_ROWS === 1, "landing shows exactly one New Today row");
   const feed = JSON.parse(read("public/data/new-today.json"));
-  const rows = landingRows(
-    [
-      ...feed.items,
-      { section: "positioning", title: "A", summary: "a", href: "positioning/", publishedAt: "2026-12-04T09:00:00-06:00" },
-      { section: "spx", title: "B", summary: "b", href: "spx-levels/", publishedAt: "2026-12-03T09:00:00-06:00" },
-      { section: "research", title: "C", summary: "c", href: "", publishedAt: "2026-12-02T09:00:00-06:00" },
-      { section: "positioning", title: "D", summary: "d", href: "positioning/", publishedAt: "2026-11-30T09:00:00-06:00" },
-      { section: "positioning", title: "E", summary: "e", href: "positioning/", publishedAt: "2026-11-20T09:00:00-06:00" },
-    ],
-    "2026-12-04",
-  );
-  assert(JSON.stringify(rows.map((row) => row.title)) === '["A","B","C","D"]', `landing rows are the newest public rows, got ${rows.map((row) => row.title)}`);
-  assert(rows[0].label.startsWith("Today") && rows[1].label.startsWith("Yesterday") && rows[2].day === "2026-12-02" && rows[2].href === "new-today/", "rows keep the day they landed and fall back to New Today");
-  assert(landingRows(feed.items, "2026-12-05").every((row) => !/\$\$|options-flow/.test(row.href + row.title)), "the landing strip never lists Options Flow rows");
+  const extra = [
+    { section: "positioning", title: "A", summary: "a", href: "", publishedAt: "2026-12-04T09:00:00-06:00" },
+    { section: "spx", title: "B", summary: "b", href: "spx-levels/", publishedAt: "2026-12-03T09:00:00-06:00" },
+  ];
+  const rows = landingRows([...feed.items, ...extra]);
+  assert(rows.length === 1 && rows[0].title === "A" && rows[0].label === "Fri Dec 4, 2026" && rows[0].day === "2026-12-04" && rows[0].href === "new-today/", `landing row is the newest public row with its own date, got ${JSON.stringify(rows)}`);
+  const repoRow = landingRows(feed.items)[0];
+  assert(repoRow?.title === "Nov 12 weekly bank chart pack" && repoRow.label === "Mon Nov 16, 2026", `repo feed row keeps its original date, got ${JSON.stringify(repoRow)}`);
+  assert(landingRows(feed.items, 50).every((row) => !/\$\$|options-flow/.test(row.href + row.title)), "the landing strip never lists Options Flow rows");
+
+  /* Every public page has exactly one h1. Gated walls, Vault and private pages are not public pages. */
+  const publicPages = htmlPages(root).filter((file) => !/^(vault|m4c8q)\//.test(file) && !read(file).includes('id="vault-wall-title"'));
+  assert(publicPages.length >= 12 && PUBLIC_LAYER.every((file) => publicPages.includes(file)), `public page list ${publicPages}`);
+  for (const file of publicPages) {
+    const html = read(file);
+    const count = (html.match(/<h1\b/g) ?? []).length;
+    const rendered = count === 0 && html.includes('<div id="pack" data-public="1">') && html.includes('src="/src/vault-pack.js"');
+    assert(count === 1 || rendered, `${file} has ${count} h1, needs exactly one`);
+  }
+
+  /* /desk/ does not link to itself as a button; the 390 topbar keeps its nav. */
+  assert(!/class="pub-btn" href="\.\/"/.test(desk) && !desk.includes("pub-btn-full"), "/desk/ hides the Open the Desk self-link");
+  const narrow = topCss.match(/@media \(max-width: 720px\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  assert(narrow && !/\.pub-nav[^{]*\{[^}]*display:\s*none/.test(narrow) && /\.pub-nav \{[^}]*flex-basis: 100%/.test(narrow), "at 390 the topbar nav wraps to its own row instead of hiding");
+  for (const file of PUBLIC_LAYER) assert((read(file).match(/<nav class="pub-nav" aria-label="Main">/g) ?? []).length === 1, `${file} has one labeled main nav`);
+
+  /* How to read: the Market Health text matches its four-row picture. */
+  const mhCard = guide.split('id="softboxes"')[1]?.split("</article>")[0] ?? "";
+  const mhRows = (mhCard.match(/<span>[^<]+<\/span><div class="cells">/g) ?? []).length;
+  assert(mhRows === 4 && mhCard.includes("four rows: volatility, credit, breadth and big tech") && !/sentiment/i.test(mhCard), `Market Health guide text matches its ${mhRows}-row picture`);
 
   /* Weekly headline: the Desk's read for the current ISO week, else the thesis. */
   const freshIndex = {
@@ -232,7 +294,7 @@ export function checkPublicLayer(assert) {
   /* Nasdaq sample panes draw the live rails. */
   assert(JSON.stringify(PCT_RAILS) === "[20,40,60,80]", "live PCT_RAILS are 20, 40, 60, 80");
   assert(read("src/rails-pane.js").includes('import { PCT_RAILS } from "./breadth.js"'), "sample panes import PCT_RAILS from breadth.js");
-  for (const values of [SAMPLE_LANDING, SAMPLE_GUIDE]) {
+  for (const values of [EXAMPLE_LANDING, EXAMPLE_GUIDE]) {
     const svg = railsPaneSvg({ values, id: "t" });
     assert(JSON.stringify([...svg.matchAll(/data-rail="(\d+)"/g)].map((m) => Number(m[1]))) === JSON.stringify(PCT_RAILS), "sample pane rails match PCT_RAILS");
     assert(values.every((v) => v >= 0 && v <= 100), "sample pane stays on 0 to 100");
@@ -267,7 +329,8 @@ export function checkPublicLayer(assert) {
     }
     for (const path of textFiles(outDir)) {
       const text = readFileSync(path, "utf8");
-      assert(!/\bflow\s+show\b/i.test(text), `built ${path.slice(outDir.length + 1)} names a report brand`);
+      const brand = REPORT_BRANDS.find((pattern) => pattern.test(text));
+      assert(!brand, `built ${path.slice(outDir.length + 1)} names ${brand}`);
     }
     const builtLanding = existsSync(join(outDir, LANDING)) ? readFileSync(join(outDir, LANDING), "utf8") : "";
     assert(builtLanding.includes('location.replace("/positioning-pct/desk/"+location.hash)'), "built landing forwards old hashes under the Pages base");

@@ -6,13 +6,14 @@
  * calendar. Otherwise the landing shows the standing thesis. Nothing here writes a read.
  */
 import { isoWeek, isoWeekRange } from "./iso-week.js";
-import { deskDay, publicDeskItems, rowDayLabel } from "./new-today-window.js";
+import { deskDay, publicDeskItems } from "./new-today-window.js";
 
 export const THESIS = "See what's soft. Know what's crowded.";
 export const PACK_INDEX = "data/vault/soft-crowded/index.json";
 export const PACK_PRINTS = "data/desk/cross-asset-prints.json";
 export const NEW_TODAY_FEED = "data/new-today.json";
-export const LANDING_ROWS = 4;
+export const LANDING_ROWS = 1;
+export const FILED_LINE = "Equities";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -110,13 +111,58 @@ export function mastParts(read) {
 }
 
 /** Up to `limit` public New Today rows, newest first, each keeping the day it landed. */
-export function landingRows(items, today, limit = LANDING_ROWS) {
+/** The newest public New Today rows, each labeled with the day it landed. */
+export function landingRows(items, limit = LANDING_ROWS) {
   return publicDeskItems(items)
-    .filter((item) => item.title && item.publishedAt)
+    .filter((item) => item.title && item.publishedAt && deskDay(item.publishedAt))
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, limit)
     .map((item) => {
-      const { day, label } = rowDayLabel(item.publishedAt, today);
-      return { day, label, title: item.title, summary: item.summary ?? "", href: item.href || "new-today/" };
+      const day = deskDay(item.publishedAt);
+      return { day, label: longDate(day), title: item.title, summary: item.summary ?? "", href: item.href || "new-today/" };
     });
+}
+
+/** Pack bands and glow, kept equal to `levelOf` in readings.js and the Desk glow cutoffs by the public-layer check. */
+export function bandOf(points) {
+  const level = points < 25 ? "extreme soft" : points < 40 ? "soft" : points < 67 ? "mid" : "crowded";
+  const glow = points <= 25 ? "soft" : points >= 90 ? "crowded" : null;
+  return { level, tone: level === "extreme soft" ? "soft" : level, glow };
+}
+
+export function ordinal(n) {
+  const tail = n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th";
+  return `${n}${tail}`;
+}
+
+function plainDate(day) {
+  const [year, month, date] = day.split("-").map(Number);
+  return `${MONTHS[month - 1]} ${date}, ${year}`;
+}
+
+/**
+ * One line of the newest bank print filed by `today`, from the public desk prints file,
+ * with its own as-of date and the change against the print before it. Null when unfiled.
+ */
+export function filedLine(doc, today, label = FILED_LINE) {
+  const filed = (doc?.prints ?? [])
+    .filter((print) => typeof print.asOf === "string" && print.asOf <= today && typeof print.crossAsset?.[label] === "number")
+    .sort((a, b) => a.asOf.localeCompare(b.asOf));
+  const current = filed.at(-1);
+  if (!current) return null;
+  const prior = filed.at(-2) ?? null;
+  const points = Math.round(current.crossAsset[label] * 100);
+  const then = prior ? Math.round(prior.crossAsset[label] * 100) : null;
+  return {
+    label,
+    points,
+    display: (points / 100).toFixed(2),
+    pctile: `${ordinal(points)} %ile`,
+    ...bandOf(points),
+    delta: then === null ? null : points - then,
+    asOf: current.asOf,
+    asOfLabel: plainDate(current.asOf),
+    priorLabel: prior ? plainDate(prior.asOf).replace(/, \d{4}$/, "") : null,
+    sourceLabel: doc.sourceLabel ?? "",
+  };
 }

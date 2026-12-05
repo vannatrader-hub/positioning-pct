@@ -187,6 +187,9 @@ img,svg{display:block;max-width:100%}
 .chip.soft{background:rgba(45,125,70,.12);color:var(--sc-soft)}
 .chip.mid{background:var(--p-card-mute);color:var(--p-body);border:1px solid var(--p-line)}
 .pctile{font:600 .78rem/1 var(--font-mono);text-align:center;margin-top:8px;color:var(--sc-crowded)}
+.pctile.tone-mid{color:var(--p-body)}
+.pctile.tone-soft{color:var(--sc-soft)}
+.filed-asof{font:500 .66rem/1.4 var(--font-mono);letter-spacing:.06em;color:var(--p-meta);margin:8px 0 0}
 .scard .foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--p-line);font-size:.84rem;color:var(--p-body)}
 .scard .foot b{color:var(--p-ink)}
 .cap{margin:14px 2px 0;font-size:.86rem;line-height:1.5;color:var(--p-body)}
