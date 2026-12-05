@@ -13,12 +13,14 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = process.argv[2] ?? "origin/main";
 const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-/* The only intended copy edits: the very crowded glow is red, no longer the retired hue. */
+/* The only intended copy edits: the very crowded glow and the crowded end of the scale are
+   red, no longer the retired hue. */
 const INTENDED = [
   ["index.html", "Very crowded cards glow magenta and", "Very crowded cards glow red and"],
   ["how-to-read/index.html", "very crowded glows magenta.", "very crowded glows red."],
   ["how-to-read/index.html", "Magenta glow = <b>very crowded</b>", "Red glow = <b>very crowded</b>"],
   ["how-to-read/index.html", "A glowing magenta card is", "A glowing red card is"],
+  ["how-to-read/index.html", "<b>Magenta, right</b>", "<b>Red, right</b>"],
 ];
 const atBase = (file) => {
   const out = git("show", `${base}:${file}`);
@@ -103,4 +105,4 @@ if (failed) {
   console.error(`${failed} copy or data difference(s) against ${base}`);
   process.exit(1);
 }
-console.log(`copy and data unchanged against ${base} apart from ${INTENDED.length} listed glow edits: ${pages.length} pages, src strings, public/data`);
+console.log(`copy and data unchanged against ${base} apart from ${INTENDED.length} listed red-wording edits: ${pages.length} pages, src strings, public/data`);
