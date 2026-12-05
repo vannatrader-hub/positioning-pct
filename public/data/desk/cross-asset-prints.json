@@ -1,0 +1,40 @@
+{
+  "product": "J.P. Morgan Cross Asset Positioning Monitor",
+  "sourceLabel": "J.P. Morgan Flows & Liquidity",
+  "house": "jpm",
+  "scale": "Current percentile. 0 = min, 1 = max.",
+  "prints": [
+    {
+      "asOf": "2026-10-06",
+      "crossAsset": {
+        "Equities": 0.66,
+        "Govt Bonds": 0.6,
+        "Credit": 0.24,
+        "Dollar": 0.81,
+        "Commodities ex Gold": 0.78,
+        "Gold": 0.38,
+        "Bitcoin": 0.87,
+        "EM Equities": 0.84,
+        "EM Bonds/FX": 0.15,
+        "Japan Equities": 0.67,
+        "Europe Equities": 0.26
+      }
+    },
+    {
+      "asOf": "2026-11-03",
+      "crossAsset": {
+        "Equities": 0.66,
+        "Govt Bonds": 0.64,
+        "Credit": 0.07,
+        "Dollar": 0.85,
+        "Commodities ex Gold": 0.73,
+        "Gold": 0.29,
+        "Bitcoin": 0.76,
+        "EM Equities": 0.68,
+        "EM Bonds/FX": 0.06,
+        "Japan Equities": 0.51,
+        "Europe Equities": 0.49
+      }
+    }
+  ]
+}

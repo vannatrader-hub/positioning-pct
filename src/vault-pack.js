@@ -10,7 +10,8 @@
  */
 
 import { drawLines, drawResidual, drawSectors, mountPlot } from "./chart-svg.js";
-import { basisBuckets, basisColumnMoves, basisLede, basisTips, biggestMoves, changeLabel, crossAssetRows, currentPrint, longDay, priorPrint, sectorRows, shortDay as basisDay } from "./vault-basis.js";
+import { setFinancialsSource } from "./pulse-render.js";
+import { basisBuckets, basisColumnMoves, basisLede, basisTips, biggestMoves, changeLabel, crossAssetRows, currentPrint, financialsOf, longDay, priorPrint, sectorRows, shortDay as basisDay } from "./vault-basis.js";
 import { onDeskReady } from "./when-mounted.js";
 
 const DATA = `${import.meta.env.BASE_URL}data/vault/soft-crowded/`;
@@ -646,6 +647,7 @@ async function load(root) {
   const wanted = new URLSearchParams(window.location.search).get("week");
   const row = pickWeek(index, wanted);
   if (!row) {
+    settleFinancials(loadPrints().then(financialsOf));
     root.replaceChildren(missingWeek(index, wanted));
     return;
   }
@@ -662,6 +664,7 @@ async function load(root) {
   }
   const paints = [];
   const pub = root.dataset.public === "1";
+  settleFinancials(wanted ? filedFinancials(week) : loadPrints().then(financialsOf));
   const basis = pub ? null : await loadBasis(index);
   if (basis && !wanted) {
     root.replaceChildren(weekBar(index, week, basis, true), basisHead(basis), basisRead(basis), basisSectors(basis), basisChanges(basis), basisFiled(index));
@@ -673,12 +676,19 @@ async function load(root) {
   document.title = pub ? `Trade ideas · ${week.title} · Positioning %.` : `${week.title} · Vault · Positioning %.`;
 }
 
+let prints;
+function loadPrints() {
+  prints ??= fetch(`${DATA}prints.json`).then((res) => {
+    if (!res.ok) throw new Error(`prints ${res.status}`);
+    return res.json();
+  });
+  return prints;
+}
+
 /** The prints file, only when its current print is newer than the latest filed week. */
 async function loadBasis(index) {
   try {
-    const res = await fetch(`${DATA}prints.json`);
-    if (!res.ok) return null;
-    const doc = await res.json();
+    const doc = await loadPrints();
     const current = currentPrint(doc);
     return current && current.asOf > index.latest ? doc : null;
   } catch (error) {
@@ -687,12 +697,26 @@ async function loadBasis(index) {
   }
 }
 
+/** A filed week's Bull case keeps the Financials figure that week filed, under the week's own date. */
+function filedFinancials(week) {
+  const xlf = week.buckets.flatMap((bucket) => bucket.sectors ?? []).find((sector) => sector.ticker === "XLF");
+  return xlf && Number.isFinite(xlf.points) ? { points: xlf.points, label: `the ${shortDate(week.week)} filed pack` } : null;
+}
+
+/* The Bull case waits for `load` to pick the view: the current print, or the filed week on screen. */
+let settleFinancials = () => {};
+const packFinancials = new Promise((resolve) => {
+  settleFinancials = resolve;
+});
+if (document.body?.classList.contains("is-vault")) setFinancialsSource(() => packFinancials);
+
 onDeskReady(() => {
   const root = document.getElementById("pack") || document.getElementById("trade-ideas");
   if (!root || root.dataset.ready === "1") return;
   root.dataset.ready = "1";
   load(root).catch((error) => {
     console.error(error);
+    settleFinancials(null);
     root.replaceChildren(el("p", "hint", "This week did not load. Refresh to try again."));
   });
 });

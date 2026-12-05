@@ -10,7 +10,7 @@
  * Houses are public labels only: jpm, ms, gs, boa, desk.
  */
 
-import { ordinal } from "./readings.js";
+import { levelOf, ordinal } from "./readings.js";
 
 export const HOUSES = {
   jpm: "JPM",
@@ -173,6 +173,7 @@ export const INDICATORS = [
     house: "jpm",
     title: "Broad equity positioning",
     sub: "The Equities line of the cross-asset positioning monitor, as a percentile since 2016.",
+    printLine: "Equities",
     unit: "percentile",
     show: (value) => (value / 100).toFixed(2),
     values: [72, 79, 78, 70, 63, 68, 67, 66],
@@ -801,6 +802,64 @@ export function readIndicator(indicator, weekIndex, lookback = 4) {
     change: changeText(pct - past, lookback),
     latestNote: isLatest ? indicator.latest ?? "" : "",
     basis: indicator.ref ? `Ref chart ${indicator.ref}` : "Desk estimate",
+  };
+}
+
+/** Desk color class for a pack band; extreme soft shares the soft ink. */
+const bandTone = (level) => (level === "extreme soft" ? "soft" : level);
+
+/**
+ * A monitor card read off one dated print (`crossAssetPrint` in
+ * basis-prints.js) instead of a desk week. Rows carry the pack bands from
+ * `levelOf`. `delta` is the change between two filed prints, or null when
+ * either print lacks the line.
+ */
+export function readMonitorPrint(indicator, print) {
+  const ends = indicator.ends ?? ["Soft", "Crowded"];
+  const assets = print.rows
+    .filter((row) => row.points !== null)
+    .map((row) => ({ label: row.label, pct: row.points, display: row.display, level: row.level, tone: bandTone(row.level), delta: row.change }));
+  const pct = median(assets.map((asset) => asset.pct));
+  const level = levelOf(pct);
+  return {
+    ...indicator,
+    assets,
+    ends,
+    pct,
+    value: indicator.show(pct),
+    tone: bandTone(level),
+    extreme: extremeOf(pct, ends),
+    pill: level,
+    caption: `${ordinal(pct)} %ile`,
+    change: "",
+    latestNote: print.note,
+    basis: `${print.sourceLabel} · as of ${print.asOfShort}`,
+    print: { asOf: print.asOf, asOfShort: print.asOfShort, asOfLabel: print.asOfLabel, changeLabel: print.changeLabel },
+  };
+}
+
+/** One line of the monitor print as a single-figure card (`printLine` on the indicator), on the same pack bands. */
+export function readMonitorLine(indicator, print) {
+  const monitor = readMonitorPrint(indicator, print);
+  const row = monitor.assets.find((asset) => asset.label === indicator.printLine);
+  if (!row) return null;
+  const change =
+    row.delta === null || !print.changeLabel
+      ? ""
+      : row.delta === 0
+        ? `Unchanged, ${print.changeLabel}`
+        : `${row.delta > 0 ? "▲" : "▼"} ${Math.abs(row.delta)} pts, ${print.changeLabel}`;
+  return {
+    ...monitor,
+    assets: undefined,
+    pct: row.pct,
+    value: indicator.show(row.pct),
+    tone: row.tone,
+    extreme: extremeOf(row.pct, monitor.ends),
+    pill: row.level,
+    caption: `${ordinal(row.pct)} %ile`,
+    change,
+    latestNote: `${row.label} at ${row.display} on the ${print.asOfShort} print, ${row.level} on the pack bands.`,
   };
 }
 

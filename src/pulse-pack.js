@@ -6,6 +6,7 @@
  * passed in from the feeds the desk already ships. Nothing here invents a new
  * FRED series.
  */
+import { bandOf } from "./basis-prints.js";
 import { GLOW_CROWDED_MIN, INDICATORS, isSoftCrowded, readIndicator } from "./desk.js";
 import { percentRank, csrPanel, csrSeries } from "./csr.js";
 import { WEEKS } from "./readings.js";
@@ -182,7 +183,7 @@ function excessBlurb(chip) {
 }
 
 /**
- * @param {{ csr: object, vol?: number, asOf?: string, financials?: { points: number }, weeks?: object[] }} input
+ * @param {{ csr: object, vol?: number, asOf?: string, financials?: { points: number, asOfLabel?: string, label?: string }, weeks?: object[] }} input
  */
 export function buildPulse({ csr, vol = null, asOf = null, financials = null, weeks = [] }) {
   const series = csrSeries(csr);
@@ -229,7 +230,10 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
     `Retail impulsiveness is very soft at the ${ordinal(retail.pct)} — larger sell tickets, not a chase.`,
     `Investment grade is ${ig.bp} bp. The 20-day change is ${signedBp(ig.month)}, drifting rather than breaking.`,
   ];
-  if (financials && Number.isFinite(financials.points)) bull.push(`Financials are at the ${ordinal(financials.points)} on the sector print carried forward with this week, extreme soft.`);
+  if (financials && Number.isFinite(financials.points)) {
+    const print = financials.label ?? (financials.asOfLabel ? `the ${financials.asOfLabel} sector print` : "the latest sector print");
+    bull.push(`Financials are at the ${ordinal(financials.points)} on ${print}, ${bandOf(financials.points).level}.`);
+  }
 
   const bear = [
     `Mag 7 is at the ${ordinal(mag.pct)} and still ${direction(mag.pill)} — ${mag.value}% of hedge fund US net exposure (GS).`,

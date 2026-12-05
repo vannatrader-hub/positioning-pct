@@ -4,7 +4,7 @@
  * "pack" is the full desk read. "cases" is the close alone, for the Vault pack.
  */
 import { buildPulse, creditMeta, tracePath } from "./pulse-pack.js";
-import { WEEKS, buildReading } from "./readings.js";
+import { JPM_MONITOR_REF, WEEKS, buildReading } from "./readings.js";
 
 const ns = "http://www.w3.org/2000/svg";
 
@@ -189,7 +189,21 @@ export function renderPulse(root, model) {
   root.append(thesis(model), runway(model), credit(model), dials(model, root.dataset.deskHref), cases(model), el("p", "pulse-foot", model.foot));
 }
 
+/** Public pages read Financials off the desk's JPM series. A Vault page swaps in its own print with `setFinancialsSource`. */
+function deskFinancials() {
+  const financials = buildReading("jpm", WEEKS.length - 1, 4).sectors.XLF;
+  const [day, month] = JPM_MONITOR_REF.split("-");
+  return financials?.available ? { points: financials.points, asOfLabel: `${month} ${Number(day)}` } : null;
+}
+
+let financialsSource = async () => deskFinancials();
 let pending;
+
+export function setFinancialsSource(load) {
+  financialsSource = load;
+  pending = null;
+}
+
 export function loadPulse() {
   if (!pending) pending = fetchPulse();
   return pending;
@@ -202,13 +216,12 @@ async function fetchPulse() {
     fetch(`${base}data/vault/spot-vol-beta/latest.json`),
   ]);
   if (!csrRes.ok || !svbRes.ok) throw new Error("desk read unavailable");
-  const [csr, svb] = await Promise.all([csrRes.json(), svbRes.json()]);
-  const financials = buildReading("jpm", WEEKS.length - 1, 4).sectors.XLF;
+  const [csr, svb, financials] = await Promise.all([csrRes.json(), svbRes.json(), financialsSource().catch(() => null)]);
   return buildPulse({
     csr,
     vol: svb.gauge,
     asOf: svb.session,
-    financials: financials ? { points: financials.points } : null,
+    financials,
   });
 }
 

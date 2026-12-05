@@ -3,7 +3,11 @@ import softVolSeries from "../public/data/vault/soft-vol/series.json" with { typ
 import softVolLatest from "../public/data/vault/soft-vol/latest.json" with { type: "json" };
 import { formatSigned, liveRead } from "./soft-vol.js";
 import { renderStudy } from "./study.js";
-import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readIndicator } from "./desk.js";
+import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readIndicator, readMonitorLine, readMonitorPrint } from "./desk.js";
+import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
+import { crossAssetPrint } from "./basis-prints.js";
+
+const CROSS_ASSET_PRINT = crossAssetPrint(crossAssetPrints);
 
 const STORAGE_KEY = "positioning-pct-source";
 
@@ -291,17 +295,29 @@ function themeCard(read, className) {
   return card;
 }
 
+function printStamp(print) {
+  const stamp = el("p", "mon-asof");
+  stamp.append(el("strong", "", `As of ${print.asOfLabel}`));
+  return stamp;
+}
+
 function monitorCard(read, top) {
-  const card = themeCard(read, "icard is-monitor");
+  const card = themeCard(read, read.print ? "icard is-monitor is-print" : "icard is-monitor");
 
   const head = el("div", "icard-head");
   head.append(el("h3", "icard-title", read.title), el("p", "icard-sub", read.sub));
+  if (read.print) head.append(printStamp(read.print));
 
   const scale = el("div", "mon-row mon-scale");
   scale.setAttribute("aria-hidden", "true");
   const ends = el("span", "mon-ends");
-  ends.append(el("span", "", "Soft · min 0"), el("span", "", "Crowded · max 1"));
-  scale.append(el("span", "", "Asset"), ends, el("span", "", "Current"), el("span", "", `vs ${state.windowWeeks === 8 ? 8 : 4} wks`));
+  for (const [word, bound] of [["Soft", " · min 0"], ["Crowded", " · max 1"]]) {
+    const end = el("span", "", word);
+    end.append(el("span", "mon-end-bound", bound));
+    ends.append(end);
+  }
+  const changeHead = read.print ? read.print.changeLabel ?? "" : `vs ${state.windowWeeks === 8 ? 8 : 4} wks`;
+  scale.append(el("span", "", "Asset"), ends, el("span", "", read.print ? read.print.asOfShort : "Current"), el("span", "", changeHead));
 
   const list = el("div", "mon-list");
   list.append(scale);
@@ -309,14 +325,31 @@ function monitorCard(read, top) {
     const row = el("div", asset.tone === "crowded" ? "mon-row is-crowded" : "mon-row");
     row.dataset.asset = asset.label;
     row.setAttribute("role", "img");
-    row.setAttribute("aria-label", `${asset.label}: current percentile ${asset.display}`);
+    const changeAria = read.print
+      ? asset.delta === null || !read.print.changeLabel
+        ? "no change shown"
+        : `${read.print.changeLabel} ${asset.delta > 0 ? "+" : asset.delta < 0 ? "−" : ""}${Math.abs(asset.delta)} pts`
+      : "";
+    row.setAttribute(
+      "aria-label",
+      read.print ? `${asset.label}: percentile ${asset.display}, ${asset.level}, as of ${read.print.asOfLabel}, ${changeAria}` : `${asset.label}: current percentile ${asset.display}`,
+    );
     const track = el("span", "map-track");
     const lane = el("span", "map-zones");
     for (const zone of ["z-soft", "z-mid", "z-crowd"]) lane.append(el("i", `z ${zone}`));
     const pin = el("i", "sc-pin");
     pin.style.left = `${pinLeft(asset.pct)}%`;
     track.append(lane, pin);
-    const delta = asset.delta > 0 ? `▲ ${asset.delta}` : asset.delta < 0 ? `▼ ${Math.abs(asset.delta)}` : "·";
+    const delta =
+      asset.delta === null || (read.print && !read.print.changeLabel)
+        ? "—"
+        : asset.delta > 0
+          ? `▲ ${asset.delta}`
+          : asset.delta < 0
+            ? `▼ ${Math.abs(asset.delta)}`
+            : read.print
+              ? "0"
+              : "·";
     row.append(
       el("span", "mon-label", asset.label),
       track,
@@ -337,10 +370,11 @@ function indicatorCard(read) {
   top.append(el("span", `house h-${read.house}`, HOUSES[read.house]), el("span", "basis", read.basis));
   if (read.assets) return monitorCard(read, top);
 
-  const card = themeCard(read, "icard");
+  const card = themeCard(read, read.print ? "icard is-print" : "icard");
 
   const head = el("div", "icard-head");
   head.append(el("h3", "icard-title", read.title), el("p", "icard-sub", read.sub));
+  if (read.print) head.append(printStamp(read.print));
 
   const figure = el("div", "icard-figure");
   const value = el("p", "ivalue", read.value);
@@ -667,7 +701,13 @@ function renderChips() {
 function paint() {
   const reading = buildReading(state.source, state.weekIndex, state.windowWeeks);
   const showAll = state.source === "all";
-  const reads = INDICATORS.map((indicator) => readIndicator(indicator, reading.weekIndex)).filter(
+  const reads = INDICATORS.map((indicator) =>
+    indicator.id === "jpm-cross-asset"
+      ? readMonitorPrint(indicator, CROSS_ASSET_PRINT)
+      : indicator.printLine
+        ? readMonitorLine(indicator, CROSS_ASSET_PRINT) ?? readIndicator(indicator, reading.weekIndex)
+        : readIndicator(indicator, reading.weekIndex),
+  ).filter(
     (read) => showAll || read.house === state.source,
   );
   const gaugeVisible = showAll || state.source === "desk";

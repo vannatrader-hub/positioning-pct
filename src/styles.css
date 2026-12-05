@@ -1828,6 +1828,18 @@ input[type="range"]::-moz-range-thumb {
 .status.lv-none { background: var(--p-fill); color: var(--muted); }
 .status.lv-none i { background: var(--faint); }
 
+/* Cross-asset card on a dated print: its as-of is its own, not the desk week. */
+.mon-asof {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.mon-asof strong { color: var(--ink); font-weight: 750; }
+.icard.is-print .mon-row { grid-template-columns: minmax(130px, 180px) minmax(0, 1fr) 52px 96px; }
+.icard.is-print .mon-scale > :last-child { text-align: right; line-height: 1.25; }
+.icard.is-print .mon-scale > :nth-child(3) { text-align: right; }
+
 
 .map-row.is-missing { cursor: default; opacity: 0.75; }
 .map-row.is-missing:hover { background: transparent; }
@@ -6669,6 +6681,11 @@ a.nt-row:hover .nt-arrow { background: var(--ink); color: var(--p-on-ink); }
   .mo-legend-args { display: none; }
   .mon-row { grid-template-columns: 96px minmax(0, 1fr) 40px; gap: 10px; font-size: 12.5px; }
   .mon-delta, .mon-scale > :last-child { display: none; }
+  .icard.is-print .mon-row { grid-template-columns: 84px minmax(0, 1fr) 34px 54px; gap: 8px; }
+  .icard.is-print .mon-delta,
+  .icard.is-print .mon-scale > :last-child { display: block; }
+  .icard.is-print .mon-scale { font-size: 10.5px; }
+  .icard.is-print .mon-end-bound { display: none; }
   .section-count { margin-left: 0; width: 100%; }
   .desk-section { scroll-margin-top: 150px; }
   .site-footer { grid-template-columns: 1fr; }
