@@ -94,11 +94,16 @@ export async function withBuiltSite(root, use) {
     return await use(page);
   } finally {
     browser.socket.close();
-    const exited = new Promise((resolve) => browser.child.once("exit", resolve));
+    const exited = browser.child.exitCode !== null ? Promise.resolve() : new Promise((resolve) => browser.child.once("exit", resolve));
     browser.child.kill("SIGKILL");
     await exited;
     await new Promise((resolve) => server.httpServer.close(resolve));
     rmSync(outDir, { recursive: true, force: true });
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    /* Chrome's helper processes can still be writing the profile for a moment after the browser exits. */
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    } catch (error) {
+      console.warn(`could not remove ${profile}: ${error.code}`);
+    }
   }
 }
