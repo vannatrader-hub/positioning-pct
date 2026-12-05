@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX, HOUSES, INDICATORS, SECTIONS, drift, extremeOf, isSoftCrowded, readIndicator } from "../src/desk.js";
-import { CANON, JPM_MONITOR_REF, WEEKS, buildReading, formatWeek, ordinal } from "../src/readings.js";
+import { CANON, JPM_MONITOR_REF, WEEKS, buildReading, formatWeek, levelOf, ordinal } from "../src/readings.js";
+import { CROSS_ASSET_LINES, basisBuckets, changeLabel, crossAssetRows, currentPrint, priorPrint, sectorRows, sortedPrints } from "../src/vault-basis.js";
 import { STRUCTURES, creditSpreadMath, leapMath, price } from "../src/study.js";
 import { calendarDays, callValue, expirationPnL, markPnL, pickStrikes, spreadStats } from "../src/analyzer-math.js";
 import { breakeven, chartLevels, resolveExpiry } from "../src/flow-chart.js";
@@ -40,7 +41,7 @@ import {
 } from "../src/pct-charts.js";
 import { columnMoves, isoWeek, isoWeekRange, packFrame } from "../src/vault-pack-frame.js";
 import { FORMULA, axisTicks, buildClose, closeEvent, closeRows, closeSpxPct, deskEstimate, formatSvb, gaugeFraction, readout, spotVolTip } from "../src/vault-svb.js";
-import { JPM_VOL, VOL_SHIFT } from "../src/series.js";
+import { JPM, JPM_VOL, VOL_SHIFT } from "../src/series.js";
 import {
   SERIES_BREAK,
   SERIES_BREAK_LABEL,
@@ -2171,6 +2172,109 @@ for (const piece of ["bodyMarkdown", "dumbMoney", "smartMoney", "invalidation", 
   assert(packJs.includes(piece), `pack page renders ${piece}`);
 }
 assert(css.includes("#pack .pack-article") && css.includes("@media print") && css.includes("break-inside: avoid"), "pack articles keep a print stylesheet");
+
+/* Vault Soft ↔ Crowded basis lock: J.P. Morgan print as of 2026-11-03, with the 06-Oct-26 print kept as history. */
+const basisDoc = JSON.parse(readFileSync(join(packDir, "prints.json"), "utf8"));
+assert(basisDoc.product === "J.P. Morgan Cross Asset Positioning Monitor", `basis product ${basisDoc.product}`);
+assert(basisDoc.sourceLabel === "J.P. Morgan Flows & Liquidity", `basis source label ${basisDoc.sourceLabel}`);
+assert(basisDoc.house === "jpm" && /0 = min, 1 = max/.test(basisDoc.scale), "basis is the JPM monitor on the 0–1 percentile scale");
+assert(Array.isArray(basisDoc.prints) && basisDoc.prints.every((print) => /^\d{4}-\d{2}-\d{2}$/.test(print.asOf)), "basis prints are a dated array keyed by asOf");
+for (const print of basisDoc.prints) {
+  assert(JSON.stringify(Object.keys(print).sort()) === '["asOf","crossAsset","sectors"]', `basis print ${print.asOf} carries only asOf, crossAsset, and sectors`);
+  for (const [key, value] of [...Object.entries(print.crossAsset), ...Object.entries(print.sectors)]) {
+    assert(typeof value === "number" && value >= 0 && value <= 1 && Math.abs(Math.round(value * 100) - value * 100) < 1e-9, `basis ${print.asOf} ${key} ${value} is a two-decimal percentile`);
+  }
+  for (const key of Object.keys(print.crossAsset)) assert(CROSS_ASSET_LINES.includes(key), `basis ${print.asOf} cross-asset line ${key} is on the monitor`);
+  for (const key of Object.keys(print.sectors)) assert(CANON.includes(key), `basis ${print.asOf} sector ${key} is a Select Sector fund`);
+}
+assert(JSON.stringify(sortedPrints(basisDoc).map((print) => print.asOf)) === '["2026-10-06","2026-11-03"]', "basis history holds the Oct 6 and Nov 3 prints");
+assert(currentPrint(basisDoc).asOf === "2026-11-03", `current basis asOf ${currentPrint(basisDoc).asOf} should be 2026-11-03`);
+assert(priorPrint(basisDoc).asOf === "2026-10-06", `prior basis asOf ${priorPrint(basisDoc).asOf} should be 2026-10-06`);
+assert(currentPrint(basisDoc).asOf > packIndex.latest, "the current print is newer than the last filed week, so the live pack leads with it");
+const basisNov3 = {
+  crossAsset: { Equities: 0.66, "Govt Bonds": 0.64, Credit: 0.07, Dollar: 0.85, "Commodities ex Gold": 0.73, Gold: 0.29, Bitcoin: 0.76, "EM Equities": 0.68, "EM Bonds/FX": 0.06, "Japan Equities": 0.51, "Europe Equities": 0.49 },
+  sectors: { XLE: 0.77, XLB: 0.59, XLI: 0.59, XLY: 0.73, XLP: 0.32, XLV: 0.56, XLF: 0.31, XLK: 0.48, XLC: 0.31, XLU: 0.51 },
+};
+const sameValues = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+assert(sameValues(currentPrint(basisDoc).crossAsset, basisNov3.crossAsset), "Nov 3 cross-asset values match the desk transcription");
+assert(sameValues(currentPrint(basisDoc).sectors, basisNov3.sectors), "Nov 3 sector values match the desk transcription");
+assert(!("XLRE" in currentPrint(basisDoc).sectors), "Real Estate is not on the Nov 3 print and is not filled in");
+const basisOct6Sectors = Object.fromEntries(Object.entries(JPM).map(([ticker, path]) => [ticker, path.at(-1) / 100]));
+const basisOct6Cross = Object.fromEntries(INDICATORS.find((indicator) => indicator.id === "jpm-cross-asset").assets.map((asset) => [asset.label, asset.path.at(-1) / 100]));
+assert(sameValues(priorPrint(basisDoc).sectors, basisOct6Sectors), "Oct 6 history row is the filed 06-Oct-26 sector print");
+assert(sameValues(priorPrint(basisDoc).crossAsset, basisOct6Cross), "Oct 6 history row is the filed 06-Oct-26 cross-asset print");
+
+assert(levelOf(24) === "extreme soft" && levelOf(25) === "soft" && levelOf(39) === "soft" && levelOf(40) === "mid" && levelOf(66) === "mid" && levelOf(67) === "crowded", "Soft ↔ Crowded bands stay under 0.25 / 0.25–0.39 / 0.40–0.66 / 0.67 and up");
+const basisCols = basisBuckets(basisDoc);
+const colTickers = (level) => basisCols.buckets.find((bucket) => bucket.level === level).sectors.map((sector) => sector.ticker).join(",");
+assert(colTickers("crowded") === "XLY,XLE", `Nov 3 crowded column ${colTickers("crowded")}`);
+assert(colTickers("soft") === "XLC,XLF,XLP", `Nov 3 soft column ${colTickers("soft")}`);
+assert(colTickers("extreme soft") === "", `Nov 3 extreme soft column ${colTickers("extreme soft")}`);
+assert(colTickers("mid") === "XLK,XLU,XLV,XLB,XLI", `Nov 3 mid column ${colTickers("mid")}`);
+assert(JSON.stringify(basisCols.unprinted) === '[{"ticker":"XLRE","short":"Real Estate","name":"Real Estate Select Sector SPDR Fund","note":"Not on the Nov 3 print"}]', "Real Estate shows as not printed");
+const basisCross = Object.fromEntries(crossAssetRows(basisDoc).map((row) => [row.label, row]));
+assert(basisCross.Dollar.level === "crowded" && basisCross.Dollar.display === "0.85", "Dollar reads crowded on Nov 3");
+assert(basisCross.Credit.level === "extreme soft" && basisCross["EM Bonds/FX"].level === "extreme soft", "Credit and EM Bonds/FX read extreme soft on Nov 3");
+
+assert(changeLabel(currentPrint(basisDoc), priorPrint(basisDoc)) === "Nov 3 vs Oct 6 print", "change label names both print dates");
+const basisSectorRows = Object.fromEntries(sectorRows(basisDoc).map((row) => [row.ticker, row]));
+const basisWant = { XLE: 8, XLB: 13, XLI: 24, XLY: 25, XLP: 11, XLV: 22, XLF: 13, XLK: -27, XLC: -18, XLU: 18, XLRE: null };
+for (const [ticker, change] of Object.entries(basisWant)) assert(basisSectorRows[ticker].change === change, `${ticker} Nov 3 vs Oct 6 change ${basisSectorRows[ticker].change} !== ${change}`);
+const crossWantChange = { Equities: 0, "Govt Bonds": 4, Credit: -17, Dollar: 4, "Commodities ex Gold": -5, Gold: -9, Bitcoin: -11, "EM Equities": -16, "EM Bonds/FX": -9, "Japan Equities": -16, "Europe Equities": 23 };
+for (const [label, change] of Object.entries(crossWantChange)) assert(basisCross[label].change === change, `${label} Nov 3 vs Oct 6 change ${basisCross[label].change} !== ${change}`);
+for (const row of [...sectorRows(basisDoc), ...crossAssetRows(basisDoc)]) {
+  if (row.change === null) assert(row.changeText === "", `${row.label} shows no change without both prints`);
+  else assert(row.changeText.startsWith("Nov 3 vs Oct 6 print "), `${row.label} change label ${row.changeText} names both prints`);
+}
+assert(basisSectorRows.XLRE.changeText === "" && basisSectorRows.XLRE.display === "—", "Real Estate shows no value and no change");
+assert(!JSON.stringify(basisCols).includes("WoW"), "the basis never labels a change week-over-week");
+const backfilled = { ...basisDoc, prints: [...basisDoc.prints, { asOf: "2026-10-22", crossAsset: { Dollar: 0.83 }, sectors: { XLE: 0.7 } }] };
+assert(currentPrint(backfilled).asOf === "2026-11-03" && priorPrint(backfilled).asOf === "2026-10-22", "an appended backfill print slots in by asOf with no code change");
+const backfilledRows = Object.fromEntries(sectorRows(backfilled).map((row) => [row.ticker, row]));
+assert(backfilledRows.XLE.changeText === "Nov 3 vs Oct 22 print +7 pts" && backfilledRows.XLF.change === null && backfilledRows.XLF.changeText === "", "a backfilled print compares only the lines both prints carry");
+assert(sectorRows({ ...basisDoc, prints: [basisDoc.prints[1]] }).every((row) => row.change === null && row.changeText === ""), "one print on file shows no change");
+let dupThrew = false;
+try {
+  sortedPrints({ prints: [...basisDoc.prints, { ...basisDoc.prints[1] }] });
+} catch {
+  dupThrew = true;
+}
+assert(dupThrew, "two prints cannot share an asOf");
+
+for (const piece of ["prints.json", "basisHead", "basisSectors", "basisChanges", "longDay(current.asOf)", "changeLabel(current, prior)", "Not on the", "basis-asof"]) {
+  assert(packJs.includes(piece) || readFileSync(join(root, "src/vault-basis.js"), "utf8").includes(piece), `pack page renders ${piece}`);
+}
+assert(/const basis = pub \? null : await loadBasis\(index\)/.test(packJs), "the basis renders in the Vault only; public Trade ideas keeps the filed week");
+assert(css.includes(".basis-table") && css.includes(".basis-asof") && css.includes(".basis-change"), "basis styles ship");
+
+const vendorBan = /\bwsj\b|wall street journal|discord|fuzion|\bfzn\b/i;
+for (const file of ["public/data/vault/soft-crowded/prints.json", "src/vault-basis.js", "src/vault-pack.js", "vault/soft-crowded/index.html"]) {
+  assert(!vendorBan.test(readFileSync(join(root, file), "utf8")), `${file} names no vendor or chat source`);
+}
+{
+  const outDir = mkdtempSync(join(tmpdir(), "pct-build-"));
+  try {
+    const built = spawnSync(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", outDir, "--emptyOutDir", "--logLevel", "error"], { cwd: root, encoding: "utf8" });
+    assert(built.status === 0, `check build failed: ${built.stderr}`);
+    const builtFiles = [];
+    const walkBuilt = (dir) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walkBuilt(path);
+        else if ([".html", ".js", ".css", ".json", ".svg", ".txt"].includes(extname(name))) builtFiles.push(path);
+      }
+    };
+    walkBuilt(outDir);
+    assert(builtFiles.some((path) => path.endsWith(join("vault", "soft-crowded", "index.html"))), "build writes the Vault pack page");
+    assert(builtFiles.some((path) => path.endsWith(join("data", "vault", "soft-crowded", "prints.json"))), "build ships the basis prints");
+    for (const path of builtFiles) {
+      const hit = readFileSync(path, "utf8").match(vendorBan);
+      assert(!hit, `built ${path.slice(outDir.length)} names "${hit?.[0]}"`);
+    }
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+}
 
 /* Vault wall: Vol · Credit · Momentum, with the MAG7 Oscillator beside Spot Vol Beta and Credit Spread Regime. */
 const wallFile = "vault/vol-credit-momentum/index.html";

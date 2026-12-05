@@ -5033,6 +5033,88 @@ a.archive-item-title:hover { text-decoration: underline; }
 .pack-figure-value { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; color: var(--ink); }
 .pack-figure-unit { font-size: 12px; font-weight: 600; color: var(--muted); }
 
+/* Vault live basis: the current dated print and the change between two filed prints. */
+.basis-asof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin: 14px 0 0;
+}
+.basis-asof-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.basis-asof strong { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; color: var(--ink); }
+.basis-asof-prior { font-size: 13px; color: var(--muted); }
+.pack-week.is-basis strong { white-space: nowrap; }
+.basis-change {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.basis-change.is-none { color: var(--faint); font-weight: 500; }
+.basis-tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.basis-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--p-card);
+}
+.basis-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.basis-table caption {
+  padding: 12px 14px 8px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.basis-table thead th {
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+  background: var(--p-card-mute);
+}
+.basis-table thead th.is-num { text-align: right; }
+.basis-table tbody th,
+.basis-table td {
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-align: left;
+  vertical-align: middle;
+}
+.basis-table tbody th { font-weight: 500; white-space: nowrap; }
+.basis-table tbody th strong { color: var(--ink); font-weight: 750; margin-right: 4px; }
+.basis-table td.basis-num { text-align: right; white-space: nowrap; }
+.basis-table td.is-prior,
+.basis-table td.is-none { color: var(--faint); }
+.basis-table td.is-up,
+.basis-table td.is-down { color: var(--ink); font-weight: 700; }
+.basis-table .status { margin: 0; padding: 3px 9px 3px 8px; font-size: 11.5px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .basis-table tbody th,
+  .basis-table td { padding: 8px 6px; font-size: 12.5px; }
+  .basis-table thead th { padding: 8px 6px; font-size: 10px; letter-spacing: 0.03em; vertical-align: bottom; }
+  .basis-table thead th.is-change { white-space: normal; }
+  .basis-table tbody th { white-space: normal; }
+  .basis-table tbody th strong { display: block; }
+  .basis-table .status { padding: 2px 7px 2px 6px; font-size: 10.5px; }
+}
+
 /* Chart plates stay light paper in either theme; these pin the chart inks to it. */
 .svb-plot,
 .pack-plot {
