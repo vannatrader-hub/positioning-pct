@@ -222,6 +222,11 @@ export async function run({ assert, root }) {
     assert(Math.max(r, g, b) - Math.min(r, g, b) <= 24, `Citadel pill ink ${pulse.pillInk} is a neutral grey`);
     assert(!SOFT_CROWDED.test(pulse.text), "Citadel Pulse renders no Soft / Crowded wording");
     assert(pulse.houses === 1, `Citadel Securities shows ${pulse.houses} times on its card`);
+    const values = await desk.evaluate(`[...document.querySelectorAll('[data-id] .ivalue')].map((node) => node.closest('[data-id]').dataset.id + '=' + node.innerText.replace(/\\s+/g, ' ').trim())`);
+    const doubled = values.filter((text) => /%\s*%/.test(text));
+    assert(values.length > 0 && !doubled.length, `no card headline doubles its percent sign: ${doubled.join(" | ")}`);
+    const dbValue = values.find((text) => text.startsWith("db-systematic-equity="));
+    assert(/^db-systematic-equity=37%\s?percentile since 2010$/.test(dbValue ?? ""), `Deutsche Bank headline reads ${dbValue}`);
     const counts = await desk.evaluate(`[...document.querySelectorAll('.desk-section .section-count')].map((node) => node.closest('section').id + '=' + node.textContent)`);
     assert(counts.length && counts.every((text) => !/undefined|null|NaN/.test(text)), `Desk section counts name every house: ${counts.join(" | ")}`);
     const broadCount = counts.find((text) => text.startsWith("broad=")) ?? "";

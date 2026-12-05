@@ -219,7 +219,7 @@ function deutscheRead() {
     title: "Systematic equity positioning",
     sub: "Percentile of the bank’s systematic equity positioning since 2010, a weighted average of positioning z-scores, with CTA equity exposure.",
     value: systematic.text,
-    unit: "%ile since 2010",
+    unit: "percentile since 2010",
     approx: systematic.approx,
     pill: level,
     tone: toneOf(level),
