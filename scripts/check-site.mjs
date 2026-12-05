@@ -772,7 +772,7 @@ assert(chartCards.every((match) => match[1] === match[2]), "chart card ids match
 const chartNav = [...chartsPage.matchAll(/<a href="#([^"]+)" data-target="\1">/g)].map((match) => match[1]);
 assert(JSON.stringify(chartNav) === JSON.stringify([...CHART_IDS, "flow-show"]), `charts secnav ${chartNav}`);
 assert(chartsPage.includes('id="flow-show"') && chartsPage.includes('id="flow-show-body"'), "charts page keeps the Flow Show section");
-assert(chartsPage.includes('id="flow-show-title">Flow Show</h2>'), "charts page names Flow Show");
+assert(chartsPage.includes('id="flow-show-title">Weekly bank charts</h2>'), "charts page titles the bank chart pack in Desk wording");
 for (const chart of CHARTS) {
   const card = chartsPage.split(`id="${chart.id}"`)[1]?.split("</article>")[0] ?? "";
   assert(card.includes(`>${chart.title.replace(/&/g, "&amp;")}</h2>`), `chart ${chart.id} title "${chart.title}"`);
@@ -1074,6 +1074,7 @@ const banned = [
   "edgetools",
   "tradingview",
   "stockcharts",
+  "flow show",
 ];
 const scanExt = new Set([".html", ".js", ".css", ".md", ".yml", ".svg", ".json"]);
 /* The mock book is scrubbed. Nothing in the repo is exempt from the source-name scan. */
@@ -2267,7 +2268,7 @@ assert(css.includes("#pack .pack-article") && css.includes("@media print") && cs
 /* Vault Soft ↔ Crowded basis lock: J.P. Morgan print as of 2026-11-03, with the 06-Oct-26 print kept as history. */
 const basisDoc = JSON.parse(readFileSync(join(packDir, "prints.json"), "utf8"));
 assert(basisDoc.product === "J.P. Morgan Cross Asset Positioning Monitor", `basis product ${basisDoc.product}`);
-assert(basisDoc.sourceLabel === "J.P. Morgan Flows & Liquidity", `basis source label ${basisDoc.sourceLabel}`);
+assert(basisDoc.sourceLabel === "J.P. Morgan", `basis source label ${basisDoc.sourceLabel}`);
 assert(basisDoc.house === "jpm" && /0 = min, 1 = max/.test(basisDoc.scale), "basis is the JPM monitor on the 0–1 percentile scale");
 assert(Array.isArray(basisDoc.prints) && basisDoc.prints.every((print) => /^\d{4}-\d{2}-\d{2}$/.test(print.asOf)), "basis prints are a dated array keyed by asOf");
 for (const print of basisDoc.prints) {
