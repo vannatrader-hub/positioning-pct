@@ -307,7 +307,9 @@ assert(readById("jpm-broad").pill === "mid → unwinding", `the weekly broad equ
 const glowing = latestReads.filter((read) => read.extreme);
 assert(glowing.length > 0 && glowing.length <= latestReads.length / 3, `${glowing.length} of ${latestReads.length} cards glow; tighten the thresholds`);
 const glowCss = readFileSync(join(root, "src/styles.css"), "utf8");
-assert(glowCss.includes(`--sc-glow-soft-max: ${GLOW_SOFT_MAX};`) && glowCss.includes(`--sc-glow-crowded-min: ${GLOW_CROWDED_MIN};`), "glow tokens match the desk thresholds");
+const tokensCss = readFileSync(join(root, "src/tokens.css"), "utf8");
+assert(tokensCss.includes(`--sc-glow-soft-max: ${GLOW_SOFT_MAX};`) && tokensCss.includes(`--sc-glow-crowded-min: ${GLOW_CROWDED_MIN};`), "glow tokens match the desk thresholds");
+assert(glowCss.startsWith('@import "./tokens.css";'), "styles.css takes every theme token from tokens.css");
 const glowRules = [...glowCss.matchAll(/\.sc-card\[data-extreme[^{]*\{([^}]*)\}/g)].map((match) => match[1]).join("");
 assert(glowRules.includes("box-shadow") && !/border(-width)?\s*:|outline\s*:/.test(glowRules), "extreme cards glow with a shadow, never an outline");
 const deskJs = readFileSync(join(root, "src/positioning.js"), "utf8");
@@ -369,7 +371,7 @@ assert(!/bbb|aa\b/i.test(pulse.credit.legs.map((leg) => leg.label).join(" ")), "
   assert(vaultPackJs.includes("label: filedFinancialsLabel(week)") && pulsePackJs.includes("financials.label ??"), "a filed week's bull case names its own pack date, or the freeze it carries");
 }
 const pulseCss = readFileSync(join(root, "src/styles.css"), "utf8");
-assert(pulseCss.includes("--p-armed: #c43c3c") && pulseCss.includes("--p-near-trigger: #c4784a") && pulseCss.includes("--p-brief-kw: var(--p-pct)") && !pulseCss.includes("sparkline"), "pick-3 tokens use the brand red and the stylesheet has no sparkline treatment");
+assert(tokensCss.includes("--p-armed: #c13b3b") && tokensCss.includes("--p-near-trigger: #6e5340") && tokensCss.includes("--p-brief-kw: var(--p-pct)") && !pulseCss.includes("sparkline"), "pick-3 tokens use the Crowded red and the stylesheet has no sparkline treatment");
 assert(pulseCss.includes(".pulse-track") && pulseCss.includes(".pulse-runway") && !/\.pulse[^{]*needle|\.pulse[^{]*gauge/.test(pulseCss), "the dial pattern is a track, not a gauge");
 for (const [file, href] of [
   ["desk/index.html", 'data-pulse="pack"'],
@@ -646,8 +648,8 @@ assert(!chartsScript.includes("Data from"), "charts script has no Data from plac
 assert(chartSvg.includes('bar.dataset.state = "na"') && chartSvg.includes('value.textContent = "N/A"'), "missing sector print draws an N/A stub");
 assert(!chartSvg.includes('class: "pc-val" }, "—"'), "sector chart does not label a missing print with an em dash");
 assert(siteStyles.includes('.sec-bar[data-state="na"]') && siteStyles.includes("height: 72px !important"), "N/A stub is a 72px hatched bar");
-assert(siteStyles.includes("--sec-mid: #9e978c"), "light Mid band is #9e978c, distinct from the N/A fill");
-assert(siteStyles.includes("--sec-na-fill: #e8e4dc") && siteStyles.includes("--sec-na-outline: #8a857c"), "N/A stub uses the grey fill and outline");
+assert(tokensCss.includes("--sec-mid: #c5c9ce") && tokensCss.includes("--sec-mid: #474d58"), "Mid band is a filled grey, distinct from the N/A well");
+assert(tokensCss.includes("--sec-na-fill: #f3f4f5") && tokensCss.includes("--sec-na-outline: #7a8087"), "N/A stub is a pale outlined well");
 const broadChart = broadEquityChart(7);
 assert(broadChart.read.value === "0.66" && broadChart.read.house === "jpm", `broad equity chart ${broadChart.read.value}`);
 assert(JSON.stringify(broadChart.lines.find((line) => line.label === "Equities").path) === JSON.stringify(broadChart.read.pctPath), "broad equity chart is the monitor's Equities line");
@@ -910,9 +912,9 @@ assert(homePage.includes('src="/src/market-health.js"') && !homePage.includes('d
 assert(!homePage.includes("PREVIEW MOCK") && !homePage.includes("NOT SHIPPED"), "the preview banner stays off the Dashboard");
 const mhCss = css.slice(css.indexOf("/* Market Health Soft-boxes"));
 assert(mhCss.startsWith("/* Market Health Soft-boxes"), "stylesheet has the Market Health block");
-assert(mhCss.includes("--mh-soft: #2f7a4a") && mhCss.includes("--mh-mid: #c8c2b6") && mhCss.includes("--mh-mid: #4a443a") && mhCss.includes("--mh-crowded: #b83232"), "snapshot cells use the locked green, grey, and red");
-assert(!mhCss.includes("#e91e63") && !mhCss.includes("#e91e8c"), "the snapshot board does not use the theme-card magenta");
-assert(css.includes("--sc-crowded: #e91e63") && css.includes("--sc-glow-crowded-rgb: 233, 30, 99"), "Soft ↔ Crowded theme-card magenta glow stays");
+assert(tokensCss.includes("--mh-soft: #25794a") && tokensCss.includes("--mh-mid: #c5c9ce") && tokensCss.includes("--mh-mid: #474d58") && tokensCss.includes("--mh-crowded: #c13b3b"), "snapshot cells use the locked green, grey, and red");
+assert(!mhCss.includes("#e91e63") && !mhCss.includes("#e91e8c"), "the snapshot board does not use a retired crowded color");
+assert(tokensCss.includes("--sc-crowded: #c13b3b") && tokensCss.includes("--sc-glow-crowded-rgb: 193, 59, 59") && tokensCss.includes("--sc-crowded: #ec6a68") && tokensCss.includes("--sc-glow-crowded-rgb: 236, 106, 104"), "very crowded theme cards glow in the Crowded red");
 for (const banned of ["options-flow/", "portfolio/", "spx-levels/", "insight/", "vol-credit-momentum"]) {
   assert(!homePage.includes(banned), `Dashboard home does not link ${banned}`);
 }
@@ -3073,8 +3075,10 @@ function fnBody(source, name) {
   }
   return "";
 }
+/* Theme colors may move to tokens; every other byte of the draw code matches main. */
+const colorless = (body) => body.replace(/tokenStops\((\w+)\)/g, "$1").replace(/"(#[0-9a-f]{3,8}|rgba?\([^"]*\))"|\bINK\.\w+/gi, "COLOR");
 for (const name of ["drawChart", "drawCumulative", "drawPctChart"]) {
-  assert(fnBody(breadthJs, name) === fnBody(mainBreadthJs, name), `${name} is byte-identical to main (legend, BUY −1000, aria-label unchanged)`);
+  assert(colorless(fnBody(breadthJs, name)) === colorless(fnBody(mainBreadthJs, name)), `${name} matches main apart from theme colors (legend, BUY −1000, aria-label unchanged)`);
 }
 assert(breadthJs.includes("function drawDualAverages") && breadthJs.includes("dualAverageStatus"), "NYHL wall card draws two SMAs and uses the three-state status");
 assert(!fnBody(breadthJs, "drawDualAverages").includes("averageCrosses") && !fnBody(breadthJs, "drawDualAverages").includes("Cross above"), "NYHL dual-average card does not paint 50-day cross verticals");
@@ -3094,11 +3098,11 @@ for (const file of ["src/vault-breadth.js", "src/breadth.js", "scripts/pull-brea
 assert(THEME_KEY === "p-theme" && THEMES.join() === "light,dark", "theme persists under p-theme as light | dark");
 assert(resolveTheme("dark", false) === "dark" && resolveTheme("light", true) === "light", "a stored theme beats the first-visit default");
 assert(resolveTheme(null, true) === "light" && resolveTheme(null, false) === "light" && resolveTheme("sepia", true) === "light", "first visit defaults to light");
-assert(THEME_PAGE.light === "#f3f1ec" && THEME_PAGE.dark === "#161410", "theme-color follows the page token");
-const lightBlock = css.match(/:root,\s*\[data-theme="light"\] \{([^}]*)\}/)?.[1] ?? "";
-const darkBlock = css.match(/@media screen \{\s*:root\[data-theme="dark"\] \{([^}]*)\}/)?.[1] ?? "";
-for (const token of ["--p-page: #f3f1ec;", "--p-card: #ffffff;", "--p-ink: #141414;", "--sc-glow-alpha: 0.45;"]) assert(lightBlock.includes(token), `light theme keeps ${token}`);
-for (const token of ["--p-page: #161410;", "--p-card: #1e1b16;", "--p-ink: #f0e6d6;", "--sc-glow-alpha: 0.55;"]) assert(darkBlock.includes(token), `dark theme sets ${token}`);
+assert(THEME_PAGE.light === "#f6f7f7" && THEME_PAGE.dark === "#171a20", "theme-color follows the page token");
+const lightBlock = tokensCss.match(/:root,\s*\[data-theme="light"\] \{([^}]*)\}/)?.[1] ?? "";
+const darkBlock = tokensCss.match(/@media screen \{\s*:root\[data-theme="dark"\] \{([^}]*)\}/)?.[1] ?? "";
+for (const token of ["--p-page: #f6f7f7;", "--p-card: #ffffff;", "--p-ink: #181c1f;", "--sc-glow-alpha: 0.45;"]) assert(lightBlock.includes(token), `light theme keeps ${token}`);
+for (const token of ["--p-page: #171a20;", "--p-card: #20242b;", "--chart-plot: #1b1f26;", "--sc-glow-alpha: 0.55;"]) assert(darkBlock.includes(token), `dark theme sets ${token}`);
 assert(!/#12141a/i.test(css), "dark theme is the warm night twin, not the rejected ledger dark");
 assert(css.includes(".theme-toggle") && /@media print \{\s*\.theme-toggle \{ display: none; \}/.test(css), "toggle is styled on screen and hidden in print");
 for (const file of viteInputs) {
