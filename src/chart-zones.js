@@ -140,7 +140,12 @@ export function summationZones(chartId) {
   ];
 }
 
-/** MAG7 Momentum bands: Stretched (outer…−5) and Caution (+9…outer). */
+/**
+ * MAG7 Momentum bands. The wall key locks the pivot names as "Stretched −5"
+ * and "Caution +9" (desk/index.html); those words are pivot chrome, not Soft /
+ * Crowded zone vocabulary. Band labels follow the other Desk wall charts:
+ * low = buy side, high = stretched side.
+ */
 export function mag7Zones() {
   const buyLo = Math.min(MAG7_BUY_ZONE_OUTER, MAG7_BUY_ZONE_INNER);
   const buyHi = Math.max(MAG7_BUY_ZONE_OUTER, MAG7_BUY_ZONE_INNER);
@@ -154,8 +159,8 @@ export function mag7Zones() {
       side: "buy",
       lo: buyLo,
       hi: buyHi,
-      label: `STRETCHED ${buyRange}`,
-      tip: `In stretched zone (${buyRange})`,
+      label: `BUY ZONE ${buyRange}`,
+      tip: `In buy zone (${buyRange})`,
       reuseEdges: [MAG7_BUY_ZONE_INNER],
     },
     {
@@ -163,8 +168,8 @@ export function mag7Zones() {
       side: "sell",
       lo: sellLo,
       hi: sellHi,
-      label: `CAUTION ${sellRange}`,
-      tip: `In caution zone (${sellRange})`,
+      label: `STRETCHED ${sellRange}`,
+      tip: `In stretched zone (${sellRange})`,
       reuseEdges: [MAG7_SELL_ZONE_INNER],
     },
   ];

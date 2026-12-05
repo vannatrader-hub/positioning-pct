@@ -65,7 +65,10 @@ export async function run({ assert, root }) {
 
   const mag = mag7Zones();
   assert(mag[0].lo === -11 && mag[0].hi === -5 && mag[1].lo === 9 && mag[1].hi === 15, "MAG7 bands −11…−5 and +9…+15");
-  assert(mag[0].label.startsWith("STRETCHED") && mag[1].label.startsWith("CAUTION"), "MAG7 keeps locked names");
+  assert(mag[0].label === "BUY ZONE −11–−5" && mag[1].label === "STRETCHED +9–+15", `MAG7 band labels ${mag.map((z) => z.label)}`);
+  assert(mag[0].tip === "In buy zone (−11–−5)" && mag[1].tip === "In stretched zone (+9–+15)", "MAG7 tooltip copy");
+  // Pivot chrome on the wall key stays Caution +9 / Stretched −5; band labels do not reuse those words.
+  assert(readFileSync(join(root, "desk/index.html"), "utf8").includes("Caution +9") && readFileSync(join(root, "desk/index.html"), "utf8").includes("Stretched −5"), "Desk wall key still names Caution +9 and Stretched −5");
 
   for (const name of ["--zone-buy-fill", "--zone-sell-fill", "--zone-buy-edge", "--zone-sell-edge", "--zone-buy-label", "--zone-sell-label"]) {
     assert(tokens.includes(`${name}:`), `tokens.css defines ${name}`);
