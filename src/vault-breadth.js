@@ -36,6 +36,17 @@ import {
   utc,
   windowStart,
 } from "./breadth.js";
+import {
+  paintZoneEdges,
+  paintZoneFills,
+  paintZoneLabels,
+  pctAboveMaZones,
+  railEdgeColor,
+  summationZones,
+  zoneAtValue,
+  zoneColors,
+  ZONE_EDGE_DASH,
+} from "./chart-zones.js";
 import { isFamilySurface } from "./family-entry.js";
 import { onDeskReady } from "./when-mounted.js";
 
@@ -109,6 +120,11 @@ function minus(text) {
 }
 
 /* Header in the chart frame: symbol and name, the session's values, the date. Follows the hovered bar. */
+function appendZoneTip(values, tip) {
+  if (!tip) return;
+  values.append(el("span", "bw-zone-tip", tip));
+}
+
 function cumulativeHead(doc) {
   const head = el("div", "bw-head");
   const name = el("p", "bw-name");
@@ -128,6 +144,7 @@ function cumulativeHead(doc) {
     }
     if (extra.spx != null) values.append(el("b", "", "SPX"), document.createTextNode(` ${fixed(extra.spx)} `));
     if (extra.cross) values.append(el("span", extra.cross === "above" ? "bw-up" : "bw-down", extra.cross === "above" ? " Crossed above" : " Crossed below"));
+    appendZoneTip(values, extra.zoneTip);
     date.textContent = longDate(bar.t);
   };
   return { head, show };
@@ -135,6 +152,7 @@ function cumulativeHead(doc) {
 
 function frameHead(doc) {
   if (doc.kind === "cumulative") return cumulativeHead(doc);
+  const zones = doc.id === "nysi" || doc.id === "nasi" ? summationZones(doc.id) : [];
   const head = el("div", "bw-head");
   const name = el("p", "bw-name");
   name.append(el("strong", "bw-sym", `$${doc.symbol}`), document.createTextNode(` ${doc.title} (EOD) INDX`));
@@ -148,12 +166,14 @@ function frameHead(doc) {
     values.replaceChildren();
     for (const label of ["Open", "High", "Low", "Close"]) values.append(el("b", "", label), document.createTextNode(` ${close} `));
     values.append(el("b", "", "Chg"), document.createTextNode(" "), el("span", chg >= 0 ? "bw-up" : "bw-down", `${signed(chg)} (${signed(pct)}%)`));
+    appendZoneTip(values, zoneAtValue(zones, bar.c)?.tip);
     date.textContent = longDate(bar.t);
   };
   return { head, show };
 }
 
 function pctHead(doc) {
+  const zones = pctAboveMaZones();
   const head = el("div", "bw-head");
   const name = el("p", "bw-name");
   name.append(el("strong", "bw-sym", doc.symbol), document.createTextNode(` · ${doc.title} · 1D`));
@@ -165,6 +185,7 @@ function pctHead(doc) {
     const { chg, pct } = dayChange(bars, index);
     values.replaceChildren(el("b", "", "Last"), document.createTextNode(` ${fixed(bar.c)} `));
     values.append(el("span", chg >= 0 ? "bw-up" : "bw-down", `${minus(signed(chg))} (${minus(signed(pct))}%)`));
+    appendZoneTip(values, zoneAtValue(zones, bar.c)?.tip);
     date.textContent = longDate(bar.t);
   };
   return { head, show };
@@ -319,11 +340,14 @@ function drawChart(host, doc, spx, state, head) {
 
     const marks = monthMarks(bars[0].t, last.t, (plotW - 6) / ((t1 - t0) / DAY));
     const panes = [];
+    const zones = doc.id === "nysi" || doc.id === "nasi" ? summationZones(doc.id) : [];
+    const colors = zones.length ? zoneColors() : null;
 
-    const pane = (top, h, values, mark) => {
-      const { lo, hi } = paneDomain(values, mark);
+    const pane = (top, h, values, mark, { afterBg, extraMarks = [] } = {}) => {
+      const { lo, hi } = paneDomain([...values, ...extraMarks], mark);
       const y = (value) => top + (1 - (value - lo) / (hi - lo)) * h;
       svg.append(svgNode("rect", { x: left, y: top, width: plotW, height: h, fill: `url(#${gradientId})` }));
+      afterBg?.({ y, top, h });
       const grid = svgNode("g", { class: "bw-grid" });
       for (const tick of ticks(lo, hi, Math.max(3, Math.round(h / 22)))) {
         const ty = y(tick);
@@ -372,12 +396,33 @@ function drawChart(host, doc, spx, state, head) {
       for (const tag of spxTags) axisTag(svg, { x: right, ...tag });
     }
 
-    const y = pane(mainTop, mainH, [...closes, ...avg], buy);
+    const y = pane(mainTop, mainH, [...closes, ...avg], buy, {
+      extraMarks: zones.flatMap((zone) => [zone.lo, zone.hi]),
+      afterBg: zones.length
+        ? ({ y: yScale }) => {
+            paintZoneFills(svg, { zones, y: yScale, left, width: plotW, colors, svgNode });
+          }
+        : undefined,
+    });
+
+    if (zones.length) {
+      paintZoneEdges(svg, { zones, y, left, right, colors, svgNode, skip: new Set([buy]) });
+    }
 
     const by = y(buy);
+    const buyStroke = colors?.buyEdge ?? INK.buy;
     svg.append(
-      svgNode("line", { x1: left, x2: right, y1: by, y2: by, stroke: INK.buy, "stroke-width": 1.6, "stroke-dasharray": "7 4", class: "bw-buy" }),
-      svgNode("text", { x: right - 6, y: by - 5, "text-anchor": "end", fill: INK.buy, class: "bw-buy-label" }, `BUY ${minus(String(buy))}`),
+      svgNode("line", {
+        x1: left,
+        x2: right,
+        y1: by,
+        y2: by,
+        stroke: buyStroke,
+        "stroke-width": zones.length ? 1 : 1.6,
+        "stroke-dasharray": zones.length ? ZONE_EDGE_DASH : "7 4",
+        class: "bw-buy",
+      }),
+      svgNode("text", { x: right - 6, y: by - 5, "text-anchor": "end", fill: buyStroke, class: "bw-buy-label" }, `BUY ${minus(String(buy))}`),
     );
 
     const maPts = [];
@@ -396,8 +441,12 @@ function drawChart(host, doc, spx, state, head) {
           "stroke-width": 1.9,
           "stroke-linejoin": "round",
           "stroke-linecap": "round",
+          "data-series": "summation",
         }),
       );
+    }
+    if (zones.length) {
+      paintZoneLabels(svg, { zones, y, left, plotH: mainH, colors, svgNode, width });
     }
     finishPane(mainTop, mainH);
 
@@ -939,10 +988,26 @@ function drawPctChart(host, doc, state, head) {
 
     svg.append(svgNode("rect", { x: left, y: top, width: plotW, height: mainH, fill: INK.plot }));
 
+    const zones = pctAboveMaZones();
+    const colors = zoneColors();
+    paintZoneFills(svg, { zones, y, left, width: plotW, colors, svgNode });
+
     const grid = svgNode("g", { class: "bw-grid" });
     for (const rail of rails) {
       const ty = y(rail);
-      grid.append(svgNode("line", { x1: left, x2: right, y1: ty, y2: ty, stroke: INK.gridStrong, "stroke-width": 1 }));
+      const edge = railEdgeColor(rail, zones, colors);
+      grid.append(
+        svgNode("line", {
+          x1: left,
+          x2: right,
+          y1: ty,
+          y2: ty,
+          stroke: edge ?? INK.gridStrong,
+          "stroke-width": 1,
+          "stroke-dasharray": edge ? ZONE_EDGE_DASH : undefined,
+          ...(edge ? { "data-zone-rail": String(rail) } : {}),
+        }),
+      );
       grid.append(svgNode("text", { x: right + 6, y: ty + 3.5, fill: INK.axis, class: "bw-axis" }, String(rail)));
     }
     grid.append(svgNode("text", { x: right + 6, y: y(100) + 3.5, fill: INK.axis, class: "bw-axis" }, "100"));
@@ -954,6 +1019,16 @@ function drawPctChart(host, doc, state, head) {
     }
     svg.append(grid);
 
+    paintZoneEdges(svg, {
+      zones,
+      y,
+      left,
+      right,
+      colors,
+      svgNode,
+      skip: new Set(rails),
+    });
+
     const pts = closes.map((value, i) => `${xs[i].toFixed(1)},${y(value).toFixed(1)}`);
     svg.append(
       svgNode("polyline", {
@@ -963,8 +1038,11 @@ function drawPctChart(host, doc, state, head) {
         "stroke-width": 1.85,
         "stroke-linejoin": "round",
         "stroke-linecap": "round",
+        class: "bw-pct-line",
+        "data-series": "pct",
       }),
     );
+    paintZoneLabels(svg, { zones, y, left, plotH: mainH, colors, svgNode, width });
     svg.append(svgNode("rect", { x: left, y: top, width: plotW, height: mainH, fill: "none", stroke: INK.frame }));
 
     axisTag(svg, {

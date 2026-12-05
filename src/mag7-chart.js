@@ -5,6 +5,14 @@
  */
 
 import { svg } from "./chart-svg.js";
+import {
+  mag7Zones,
+  paintZoneEdges,
+  paintZoneFills,
+  paintZoneLabels,
+  zoneColors,
+  ZONE_EDGE_DASH,
+} from "./chart-zones.js";
 import { niceTicks } from "./flow-chart.js";
 import { COLORS, fmtAxis } from "./mag7-osc.js";
 
@@ -65,9 +73,12 @@ export function drawOscillator(root, spec, width, height) {
   const step = plotW / count;
   const x = (index) => pad.left + (index - from + 0.5) * step;
 
+  const zones = result.pivots ? mag7Zones() : [];
+  const colors = zones.length ? zoneColors() : null;
   const visible = result.values.slice(from, to + 1).filter((value) => value !== null);
   const marks = [0, result.thresholds.upper, result.thresholds.lower];
   if (result.pivots) marks.push(result.pivots.caution, result.pivots.stretched);
+  for (const zone of zones) marks.push(zone.lo, zone.hi);
   let lo = Math.min(...visible, ...marks);
   let hi = Math.max(...visible, ...marks);
   const margin = (hi - lo) * 0.08 || 1;
@@ -88,6 +99,10 @@ export function drawOscillator(root, spec, width, height) {
       root.append(svg("rect", { x: left, y: pad.top, width: Math.max(0.5, end - left), height: plotH, fill: PANE.band[tone] }));
     }
     runStart = index;
+  }
+
+  if (zones.length) {
+    paintZoneFills(root, { zones, y, left: pad.left, width: plotW, colors, svgNode: svg });
   }
 
   const ticks = niceTicks(lo, hi, Math.max(4, Math.round(plotH / 34)));
@@ -119,6 +134,18 @@ export function drawOscillator(root, spec, width, height) {
 
   /* Zone shading carries the regime. The stock zero line and the red and green threshold lines stay off the plot. */
 
+  if (zones.length) {
+    paintZoneEdges(root, {
+      zones,
+      y,
+      left: pad.left,
+      right,
+      colors,
+      svgNode: svg,
+      skip: new Set([result.pivots.caution, result.pivots.stretched]),
+    });
+  }
+
   const pivotLines = [];
   if (result.pivots) {
     for (const [key, label] of [
@@ -127,11 +154,27 @@ export function drawOscillator(root, spec, width, height) {
     ]) {
       const level = result.pivots[key];
       const py = y(level);
-      const color = PANE[key];
+      const zoneSide = key === "caution" ? "sell" : "buy";
+      const color = colors ? (zoneSide === "buy" ? colors.buyEdge : colors.sellEdge) : PANE[key];
       root.append(
-        svg("line", { x1: pad.left, x2: right, y1: py, y2: py, stroke: color, "stroke-width": 1.2, "stroke-dasharray": "6 4", class: `mo-pivot is-${key}` }),
-        svg("text", { x: pad.left + 8, y: key === "caution" ? py - 6 : py + 14, class: "mo-pivot-label", fill: color }, `${label} ${level > 0 ? "+" : "−"}${Math.abs(level)}`),
+        svg("line", {
+          x1: pad.left,
+          x2: right,
+          y1: py,
+          y2: py,
+          stroke: color,
+          "stroke-width": 1,
+          "stroke-dasharray": ZONE_EDGE_DASH,
+          class: `mo-pivot is-${key}`,
+          "data-zone-rail": String(level),
+        }),
       );
+      // Zone band labels carry both bounds; keep the single-level pivot name only when zones are off.
+      if (!zones.length) {
+        root.append(
+          svg("text", { x: pad.left + 8, y: key === "caution" ? py - 6 : py + 14, class: "mo-pivot-label", fill: color }, `${label} ${level > 0 ? "+" : "−"}${Math.abs(level)}`),
+        );
+      }
       pivotLines.push({ y: py, text: fmtAxis(level), color });
     }
   }
@@ -156,10 +199,15 @@ export function drawOscillator(root, spec, width, height) {
           "stroke-linejoin": "round",
           "stroke-linecap": "round",
           class: "mo-line",
+          "data-series": "mag7",
         }),
       );
     }
     k = end + 1;
+  }
+
+  if (zones.length) {
+    paintZoneLabels(root, { zones, y, left: pad.left, plotH, colors, svgNode: svg, width });
   }
 
   const lastValue = result.values[to];

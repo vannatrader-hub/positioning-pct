@@ -12,6 +12,7 @@ import "./vault-wall-asof.js";
 import { onDeskReady } from "./when-mounted.js";
 import { mountPlot } from "./chart-svg.js";
 import { drawOscillator } from "./mag7-chart.js";
+import { mag7Zones, zoneAtValue } from "./chart-zones.js";
 import { MODES, RANGES, TYPES, buildOscillator, fmtAxis, fmtPct, panelAt, rangeStart } from "./mag7-osc.js";
 
 const DATA = `${import.meta.env.BASE_URL}data/vault/mag7/oscillator.json`;
@@ -97,6 +98,8 @@ function renderLegend(legend, result, index) {
   const value = el("span", `mo-legend-value is-${panel.tone}`, fmtAxis(panel.value));
   parts.push(value);
   if (index !== result.values.length - 1) parts.push(el("span", "mo-legend-date", longDate(panel.date)));
+  const zone = result.pivots ? zoneAtValue(mag7Zones(), panel.value) : null;
+  if (zone) parts.push(el("span", "mo-legend-zone", zone.tip));
   legend.replaceChildren(...parts);
 }
 

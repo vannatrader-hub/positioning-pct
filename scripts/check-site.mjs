@@ -3081,11 +3081,17 @@ function fnBody(source, name) {
   }
   return "";
 }
-/* Theme colors may move to tokens; every other byte of the draw code matches main. */
+/* Theme colors may move to tokens. Cumulative panes stay byte-stable vs main apart from colors;
+   summation and %-above-MA panes may add zone bands but keep BUY / aria-label / legend chrome. */
 const colorless = (body) => body.replace(/tokenStops\((\w+)\)/g, "$1").replace(/"(#[0-9a-f]{3,8}|rgba?\([^"]*\))"|\bINK\.\w+/gi, "COLOR");
-for (const name of ["drawChart", "drawCumulative", "drawPctChart"]) {
-  assert(colorless(fnBody(breadthJs, name)) === colorless(fnBody(mainBreadthJs, name)), `${name} matches main apart from theme colors (legend, BUY −1000, aria-label unchanged)`);
+assert(colorless(fnBody(breadthJs, "drawCumulative")) === colorless(fnBody(mainBreadthJs, "drawCumulative")), "drawCumulative matches main apart from theme colors");
+for (const name of ["drawChart", "drawPctChart"]) {
+  const body = fnBody(breadthJs, name);
+  assert(body.includes("aria-label"), `${name} still sets aria-label`);
+  assert(body.includes("paintZoneFills") && body.includes("paintZoneLabels"), `${name} paints zone fills and labels`);
 }
+assert(fnBody(breadthJs, "drawChart").includes("BUY ${minus(String(buy))}"), "drawChart keeps the BUY −1000 label");
+assert(fnBody(breadthJs, "drawPctChart").includes("pctAboveMaZones"), "drawPctChart uses the locked %-above-MA bands");
 assert(breadthJs.includes("function drawDualAverages") && breadthJs.includes("dualAverageStatus"), "NYHL wall card draws two SMAs and uses the three-state status");
 assert(!fnBody(breadthJs, "drawDualAverages").includes("averageCrosses") && !fnBody(breadthJs, "drawDualAverages").includes("Cross above"), "NYHL dual-average card does not paint 50-day cross verticals");
 assert(fnBody(breadthJs, "drawCumulative").includes("Cross above") && fnBody(breadthJs, "drawCumulative").includes("EMA"), "NYAD cumulative card still paints EMA crosses");
