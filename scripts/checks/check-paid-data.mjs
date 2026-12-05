@@ -58,9 +58,12 @@ function plantedScan() {
     put("data/flow/spotlights.json", { sections: [] });
     put("data/new-today/inbox/2026-12-04-featured.json", []);
     put("data/vault/portfolio/journal.json", {});
+    put("data/vault/portfolio/schema.json", {});
     put("data/hub-analyzer-marks.json", {});
+    put("data/hub-analyzer-marks.json.bak", {});
     put("data/desk/notes.json", { days: [{ rows: [{ id: "2026-12-04-teva-spotlight", section: "options flow", title: "TEVA Spotlight", publishedAt: "2026-12-04T09:00:00-06:00" }] }] });
     put("data/desk/more.json", [{ id: "2026-12-04-x", section: "research", summary: "Puts bought.", publishedAt: "2026-12-04T09:00:00-06:00" }]);
+    put("data/desk/encoded.json", [{ id: "2026-12-04-enc", section: "research", title: "Encoded", href: "options%2Dflow/", publishedAt: "2026-12-04T09:00:00-06:00" }]);
     return { clean, planted: scanData(base).problems };
   } finally {
     rmSync(base, { recursive: true, force: true });
@@ -74,10 +77,10 @@ export function run({ assert, root }) {
   } catch (error) {
     assert(false, error.message);
   }
-  assert(cases >= 25, `paid-rule self-test ran ${cases} cases`);
+  assert(cases >= 30, `paid-rule self-test ran ${cases} cases`);
   const { clean, planted } = plantedScan();
   assert(clean === 0, "the data scan passes a clean tree with bank research on portfolio exposure");
-  assert(planted.length === 6, `the data scan fails every planted paid file and row, got ${JSON.stringify(planted)}`);
+  assert(planted.length === 9, `the data scan fails every planted paid file and row, got ${JSON.stringify(planted)}`);
 
   const pub = scanData(join(root, "public"));
   assert(pub.files > 10, `public/data scan saw ${pub.files} files`);
