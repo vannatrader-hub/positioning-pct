@@ -153,7 +153,8 @@ async function checkDom(assert, root) {
     assert(!staleCharts, `DOM charts page drops the weekly crowded read, the illustrative cash view, and the weekly GS sentiment: ${staleCharts}`);
 
     const ideas = await page("/positioning-pct/positioning/ideas/");
-    assert(await ideas.waitFor(`[...document.querySelectorAll('.pack-figure')].some((node) => node.textContent.includes('Equities percentile'))`), "trade ideas renders the W44 pack");
+    const ideasReady = await ideas.waitFor(`[...document.querySelectorAll('#trade-ideas .pack-figure, #pack .pack-figure')].some((node) => node.textContent.includes('Equities percentile') && node.querySelector('.status')?.textContent)`, 60000);
+    assert(ideasReady, `trade ideas renders the W44 pack: ${ideasReady ? "" : await ideas.state()}`);
     const broadFigure = await ideas.evaluate(`[...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').className + '|' + [...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').textContent`);
     assert(broadFigure === "status lv-mid|mid → unwinding", `DOM trade ideas W44 Equities 0.66 ${broadFigure}`);
 
