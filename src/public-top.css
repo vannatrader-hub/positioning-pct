@@ -27,6 +27,7 @@
   margin: 0 auto;
   padding: 0 32px;
 }
+.pub-top .pub-top-in.is-wide { max-width: none; width: min(1480px, calc(100% - 48px)); padding: 0; }
 .pub-top .lockup {
   font-family: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
   font-weight: 600;
@@ -91,6 +92,7 @@
 
 @media (max-width: 720px) {
   .pub-top .pub-top-in { height: 56px; gap: 12px; padding: 0 20px; }
+  .pub-top .pub-top-in.is-wide { padding: 0; }
   .pub-top .pub-nav,
   .pub-top .x-link { display: none; }
   .pub-top .theme-toggle { margin-left: auto; }
