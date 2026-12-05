@@ -1,5 +1,5 @@
 /**
- * Flow Show: weekly bank chart packs on the Positioning charts page.
+ * Weekly bank chart packs on the Positioning charts page.
  * Editions live under public/data/flow-show/; crops under public/flow-show/.
  */
 
@@ -73,7 +73,7 @@ export async function mountFlowShow(root = document.getElementById("flow-show-bo
     if (asof) asof.textContent = `Week of ${edition.label} · ${edition.charts.length} charts`;
     return edition;
   } catch (error) {
-    root.replaceChildren(el("p", "flow-show-status", "Flow Show charts could not load."));
+    root.replaceChildren(el("p", "flow-show-status", "Bank charts could not load."));
     console.error(error);
     return null;
   }

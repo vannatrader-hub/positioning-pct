@@ -1,11 +1,8 @@
 /**
  * Family wall surface. The gauge and the longer close read render only when
- * the page sets data-family-entry to the private entry. Public pages leave it off.
+ * the page sets data-family-entry. Public pages leave it off, and their bundles
+ * never carry the private entry name.
  */
-import { FAMILY_ENTRY } from "./family-allowlist.js";
-
-export { FAMILY_ENTRY };
-
 export function isFamilySurface(doc = globalThis.document) {
-  return doc?.body?.dataset?.familyEntry === FAMILY_ENTRY;
+  return Boolean(doc?.body?.dataset?.familyEntry);
 }

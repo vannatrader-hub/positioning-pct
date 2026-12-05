@@ -76,6 +76,7 @@ const SCRUB_PHRASES = [
   "hawkish",
   "edgetools",
   "robinhood",
+  "flow show",
   "jesus",
   "hawk",
 ];
@@ -713,6 +714,9 @@ function printHelp() {
 export function runSelfTest() {
   const scrubbed = scrubCopy("OptionsHawk Darkroom Volland note stays hawkish");
   if (banned(scrubbed)) throw new Error(`scrub left a banned phrase in "${scrubbed}"`);
+  const [pack] = itemsFromChartState("## Pack\n\nid: 2026-11-16-research-flow-show-nov12\ntitle: Flow Show: Nov 12 weekly bank chart pack\nsummary: Three cropped bank charts from the Nov 12 pack.\npublishedAt: 2026-11-16T17:50:00-06:00\n");
+  if (pack?.title !== "Nov 12 weekly bank chart pack") throw new Error(`report brand left in pack title "${pack?.title}"`);
+  if (pack.id !== "2026-11-16-research-flow-show-nov12") throw new Error(`pack row id drifted to ${pack.id}`);
   const flow = itemFromFlowPost({
     id: "optionshawk-qqq",
     title: "OptionsHawk: QQQ size puts",
