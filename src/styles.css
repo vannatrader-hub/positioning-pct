@@ -205,6 +205,9 @@ button, select { font: inherit; color: inherit; }
 .nav {
   display: flex;
   gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 4px;
   background: var(--p-raise);
   border: 1px solid var(--line);

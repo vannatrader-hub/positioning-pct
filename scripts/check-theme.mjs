@@ -54,9 +54,8 @@ export function checkTheme(assert) {
   const tokens = read("src/tokens.css");
   assert((tokens.match(/font-display: swap;/g) ?? []).length === 3, "every @font-face swaps");
   assert(/--font-body: Figtree,/.test(tokens) && /--font-display: Figtree,/.test(tokens) && /--font-mono: "DM Mono",/.test(tokens), "body and display set in Figtree, numbers in DM Mono");
-  for (const file of [...pages, ...code]) {
-    assert(!/fonts\.(googleapis|gstatic)\.com/.test(read(file)), `${file} loads no font CDN`);
-  }
+  for (const file of pages) assert(!/<link\b[^>]*href="(https?:)?\/\//i.test(read(file)), `${file} links no off-site stylesheet or font`);
+  for (const file of code.filter((f) => f.endsWith(".css"))) assert(!/url\(\s*["']?(https?:)?\/\/|@import\s+url/i.test(read(file)), `${file} loads no off-site font or stylesheet`);
   for (const file of pages) {
     const html = read(file);
     if (!/href="\/src\/(styles|public)\.css"/.test(html)) continue;
