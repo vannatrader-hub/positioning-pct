@@ -117,7 +117,7 @@ export function drawOscillator(root, spec, width, height) {
     svg("line", { x1: 0, x2: width, y1: bottom + 0.5, y2: bottom + 0.5, stroke: PANE.axisLine }),
   );
 
-  /* Zone shading carries the regime. The stock zero line and the red and green threshold lines stay off the plot. */
+  /* Regime washes carry the signal. Locked Caution +9 / Stretched −5 pivots only — no zone fills. */
 
   const pivotLines = [];
   if (result.pivots) {

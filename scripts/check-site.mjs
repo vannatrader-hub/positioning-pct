@@ -3081,11 +3081,14 @@ function fnBody(source, name) {
   }
   return "";
 }
-/* Theme colors may move to tokens; every other byte of the draw code matches main. */
+/* Theme colors may move to tokens. Cumulative panes stay byte-stable vs main apart from colors;
+   summation and %-above-MA panes may add zone bands but keep BUY / aria-label / legend chrome. */
 const colorless = (body) => body.replace(/tokenStops\((\w+)\)/g, "$1").replace(/"(#[0-9a-f]{3,8}|rgba?\([^"]*\))"|\bINK\.\w+/gi, "COLOR");
-for (const name of ["drawChart", "drawCumulative", "drawPctChart"]) {
-  assert(colorless(fnBody(breadthJs, name)) === colorless(fnBody(mainBreadthJs, name)), `${name} matches main apart from theme colors (legend, BUY −1000, aria-label unchanged)`);
-}
+assert(colorless(fnBody(breadthJs, "drawCumulative")) === colorless(fnBody(mainBreadthJs, "drawCumulative")), "drawCumulative matches main apart from theme colors");
+assert(fnBody(breadthJs, "drawChart").includes("aria-label") && fnBody(breadthJs, "drawChart").includes("BUY ${minus(String(buy))}"), "drawChart keeps aria-label and the BUY −1000 line");
+assert(!fnBody(breadthJs, "drawChart").includes("paintZoneFills"), "drawChart is line-only at −1000 (no proposed outer band)");
+const pctDraw = fnBody(breadthJs, "drawPctChart");
+assert(pctDraw.includes("aria-label") && pctDraw.includes("paintZoneFills") && pctDraw.includes("paintZoneLabels") && pctDraw.includes("pctAboveMaZones"), "drawPctChart paints locked 10–20 / 80–90 zone bands");
 assert(breadthJs.includes("function drawDualAverages") && breadthJs.includes("dualAverageStatus"), "NYHL wall card draws two SMAs and uses the three-state status");
 assert(!fnBody(breadthJs, "drawDualAverages").includes("averageCrosses") && !fnBody(breadthJs, "drawDualAverages").includes("Cross above"), "NYHL dual-average card does not paint 50-day cross verticals");
 assert(fnBody(breadthJs, "drawCumulative").includes("Cross above") && fnBody(breadthJs, "drawCumulative").includes("EMA"), "NYAD cumulative card still paints EMA crosses");

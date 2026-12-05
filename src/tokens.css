@@ -190,6 +190,14 @@
   --pct-last-hi: #c13b3b;
   --pct-last-lo: #25794a;
 
+  /* Desk wall buy / sell zone bands (faint; under the line) */
+  --zone-buy-fill: rgba(37, 121, 74, 0.07);
+  --zone-sell-fill: rgba(193, 59, 59, 0.06);
+  --zone-buy-edge: rgba(37, 121, 74, 0.35);
+  --zone-sell-edge: rgba(193, 59, 59, 0.35);
+  --zone-buy-label: #25794a;
+  --zone-sell-label: #c13b3b;
+
   /* Theme toggle */
   --theme-toggle-pill: #eef0f1;
   --theme-toggle-on: #181c1f;
@@ -351,6 +359,13 @@
     --pct-line-lo: #4cb87a;
     --pct-last-hi: #ec6a68;
     --pct-last-lo: #4cb87a;
+
+    --zone-buy-fill: rgba(76, 184, 122, 0.10);
+    --zone-sell-fill: rgba(236, 106, 104, 0.09);
+    --zone-buy-edge: rgba(76, 184, 122, 0.40);
+    --zone-sell-edge: rgba(236, 106, 104, 0.40);
+    --zone-buy-label: #4cb87a;
+    --zone-sell-label: #ec6a68;
 
     --theme-toggle-pill: #2a2f37;
     --theme-toggle-on: #f2f3f4;
