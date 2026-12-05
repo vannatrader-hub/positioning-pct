@@ -49,6 +49,7 @@ export function run({ assert, root }) {
   const bird = BANNED_NAMES.find((name) => /^[A-Z][a-z]{3}$/.test(name));
   assert(bird && bannedName("a hawkish Fed and hawkishness in rates") === "" && publicBannedName("hawkish") === "", "the four-letter vendor name matches whole words only, so hawkish passes");
   assert(bannedName(`a ${bird.toLowerCase()} note`) === bird && bannedName(`(${bird.toUpperCase()})`) === bird, `${bird.length}-letter vendor name still matches as a word`);
+  assert(bannedName(`${bird}s`) === bird && bannedName(`${bird}Master`) === bird, `${bird} also catches the plural and Master compound`);
   assert(bannedName(`Options${bird}`) === `Options${bird}`, "the longer vendor name still matches");
   assert(publicBannedName("Joe and Drew on the desk; stock charts and a trading view; the flow-show data; a flowshowcase") === "", "bare first names and plain prose are not banned names");
 
