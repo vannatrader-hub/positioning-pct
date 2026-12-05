@@ -59,7 +59,7 @@ export function priorPrint(doc) {
 }
 
 export function changeLabel(current, prior) {
-  return `${shortDay(current.asOf)} vs ${shortDay(prior.asOf)} print`;
+  return `${longDay(current.asOf)} vs ${longDay(prior.asOf)} print`;
 }
 
 const toPoints = (value) => (typeof value === "number" && Number.isFinite(value) ? Math.round(value * 100) : null);

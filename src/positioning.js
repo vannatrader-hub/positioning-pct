@@ -3,6 +3,7 @@ import softVolSeries from "../public/data/vault/soft-vol/series.json" with { typ
 import softVolLatest from "../public/data/vault/soft-vol/latest.json" with { type: "json" };
 import { formatSigned, liveRead } from "./soft-vol.js";
 import { renderStudy } from "./study.js";
+import { latestSectorPrint } from "./desk-sector-print.js";
 import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readFiled, readMonitorLine, readMonitorPrint } from "./desk.js";
 import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
 import { crossAssetPrint } from "./basis-prints.js";
@@ -932,13 +933,11 @@ function landOnHash() {
 }
 
 function startStudy() {
-  const reading = buildReading("jpm", WEEKS.length - 1, 4);
-  const latest = reading.sectors;
-  const printed = CANON.map((ticker) => latest[ticker]).filter((sector) => sector.available);
-  const soft = printed.filter((sector) => sector.points < 25).sort((a, b) => a.points - b.points);
-  const crowded = printed.filter((sector) => sector.points >= 75).sort((a, b) => b.points - a.points);
+  const print = latestSectorPrint();
+  const soft = print.sectors.filter((sector) => sector.points < 25).sort((a, b) => a.points - b.points);
+  const crowded = print.sectors.filter((sector) => sector.points >= 75).sort((a, b) => b.points - a.points);
   const selected = (new URLSearchParams(location.search).get("study") || "").toUpperCase();
-  renderStudy(document.getElementById("study"), { soft, crowded, selected, weekLabel: reading.weekLabel });
+  renderStudy(document.getElementById("study"), { soft, crowded, selected, asOfLabel: print.asOfLabel });
 }
 
 readState();

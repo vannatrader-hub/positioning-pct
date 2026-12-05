@@ -14,7 +14,7 @@
  * Houses are public labels only: jpm, ms, gs, boa, desk.
  */
 
-import { levelOf, ordinal, regimeOf } from "./readings.js";
+import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX, levelOf, ordinal, regimeOf } from "./readings.js";
 
 export const HOUSES = {
   jpm: "JPM",
@@ -732,9 +732,7 @@ function chipOf(word, pct, past, ends) {
   return isSoftCrowded(ends) ? `${word} → ${drift(pct, past)}` : word;
 }
 
-/** Keep in step with --sc-glow-soft-max / --sc-glow-crowded-min in styles.css. */
-export const GLOW_SOFT_MAX = 24;
-export const GLOW_CROWDED_MIN = 90;
+export { GLOW_SOFT_MAX, GLOW_CROWDED_MIN };
 
 /** Level-only extreme for cards on the Soft ↔ Crowded scale; direction never feeds it. */
 export function extremeOf(pct, ends = ["Soft", "Crowded"]) {

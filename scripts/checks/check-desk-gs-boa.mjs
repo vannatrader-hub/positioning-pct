@@ -16,7 +16,8 @@ import { join } from "node:path";
 import { BAND_RELABEL, bandRelabelNote } from "../../src/pulse-pack.js";
 import { CROSS_ASSET_LINES, bandOf, publicCrossAssetDoc } from "../../src/basis-prints.js";
 import { GLOW_SOFT_MAX, INDICATORS, extremeOf, leanOf, readFiled } from "../../src/desk.js";
-import { levelOf } from "../../src/readings.js";
+import { GLOW_CROWDED_MIN as READINGS_CROWDED, GLOW_SOFT_MAX as READINGS_SOFT, levelOf } from "../../src/readings.js";
+import { bandOf as landingBand } from "../../src/landing-week.js";
 import { BANK_READS } from "../../src/bank-reads-gs-boa.js";
 import { withBuiltSite } from "./dom-harness.mjs";
 
@@ -120,7 +121,7 @@ async function checkDom(assert, root) {
     assert((await desk.evaluate(CLASS('[data-id="jpm-cross-asset"] .mon-row[data-asset="Equities"] .mon-value'))) === "mon-value t-mid", "DOM Equities 0.66 value tone is mid");
     assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .icard-figure .status'))) === "mid" && (await desk.evaluate(CLASS('[data-id="jpm-broad"] .icard-figure .status'))) === "status lv-mid", "DOM broad equity pill reads mid");
     assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .mon-asof'))) === "As of Nov 3, 2026", "DOM broad equity card stamp is the Nov 3 print");
-    assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .icard-change'))) === "Unchanged, Nov 3 vs Oct 6 print", "DOM broad equity change is between the two prints");
+    assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .icard-change'))) === "Unchanged, Nov 3, 2026 vs Oct 6, 2026 print", "DOM broad equity change is between the two prints");
     const tile = await desk.evaluate(`(() => { const t = document.querySelector('.ov-tile[href="#broad"]'); return t && { cls: t.className, lean: t.querySelector('.ov-lean').className + '|' + t.querySelector('.ov-lean').textContent, meta: t.querySelector('.ov-meta').textContent }; })()`);
     assert(tile && tile.lean === "ov-lean lv-mid|Mid" && !tile.cls.includes("is-crowded") && tile.meta.startsWith("Median 66th"), `DOM broad tile ${JSON.stringify(tile)}`);
     const futures = await desk.evaluate(TEXT('.ov-tile[href="#futures"] .ov-meta'));
@@ -136,6 +137,12 @@ async function checkDom(assert, root) {
     const approx = await desk.evaluate(`[...document.querySelectorAll('[data-id="boa-client-net-buying"] .row-value')].map((node) => node.classList.contains('is-blank') ? 'blank' : node.textContent)`);
     assert(approx.filter((text) => text === "blank").length === 1 && approx.filter((text) => text !== "blank").every((text) => /^~.*approx\.$/.test(text)), `DOM client buying cells ${approx}`);
 
+    assert(await desk.waitFor(`document.querySelector('#study-summary')?.textContent.includes('Crowded:') && !document.querySelector('#study-body .hint')`), "desk study block renders from the latest sector print");
+    const study = await desk.evaluate(`({ count: document.querySelector('#study-count').textContent, summary: document.querySelector('#study-summary').textContent, text: document.querySelector('#study').innerText })`);
+    assert(study.count === "JPM · as of Nov 3, 2026", `DOM study count names the Nov 3, 2026 print: ${study.count}`);
+    assert(study.summary.startsWith("Latest JPM sector print, as of Nov 3, 2026. ") && study.summary.includes("Crowded: XLE 0.77."), `DOM study summary reads the Nov 3, 2026 print: ${study.summary}`);
+    assert(!/this week|Oct 6/i.test(study.text), "DOM study block never says this week and never reads the Oct 6 print");
+
     const charts = await page("/positioning-pct/positioning/charts/");
     assert(await charts.waitFor(`document.querySelector('#broad-equity .pchart-stamp')`), "charts page renders the broad equity stamp");
     assert((await charts.evaluate(TEXT("#broad-equity .pchart-figure .status"))) === "mid" && (await charts.evaluate(TEXT("#broad-equity .pchart-stamp"))) === "Value 0.66 as of Nov 3, 2026 · J.P. Morgan Flows & Liquidity", "DOM charts broad equity: the Nov 3 stamp names only the Nov 3 value, Mid");
@@ -150,10 +157,17 @@ async function checkDom(assert, root) {
     const broadFigure = await ideas.evaluate(`[...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').className + '|' + [...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').textContent`);
     assert(broadFigure === "status lv-mid|mid → unwinding", `DOM trade ideas W44 Equities 0.66 ${broadFigure}`);
 
-    const home = await page("/positioning-pct/");
+    const home = await page("/positioning-pct/desk/");
     assert(await home.waitFor(`[...document.querySelectorAll('li')].some((node) => node.textContent.startsWith('Financials are at'))`), "dashboard renders the bull case");
     const homeLine = await home.evaluate(`[...document.querySelectorAll('li')].find((node) => node.textContent.startsWith('Financials are at')).textContent`);
-    assert(homeLine === "Financials are at the 18th on the Oct 6 sector print, extreme soft.", `DOM dashboard Financials label: ${homeLine}`);
+    assert(homeLine === "Financials are at the 31st on the Nov 3, 2026 sector print, soft.", `DOM dashboard Financials label: ${homeLine}`);
+    for (const path of ["/positioning-pct/", "/positioning-pct/desk/", "/positioning-pct/positioning/", "/positioning-pct/positioning/desk/", "/positioning-pct/positioning/charts/"]) {
+      const view = path === "/positioning-pct/desk/" ? home : path === "/positioning-pct/positioning/desk/" ? desk : path === "/positioning-pct/positioning/charts/" ? charts : await page(path);
+      if (view !== home && view !== desk && view !== charts) await view.waitFor(`document.readyState === 'complete'`);
+      const bare = await view.evaluate(`document.body.innerText.match(/.{0,30}\\bOct 6\\b(?!, 2026).{0,20}/g)`);
+      assert(!bare, `DOM ${path} writes Oct 6 as Oct 6, 2026: ${bare}`);
+      if (view !== home && view !== desk && view !== charts) await view.close();
+    }
 
     const brief = await page("/positioning-pct/insight/vol/");
     assert(await brief.waitFor(`document.readyState === 'complete' && document.querySelector('template#vault-content')`), "desk brief page loads");
@@ -217,9 +231,26 @@ function checkFiledPacks(assert, root) {
   assert(bandRelabelNote({ week: "2026-11-06" }) === "", "a pack filed on the pack bands carries no re-label note");
 }
 
+/** One glow cutoff: readings.js owns it, the Desk and the landing read it from there. */
+function checkGlow(assert, root) {
+  assert(GLOW_SOFT_MAX === READINGS_SOFT && READINGS_SOFT === 24 && READINGS_CROWDED === 90, "Desk glow cutoffs are the readings.js constants");
+  const at = (points) => JSON.stringify(landingBand(points));
+  assert(at(24) === '{"level":"extreme soft","tone":"soft","glow":"soft"}', `landing 24 is extreme soft with the soft glow: ${at(24)}`);
+  assert(at(25) === '{"level":"soft","tone":"soft","glow":null}', `landing exactly 25 is soft with no glow: ${at(25)}`);
+  assert(at(89).endsWith('"glow":null}') && JSON.parse(at(90)).glow === "crowded", "landing crowded glow starts at 90");
+  for (const points of [0, 24, 25, 39, 40, 66, 67, 89, 90, 100]) assert(JSON.parse(at(points)).glow === extremeOf(points), `landing and Desk glow agree at ${points}`);
+  const source = readFileSync(join(root, "src/landing-week.js"), "utf8");
+  assert(/import \{[^}]*\bGLOW_CROWDED_MIN\b[^}]*\bGLOW_SOFT_MAX\b[^}]*\blevelOf\b[^}]*\} from "\.\/readings\.js"/.test(source), "landing-week imports levelOf and the glow cutoffs from readings.js");
+  const body = source.slice(source.indexOf("export function bandOf"), source.indexOf("export function ordinal"));
+  assert(!/\b(24|25|40|67|75|90)\b/.test(body), "landing bandOf hard-codes no cutoff");
+  const desk = readFileSync(join(root, "src/desk.js"), "utf8");
+  assert(!/const GLOW_(SOFT_MAX|CROWDED_MIN)\s*=/.test(desk), "desk.js declares no glow cutoff of its own");
+}
+
 export async function run({ assert, root }) {
   checkCards(assert);
   checkBands(assert, root);
+  checkGlow(assert, root);
   checkFiledPacks(assert, root);
   await checkDom(assert, root);
 }

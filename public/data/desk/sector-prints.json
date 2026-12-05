@@ -1,0 +1,23 @@
+{
+  "product": "J.P. Morgan Cross Asset Positioning Monitor, US sectors",
+  "sourceLabel": "J.P. Morgan Flows & Liquidity",
+  "house": "jpm",
+  "scale": "Current percentile. 0 = min, 1 = max.",
+  "prints": [
+    {
+      "asOf": "2026-11-03",
+      "sectors": {
+        "XLE": 0.77,
+        "XLB": 0.59,
+        "XLI": 0.59,
+        "XLY": 0.73,
+        "XLP": 0.32,
+        "XLV": 0.56,
+        "XLF": 0.31,
+        "XLK": 0.48,
+        "XLC": 0.31,
+        "XLU": 0.51
+      }
+    }
+  ]
+}

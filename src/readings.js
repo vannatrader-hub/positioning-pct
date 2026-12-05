@@ -74,6 +74,10 @@ export function volSeries(sourceId) {
   return JPM_VOL.map((value) => clamp(value + shift, -30, 30));
 }
 
+/** Extreme glow cutoffs: the extreme soft band (under 25) and 90 and up. Keep in step with --sc-glow-soft-max / --sc-glow-crowded-min in styles.css. */
+export const GLOW_SOFT_MAX = 24;
+export const GLOW_CROWDED_MIN = 90;
+
 export function levelOf(points) {
   if (points < 25) return "extreme soft";
   if (points < 40) return "soft";

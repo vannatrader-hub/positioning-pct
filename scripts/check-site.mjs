@@ -224,7 +224,7 @@ for (const [label, [display, delta]] of Object.entries(crossWant)) {
 }
 assert(cross.print.asOf === "2026-11-03" && cross.print.asOfLabel === "Nov 3, 2026", `cross-asset card as of ${cross.print.asOf}`);
 assert(cross.basis === "J.P. Morgan Flows & Liquidity · as of Nov 3", `cross-asset basis ${cross.basis}`);
-assert(cross.print.changeLabel === "Nov 3 vs Oct 6 print", `cross-asset change label ${cross.print.changeLabel}`);
+assert(cross.print.changeLabel === "Nov 3, 2026 vs Oct 6, 2026 print", `cross-asset change label ${cross.print.changeLabel}`);
 assert(cross.change === "" && !/wks ago|WoW/.test(JSON.stringify(cross)), "cross-asset card shows no week-window change");
 assert(cross.latestNote === "Dollar, Bitcoin, and Commodities ex Gold are the most crowded lines. EM Bonds/FX and Credit are the softest.", `cross-asset note ${cross.latestNote}`);
 assert(!WEEKS.includes(cross.print.asOf) && cross.print.asOfLabel !== formatWeek(WEEKS.at(-1)), "the card's as-of is its own date, not a desk week");
@@ -264,7 +264,7 @@ assert(broad.value === "0.66" && broad.basis === "Ref chart 06-Oct-26 (JPM)", `J
   assert(broadIndicator.printLine === "Equities", "the broad equity card reads the Equities line of the print");
   assert(card.value === "0.66" && card.pill === "mid" && card.tone === "mid" && card.pill === bandOf(card.pct).level && card.extreme === null, `desk broad equity card ${card.value} ${card.pill} ${card.tone}`);
   assert(card.print.asOf === "2026-11-03" && card.print.asOfLabel === "Nov 3, 2026" && card.basis === "J.P. Morgan Flows & Liquidity · as of Nov 3", `desk broad equity card as of ${card.print.asOfLabel} · ${card.basis}`);
-  assert(card.change === "Unchanged, Nov 3 vs Oct 6 print" && card.latestNote === "Equities at 0.66 on the Nov 3 print, mid on the pack bands.", `desk broad equity change "${card.change}" note "${card.latestNote}"`);
+  assert(card.change === "Unchanged, Nov 3, 2026 vs Oct 6, 2026 print" && card.latestNote === "Equities at 0.66 on the Nov 3 print, mid on the pack bands.", `desk broad equity change "${card.change}" note "${card.latestNote}"`);
   assert(!/unwinding|stretching|crowded|wks ago|06-Oct-26/.test(JSON.stringify({ pill: card.pill, change: card.change, note: card.latestNote, basis: card.basis })), "the desk broad equity card drops the Oct 6 'crowded → unwinding' read");
   assert(crossDeskJs.includes("indicator.printLine") && crossDeskJs.includes("readMonitorLine(indicator, CROSS_ASSET_PRINT)") && crossDeskJs.includes("if (read.print) head.append(printStamp(read.print))"), "the desk renders the broad equity card from the print with its as-of stamp");
 }
@@ -2331,7 +2331,7 @@ const basisCross = Object.fromEntries(crossAssetRows(basisDoc).map((row) => [row
 assert(basisCross.Dollar.level === "crowded" && basisCross.Dollar.display === "0.85", "Dollar reads crowded on Nov 3");
 assert(basisCross.Credit.level === "extreme soft" && basisCross["EM Bonds/FX"].level === "extreme soft", "Credit and EM Bonds/FX read extreme soft on Nov 3");
 
-assert(changeLabel(currentPrint(basisDoc), priorPrint(basisDoc)) === "Nov 3 vs Oct 6 print", "change label names both print dates");
+assert(changeLabel(currentPrint(basisDoc), priorPrint(basisDoc)) === "Nov 3, 2026 vs Oct 6, 2026 print", "change label names both print dates");
 const basisSectorRows = Object.fromEntries(sectorRows(basisDoc).map((row) => [row.ticker, row]));
 const basisWant = { XLE: 8, XLB: 13, XLI: 24, XLY: 25, XLP: 11, XLV: 22, XLF: 13, XLK: -27, XLC: -18, XLU: 18, XLRE: null };
 for (const [ticker, change] of Object.entries(basisWant)) assert(basisSectorRows[ticker].change === change, `${ticker} Nov 3 vs Oct 6 change ${basisSectorRows[ticker].change} !== ${change}`);
@@ -2339,14 +2339,14 @@ const crossWantChange = { Equities: 0, "Govt Bonds": 4, Credit: -17, Dollar: 4, 
 for (const [label, change] of Object.entries(crossWantChange)) assert(basisCross[label].change === change, `${label} Nov 3 vs Oct 6 change ${basisCross[label].change} !== ${change}`);
 for (const row of [...sectorRows(basisDoc), ...crossAssetRows(basisDoc)]) {
   if (row.change === null) assert(row.changeText === "", `${row.label} shows no change without both prints`);
-  else assert(row.changeText.startsWith("Nov 3 vs Oct 6 print "), `${row.label} change label ${row.changeText} names both prints`);
+  else assert(row.changeText.startsWith("Nov 3, 2026 vs Oct 6, 2026 print "), `${row.label} change label ${row.changeText} names both prints`);
 }
 assert(basisSectorRows.XLRE.changeText === "" && basisSectorRows.XLRE.display === "—", "Real Estate shows no value and no change");
 assert(!JSON.stringify(basisCols).includes("WoW"), "the basis never labels a change week-over-week");
 const backfilled = { ...basisDoc, prints: [...basisDoc.prints, { asOf: "2026-10-22", crossAsset: { Dollar: 0.83 }, sectors: { XLE: 0.7 } }] };
 assert(currentPrint(backfilled).asOf === "2026-11-03" && priorPrint(backfilled).asOf === "2026-10-22", "an appended backfill print slots in by asOf with no code change");
 const backfilledRows = Object.fromEntries(sectorRows(backfilled).map((row) => [row.ticker, row]));
-assert(backfilledRows.XLE.changeText === "Nov 3 vs Oct 22 print +7 pts" && backfilledRows.XLF.change === null && backfilledRows.XLF.changeText === "", "a backfilled print compares only the lines both prints carry");
+assert(backfilledRows.XLE.changeText === "Nov 3, 2026 vs Oct 22, 2026 print +7 pts" && backfilledRows.XLF.change === null && backfilledRows.XLF.changeText === "", "a backfilled print compares only the lines both prints carry");
 assert(sectorRows({ ...basisDoc, prints: [basisDoc.prints[1]] }).every((row) => row.change === null && row.changeText === ""), "one print on file shows no change");
 let dupThrew = false;
 try {
@@ -2365,10 +2365,17 @@ assert(css.includes(".basis-table") && css.includes(".basis-asof") && css.includ
 const vendorBan = /\bwsj\b|wall street journal|discord|fuzion|\bfzn\b/i;
 
 /** First sign of a Vault sector print in public text: a sector key, the prints path, or a sector ticker or name within 48 characters of one of its print values. */
-function vaultSectorLeak(text) {
-  for (const word of ["usSectors", "soft-crowded/prints.json"]) if (text.includes(word)) return word;
+function vaultSectorLeak(raw) {
+  for (const word of ["usSectors", "soft-crowded/prints.json"]) if (raw.includes(word)) return word;
   const escape = (value) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-  for (const print of basisDoc.prints) {
+  /* The published Desk print's own ticker:value pairs are not a leak; blank them before reading for Vault-only prints. */
+  let text = raw;
+  for (const print of deskSectorDoc.prints) {
+    for (const [ticker, value] of Object.entries(print.sectors)) {
+      text = text.replace(new RegExp(`"?${ticker}"?\\s*:\\s*0?${escape(value.toFixed(2).slice(1))}(?!\\d)`, "g"), " ");
+    }
+  }
+  for (const print of basisDoc.prints.filter((item) => !DESK_SECTOR_DATES.has(item.asOf))) {
     for (const [ticker, value] of Object.entries(print.sectors)) {
       const meta = SECTOR_META[ticker];
       const names = [ticker, meta.short, meta.short.split(" ").at(-1)].map(escape).join("|");
@@ -2381,8 +2388,21 @@ function vaultSectorLeak(text) {
   return "";
 }
 const SECTOR_META = Object.fromEntries(SECTORS.map((meta) => [meta.ticker, meta]));
-assert(vaultSectorLeak("{XLY:.73,XLE:.77}") !== "", "leak scan catches a minified sector map");
-assert(vaultSectorLeak('"Consumer Discretionary",display:"0.73"') !== "", "leak scan catches Discretionary paired with 0.73");
+/* The Desk publishes the latest sector print (public/data/desk/sector-prints.json); earlier sector prints stay in the Vault. */
+const deskSectorDoc = JSON.parse(readFileSync(join(root, "public/data/desk/sector-prints.json"), "utf8"));
+const DESK_SECTOR_DATES = new Set(deskSectorDoc.prints.map((print) => print.asOf));
+{
+  const latest = [...basisDoc.prints].sort((a, b) => a.asOf.localeCompare(b.asOf)).at(-1);
+  assert(deskSectorDoc.prints.length === 1 && deskSectorDoc.prints[0].asOf === latest.asOf, `the Desk sector file carries only the latest filed print (${latest.asOf})`);
+  assert(JSON.stringify(deskSectorDoc.prints[0].sectors) === JSON.stringify(latest.sectors), "the Desk sector print is the filed print, value for value");
+  assert(Object.keys(deskSectorDoc.prints[0]).join() === "asOf,sectors" && deskSectorDoc.house === "jpm" && deskSectorDoc.sourceLabel === "J.P. Morgan Flows & Liquidity", "the Desk sector file carries the print and its bank label only");
+  const older = basisDoc.prints.filter((print) => print.asOf !== latest.asOf);
+  assert(older.length > 0 && older.every((print) => !DESK_SECTOR_DATES.has(print.asOf)), "earlier sector prints stay in the Vault");
+}
+assert(vaultSectorLeak("{XLY:.48,XLE:.69}") !== "", "leak scan catches a minified Oct 6 sector map");
+assert(vaultSectorLeak('"Consumer Discretionary",display:"0.48"') !== "", "leak scan catches Discretionary paired with its Oct 6 0.48");
+assert(vaultSectorLeak("{XLY:.73,XLE:.77,XLK:.48}") === "", "the published Nov 3 sector map is not a leak");
+assert(vaultSectorLeak(readFileSync(join(root, "public/data/desk/sector-prints.json"), "utf8")) === "", "the public Desk sector file passes the leak scan");
 assert(vaultSectorLeak('{"usSectors":{}}') === "usSectors", "leak scan catches a usSectors key");
 assert(vaultSectorLeak(JSON.stringify(basisDoc)) !== "", "leak scan catches the Vault prints file");
 assert(vaultSectorLeak(readFileSync(join(root, "public/data/desk/cross-asset-prints.json"), "utf8")) === "", "the public cross-asset file passes the leak scan");

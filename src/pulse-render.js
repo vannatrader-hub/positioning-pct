@@ -4,7 +4,7 @@
  * "pack" is the full desk read. "cases" is the close alone, for the Vault pack.
  */
 import { buildPulse, creditMeta, tracePath } from "./pulse-pack.js";
-import { JPM_MONITOR_REF, WEEKS, buildReading } from "./readings.js";
+import { deskFinancials } from "./desk-sector-print.js";
 
 const ns = "http://www.w3.org/2000/svg";
 
@@ -190,13 +190,7 @@ export function renderPulse(root, model) {
   root.append(thesis(model), runway(model), credit(model), dials(model, root.dataset.deskHref), cases(model), el("p", "pulse-foot", model.foot));
 }
 
-/** Public pages read Financials off the desk's JPM series. A Vault page swaps in its own print with `setFinancialsSource`. */
-function deskFinancials() {
-  const financials = buildReading("jpm", WEEKS.length - 1, 4).sectors.XLF;
-  const [day, month] = JPM_MONITOR_REF.split("-");
-  return financials?.available ? { points: financials.points, asOfLabel: `${month} ${Number(day)}` } : null;
-}
-
+/* Public pages read Financials off the latest filed sector print. A Vault page swaps in its own print with `setFinancialsSource`. */
 let financialsSource = async () => deskFinancials();
 let pending;
 
