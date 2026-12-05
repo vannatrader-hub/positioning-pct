@@ -4,9 +4,10 @@ import softVolLatest from "../public/data/vault/soft-vol/latest.json" with { typ
 import { formatSigned, liveRead } from "./soft-vol.js";
 import { renderStudy } from "./study.js";
 import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readIndicator, readMonitorPrint } from "./desk.js";
-import { crossAssetPrint } from "./vault-basis.js";
+import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
+import { crossAssetPrint } from "./basis-prints.js";
 
-const CROSS_ASSET_PRINT = crossAssetPrint();
+const CROSS_ASSET_PRINT = crossAssetPrint(crossAssetPrints);
 
 const STORAGE_KEY = "positioning-pct-source";
 
@@ -330,7 +331,7 @@ function monitorCard(read, top) {
       : "";
     row.setAttribute(
       "aria-label",
-      read.print ? `${asset.label}: percentile ${asset.display} as of ${read.print.asOfLabel}, ${changeAria}` : `${asset.label}: current percentile ${asset.display}`,
+      read.print ? `${asset.label}: percentile ${asset.display}, ${asset.level}, as of ${read.print.asOfLabel}, ${changeAria}` : `${asset.label}: current percentile ${asset.display}`,
     );
     const track = el("span", "map-track");
     const lane = el("span", "map-zones");

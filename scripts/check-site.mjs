@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX, HOUSES, INDICATORS, SECTIONS, drift, extremeOf, isSoftCrowded, readIndicator, readMonitorPrint } from "../src/desk.js";
-import { CANON, JPM_MONITOR_REF, WEEKS, buildReading, formatWeek, levelOf, ordinal } from "../src/readings.js";
-import { CROSS_ASSET_LINES, PRINTS, crossAssetPrint, basisBuckets, changeLabel, crossAssetRows, currentPrint, priorPrint, sectorRows, sortedPrints } from "../src/vault-basis.js";
+import { CANON, JPM_MONITOR_REF, SECTORS, WEEKS, buildReading, formatWeek, levelOf, ordinal } from "../src/readings.js";
+import { CROSS_ASSET_LINES, basisBuckets, changeLabel, crossAssetRows, currentPrint, financialsOf, priorPrint, sectorRows, sortedPrints } from "../src/vault-basis.js";
+import { bandOf, crossAssetPrint, publicCrossAssetDoc } from "../src/basis-prints.js";
 import { STRUCTURES, creditSpreadMath, leapMath, price } from "../src/study.js";
 import { calendarDays, callValue, expirationPnL, markPnL, pickStrikes, spreadStats } from "../src/analyzer-math.js";
 import { breakeven, chartLevels, resolveExpiry } from "../src/flow-chart.js";
@@ -176,11 +177,21 @@ for (const section of SECTIONS) {
 for (const house of houses) {
   assert(INDICATORS.some((indicator) => indicator.house === house), `no reads from ${house}`);
 }
-/* Desk cross-asset card lock: the J.P. Morgan print as of 2026-11-03, read from prints.json through src/vault-basis.js. */
+/* Desk cross-asset card lock: the J.P. Morgan print as of 2026-11-03, read from the public cross-asset file generated off prints.json. */
 const basisFile = JSON.parse(readFileSync(join(root, "public/data/vault/soft-crowded/prints.json"), "utf8"));
-assert(JSON.stringify(PRINTS) === JSON.stringify(basisFile), "vault-basis.js imports the committed prints.json");
+const deskCrossFile = "public/data/desk/cross-asset-prints.json";
+const deskCrossText = readFileSync(join(root, deskCrossFile), "utf8");
+const deskCross = JSON.parse(deskCrossText);
+assert(deskCrossText === `${JSON.stringify(publicCrossAssetDoc(basisFile), null, 2)}\n`, `${deskCrossFile} drifted from prints.json; run npm run data:desk-cross`);
+assert(JSON.stringify(deskCross.prints.map((print) => Object.keys(print).sort())) === JSON.stringify(deskCross.prints.map(() => ["asOf", "crossAsset"])), "the public file carries asOf and crossAsset only");
+assert(!/sectors|usSectors|\bXL[A-Z]+\b|Discretionary|Staples|Financials|Utilities|Materials|Industrials|Health Care|Communication|Technology|Energy/.test(deskCrossText), "the public file carries no US-sector key or name");
+for (const print of sortedPrints(basisFile)) {
+  const pub = deskCross.prints.find((row) => row.asOf === print.asOf);
+  assert(pub && JSON.stringify(pub.crossAsset) === JSON.stringify(Object.fromEntries(CROSS_ASSET_LINES.filter((label) => label in print.crossAsset).map((label) => [label, print.crossAsset[label]]))), `public cross-asset ${print.asOf} agrees with prints.json`);
+}
+assert(JSON.stringify(sortedPrints(deskCross).map((print) => print.asOf)) === '["2026-10-06","2026-11-03"]', "public cross-asset history holds Oct 6 and Nov 3");
 const crossIndicator = INDICATORS.find((indicator) => indicator.id === "jpm-cross-asset");
-const crossPrint = crossAssetPrint();
+const crossPrint = crossAssetPrint(deskCross);
 const cross = readMonitorPrint(crossIndicator, crossPrint);
 const crossWant = {
   Equities: ["0.66", 0],
@@ -215,12 +226,22 @@ const crossDeskJs = readFileSync(join(root, "src/positioning.js"), "utf8");
 assert(crossDeskJs.includes('indicator.id === "jpm-cross-asset"') && crossDeskJs.includes("readMonitorPrint(indicator, CROSS_ASSET_PRINT)"), "the desk renders the cross-asset card from the print");
 assert(crossDeskJs.includes("It stays put when the desk week moves") && crossDeskJs.includes("read.print.asOfLabel") && crossDeskJs.includes("read.deskWeekLabel"), "the card names its own as-of apart from the desk week");
 assert(crossDeskJs.includes("read.print.changeLabel"), "the card heads its change column with both print dates");
+assert(/import crossAssetPrints from "\.\.\/public\/data\/desk\/cross-asset-prints\.json"/.test(crossDeskJs) && crossDeskJs.includes("crossAssetPrint(crossAssetPrints)"), "the desk card reads the public cross-asset file");
 for (const name of readdirSync(join(root, "src"))) {
   if (extname(name) !== ".js") continue;
   const text = readFileSync(join(root, "src", name), "utf8");
-  if (/prints\.json/.test(text)) assert(["vault-basis.js", "vault-pack.js"].includes(name), `src/${name} reads prints.json directly; go through src/vault-basis.js`);
+  assert(!/import[^;]*soft-crowded\/prints\.json/.test(text), `src/${name} bundles the Vault prints`);
+  if (/\}prints\.json/.test(text)) assert(name === "vault-pack.js", `src/${name} fetches the Vault prints; only the Vault pack page may`);
+  if (!name.startsWith("vault-")) assert(!/from "\.\/vault-basis\.js"/.test(text), `src/${name} imports the Vault basis module`);
 }
-assert(/import PRINTS from "\.\.\/public\/data\/vault\/soft-crowded\/prints\.json"/.test(readFileSync(join(root, "src/vault-basis.js"), "utf8")), "vault-basis.js is the one import of prints.json");
+const bandWant = { Equities: "mid", "Govt Bonds": "mid", Credit: "extreme soft", Dollar: "crowded", "Commodities ex Gold": "crowded", Gold: "soft", Bitcoin: "crowded", "EM Equities": "crowded", "EM Bonds/FX": "extreme soft", "Japan Equities": "mid", "Europe Equities": "mid" };
+for (const [label, level] of Object.entries(bandWant)) {
+  const asset = cross.assets.find((item) => item.label === label);
+  assert(asset.level === level && asset.level === levelOf(asset.pct) && asset.tone === (level === "extreme soft" ? "soft" : level), `cross-asset ${label} ${asset.display} reads ${asset.level}, pack band ${level}`);
+}
+assert(cross.assets.find((item) => item.label === "Equities").tone === "mid" && cross.assets.find((item) => item.label === "Govt Bonds").tone === "mid", "Equities 0.66 and Govt Bonds 0.64 read Mid on the pack bands");
+assert(bandOf(66).level === "mid" && bandOf(67).level === "crowded" && bandOf(39).level === "soft" && bandOf(25).level === "soft" && bandOf(24).level === "extreme soft", "the card's band helper is the pack's levelOf");
+assert(!/zoneWord\(row\.points/.test(readFileSync(join(root, "src/desk.js"), "utf8")), "the print card does not use the desk's 40/60 zones");
 const broad = readIndicator(INDICATORS.find((indicator) => indicator.id === "jpm-broad"), 7);
 assert(broad.value === "0.66" && broad.basis === "Ref chart 06-Oct-26 (JPM)", `JPM broad equity ${broad.value} ${broad.basis}`);
 
@@ -275,7 +296,7 @@ const pulseIndex = JSON.parse(readFileSync(join(root, "public/data/vault/soft-cr
 const pulseCsr = JSON.parse(readFileSync(join(root, "public/data/vault/credit-spread-regime/csr.json"), "utf8"));
 const pulseSvb = JSON.parse(readFileSync(join(root, "public/data/vault/spot-vol-beta/latest.json"), "utf8"));
 const pulseXlf = buildReading("jpm", WEEKS.length - 1, 4).sectors.XLF;
-const pulse = buildPulse({ csr: pulseCsr, vol: pulseSvb.gauge, asOf: pulseSvb.session, financials: { points: pulseXlf.points }, weeks: pulseIndex.weeks });
+const pulse = buildPulse({ csr: pulseCsr, vol: pulseSvb.gauge, asOf: pulseSvb.session, financials: { points: pulseXlf.points, asOfLabel: "Oct 6" }, weeks: pulseIndex.weeks });
 assert(pulse.title.signal === "Mag 7 crowding is the story" && pulse.title.rest.startsWith("semis are unwinding") && pulse.title.tone === "crowded", "thesis leads with Mag 7 crowding");
 assert(pulse.runway.cushion === 0 && pulse.runway.pills.map((pill) => pill.text).join("") === "Near triggerArmed", "runway is armed on the extreme and near-trigger on credit");
 assert(pulse.runway.callout.includes("NEAR TRIGGER") && pulse.runway.callout.includes("326 bp"), `credit callout ${pulse.runway.callout}`);
@@ -286,6 +307,24 @@ assert(pulse.dials.every((dial) => /→ (stretching|unwinding|steady)$/.test(dia
 assert(pulse.cases.bull.length >= 3 && pulse.cases.bull.length <= 5 && pulse.cases.bear.length >= 3 && pulse.cases.bear.length <= 5, "bull and bear each close with 3 to 5 bullets");
 assert(pulse.cases.bear.some((line) => line.includes("2.98")) && pulse.brief.paragraphs.map((paragraph) => paragraph.kw).join("") === "Soft↔Crowded.Credit.What changes the current picture.Note.", "the brief and the bear case use the W44 vol print");
 assert(!/bbb|aa\b/i.test(pulse.credit.legs.map((leg) => leg.label).join(" ")), "the credit cards do not invent a BBB or AA series");
+{
+  const vaultPrints = JSON.parse(readFileSync(join(root, "public/data/vault/soft-crowded/prints.json"), "utf8"));
+  const vaultXlf = financialsOf(vaultPrints);
+  assert(JSON.stringify(vaultXlf) === '{"points":31,"asOf":"2026-11-03","asOfLabel":"Nov 3"}', `Vault Financials ${JSON.stringify(vaultXlf)}`);
+  assert(bandOf(vaultXlf.points).level === "soft", "Financials 0.31 is Soft on the pack bands");
+  const vaultPulse = buildPulse({ csr: pulseCsr, vol: pulseSvb.gauge, asOf: pulseSvb.session, financials: vaultXlf, weeks: pulseIndex.weeks });
+  const vaultLine = vaultPulse.cases.bull.find((line) => line.startsWith("Financials"));
+  assert(vaultLine === "Financials are at the 31st on the Nov 3 sector print, soft.", `Vault bull case Financials line: ${vaultLine}`);
+  assert(!/18th|extreme soft|carried forward/.test(vaultPulse.cases.bull.join(" ")), "the Vault bull case drops the W44 carry-forward Financials read");
+  const publicLine = pulse.cases.bull.find((line) => line.startsWith("Financials"));
+  assert(publicLine === "Financials are at the 18th on the Oct 6 sector print, extreme soft.", `public bull case Financials line: ${publicLine}`);
+  const pulsePackJs = readFileSync(join(root, "src/pulse-pack.js"), "utf8");
+  assert(pulsePackJs.includes("bandOf(financials.points).level") && !/Financials are at[^`]*extreme soft/.test(pulsePackJs), "the Financials bullet takes its band from the pack helper");
+  const pulseRenderJs = readFileSync(join(root, "src/pulse-render.js"), "utf8");
+  assert(pulseRenderJs.includes("export function setFinancialsSource") && !pulseRenderJs.includes("vault-basis") && !pulseRenderJs.includes("prints.json"), "the public renderer never names the Vault prints");
+  const vaultPackJs = readFileSync(join(root, "src/vault-pack.js"), "utf8");
+  assert(/classList\.contains\("is-vault"\)\) \{\s*setFinancialsSource\(/.test(vaultPackJs) && vaultPackJs.includes("financialsOf(await res.json())"), "the Vault page feeds the bull case from the current print");
+}
 const pulseCss = readFileSync(join(root, "src/styles.css"), "utf8");
 assert(pulseCss.includes("--p-armed: #c43c3c") && pulseCss.includes("--p-near-trigger: #c4784a") && pulseCss.includes("--p-brief-kw: var(--p-pct)") && !pulseCss.includes("sparkline"), "pick-3 tokens use the brand red and the stylesheet has no sparkline treatment");
 assert(pulseCss.includes(".pulse-track") && pulseCss.includes(".pulse-runway") && !/\.pulse[^{]*needle|\.pulse[^{]*gauge/.test(pulseCss), "the dial pattern is a track, not a gauge");
@@ -2273,6 +2312,29 @@ assert(/const basis = pub \? null : await loadBasis\(index\)/.test(packJs), "the
 assert(css.includes(".basis-table") && css.includes(".basis-asof") && css.includes(".basis-change"), "basis styles ship");
 
 const vendorBan = /\bwsj\b|wall street journal|discord|fuzion|\bfzn\b/i;
+
+/** First sign of a Vault sector print in public text: a sector key, the prints path, or a sector ticker or name within 48 characters of one of its print values. */
+function vaultSectorLeak(text) {
+  for (const word of ["usSectors", "soft-crowded/prints.json"]) if (text.includes(word)) return word;
+  const escape = (value) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  for (const print of basisDoc.prints) {
+    for (const [ticker, value] of Object.entries(print.sectors)) {
+      const meta = SECTOR_META[ticker];
+      const names = [ticker, meta.short, meta.short.split(" ").at(-1)].map(escape).join("|");
+      const decimal = `0?${escape(value.toFixed(2).slice(1))}(?!\\d)`;
+      const pair = new RegExp(`(?:\\b(?:${names})\\b[^\\n]{0,48}?(?<![\\d.])${decimal})|(?:(?<![\\d.])${decimal}[^\\n]{0,48}?\\b(?:${names})\\b)`);
+      const hit = text.match(pair);
+      if (hit) return `${print.asOf} ${ticker} ${value}: ${hit[0].slice(0, 80)}`;
+    }
+  }
+  return "";
+}
+const SECTOR_META = Object.fromEntries(SECTORS.map((meta) => [meta.ticker, meta]));
+assert(vaultSectorLeak("{XLY:.73,XLE:.77}") !== "", "leak scan catches a minified sector map");
+assert(vaultSectorLeak('"Consumer Discretionary",display:"0.73"') !== "", "leak scan catches Discretionary paired with 0.73");
+assert(vaultSectorLeak('{"usSectors":{}}') === "usSectors", "leak scan catches a usSectors key");
+assert(vaultSectorLeak(JSON.stringify(basisDoc)) !== "", "leak scan catches the Vault prints file");
+assert(vaultSectorLeak(readFileSync(join(root, "public/data/desk/cross-asset-prints.json"), "utf8")) === "", "the public cross-asset file passes the leak scan");
 for (const file of ["public/data/vault/soft-crowded/prints.json", "src/vault-basis.js", "src/vault-pack.js", "vault/soft-crowded/index.html"]) {
   assert(!vendorBan.test(readFileSync(join(root, file), "utf8")), `${file} names no vendor or chat source`);
 }
@@ -2295,6 +2357,33 @@ for (const file of ["public/data/vault/soft-crowded/prints.json", "src/vault-bas
     for (const path of builtFiles) {
       const hit = readFileSync(path, "utf8").match(vendorBan);
       assert(!hit, `built ${path.slice(outDir.length)} names "${hit?.[0]}"`);
+    }
+
+    /* Public surface: every non-Vault page, the JS and CSS it loads (followed through imports), and data outside data/vault/. */
+    const rel = (path) => path.slice(outDir.length + 1).split(/[\\/]/).join("/");
+    const publicHtml = builtFiles.filter((path) => extname(path) === ".html" && !rel(path).startsWith("vault/"));
+    assert(publicHtml.some((path) => rel(path) === "positioning/desk/index.html"), "public scan covers the desk page");
+    const assetPath = (ref) => join(outDir, ref.replace(/^\/positioning-pct\//, "").replace(/^\//, ""));
+    const publicAssets = new Set();
+    const queue = [];
+    for (const path of publicHtml) {
+      for (const match of readFileSync(path, "utf8").matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) queue.push(assetPath(match[1]));
+    }
+    while (queue.length) {
+      const path = queue.pop();
+      if (publicAssets.has(path) || !existsSync(path)) continue;
+      publicAssets.add(path);
+      if (extname(path) !== ".js") continue;
+      for (const match of readFileSync(path, "utf8").matchAll(/["'`](\.{1,2}\/[\w./-]+\.js)["'`]/g)) queue.push(join(dirname(path), match[1]));
+    }
+    const deskEntry = [...publicAssets].filter((path) => readFileSync(path, "utf8").includes("It stays put when the desk week moves"));
+    assert(deskEntry.length > 0, "public scan reaches the desk card's chunk");
+    const publicData = builtFiles.filter((path) => rel(path).startsWith("data/") && !rel(path).startsWith("data/vault/"));
+    assert(publicData.some((path) => rel(path) === "data/desk/cross-asset-prints.json"), "public scan covers the desk cross-asset file");
+    const publicSurface = [...publicHtml, ...publicAssets, ...publicData];
+    for (const path of publicSurface) {
+      const leak = vaultSectorLeak(readFileSync(path, "utf8"));
+      assert(!leak, `public ${rel(path)} carries Vault sector data: ${leak}`);
     }
   } finally {
     rmSync(outDir, { recursive: true, force: true });

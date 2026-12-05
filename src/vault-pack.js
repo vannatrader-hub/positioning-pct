@@ -10,7 +10,8 @@
  */
 
 import { drawLines, drawResidual, drawSectors, mountPlot } from "./chart-svg.js";
-import { basisBuckets, basisColumnMoves, basisLede, basisTips, biggestMoves, changeLabel, crossAssetRows, currentPrint, longDay, priorPrint, sectorRows, shortDay as basisDay } from "./vault-basis.js";
+import { setFinancialsSource } from "./pulse-render.js";
+import { basisBuckets, basisColumnMoves, basisLede, basisTips, biggestMoves, changeLabel, crossAssetRows, currentPrint, financialsOf, longDay, priorPrint, sectorRows, shortDay as basisDay } from "./vault-basis.js";
 import { onDeskReady } from "./when-mounted.js";
 
 const DATA = `${import.meta.env.BASE_URL}data/vault/soft-crowded/`;
@@ -685,6 +686,14 @@ async function loadBasis(index) {
     console.error(error);
     return null;
   }
+}
+
+if (document.body?.classList.contains("is-vault")) {
+  setFinancialsSource(async () => {
+    const res = await fetch(`${DATA}prints.json`);
+    if (!res.ok) throw new Error(`prints ${res.status}`);
+    return financialsOf(await res.json());
+  });
 }
 
 onDeskReady(() => {

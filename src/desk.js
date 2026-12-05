@@ -10,7 +10,7 @@
  * Houses are public labels only: jpm, ms, gs, boa, desk.
  */
 
-import { ordinal } from "./readings.js";
+import { levelOf, ordinal } from "./readings.js";
 
 export const HOUSES = {
   jpm: "JPM",
@@ -804,27 +804,31 @@ export function readIndicator(indicator, weekIndex, lookback = 4) {
   };
 }
 
+/** Desk color class for a pack band; extreme soft shares the soft ink. */
+const bandTone = (level) => (level === "extreme soft" ? "soft" : level);
+
 /**
- * A monitor card read off one dated print (`crossAssetPrint` in vault-basis.js)
- * instead of a desk week. `delta` is the change between two filed prints, or
- * null when either print lacks the line.
+ * A monitor card read off one dated print (`crossAssetPrint` in
+ * basis-prints.js) instead of a desk week. Rows carry the pack bands from
+ * `levelOf`. `delta` is the change between two filed prints, or null when
+ * either print lacks the line.
  */
 export function readMonitorPrint(indicator, print) {
   const ends = indicator.ends ?? ["Soft", "Crowded"];
   const assets = print.rows
     .filter((row) => row.points !== null)
-    .map((row) => ({ label: row.label, pct: row.points, display: row.display, tone: zoneWord(row.points, ends).tone, delta: row.change }));
+    .map((row) => ({ label: row.label, pct: row.points, display: row.display, level: row.level, tone: bandTone(row.level), delta: row.change }));
   const pct = median(assets.map((asset) => asset.pct));
-  const zone = zoneWord(pct, ends);
+  const level = levelOf(pct);
   return {
     ...indicator,
     assets,
     ends,
     pct,
     value: indicator.show(pct),
-    tone: zone.tone,
+    tone: bandTone(level),
     extreme: extremeOf(pct, ends),
-    pill: zone.word,
+    pill: level,
     caption: `${ordinal(pct)} %ile`,
     change: "",
     latestNote: print.note,
