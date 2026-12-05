@@ -1,6 +1,6 @@
 {
   "product": "J.P. Morgan Cross Asset Positioning Monitor",
-  "sourceLabel": "J.P. Morgan",
+  "sourceLabel": "J.P. Morgan Flows & Liquidity",
   "house": "jpm",
   "scale": "Current percentile. 0 = min, 1 = max.",
   "prints": [

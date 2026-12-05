@@ -2268,7 +2268,7 @@ assert(css.includes("#pack .pack-article") && css.includes("@media print") && cs
 /* Vault Soft ↔ Crowded basis lock: J.P. Morgan print as of 2026-11-03, with the 06-Oct-26 print kept as history. */
 const basisDoc = JSON.parse(readFileSync(join(packDir, "prints.json"), "utf8"));
 assert(basisDoc.product === "J.P. Morgan Cross Asset Positioning Monitor", `basis product ${basisDoc.product}`);
-assert(basisDoc.sourceLabel === "J.P. Morgan", `basis source label ${basisDoc.sourceLabel}`);
+assert(basisDoc.sourceLabel === "J.P. Morgan Flows & Liquidity", `basis source label ${basisDoc.sourceLabel}`);
 assert(basisDoc.house === "jpm" && /0 = min, 1 = max/.test(basisDoc.scale), "basis is the JPM monitor on the 0–1 percentile scale");
 assert(Array.isArray(basisDoc.prints) && basisDoc.prints.every((print) => /^\d{4}-\d{2}-\d{2}$/.test(print.asOf)), "basis prints are a dated array keyed by asOf");
 for (const print of basisDoc.prints) {

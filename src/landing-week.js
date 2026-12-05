@@ -10,7 +10,7 @@ import { deskDay, publicDeskItems, rowDayLabel } from "./new-today-window.js";
 
 export const THESIS = "See what's soft. Know what's crowded.";
 export const PACK_INDEX = "data/vault/soft-crowded/index.json";
-export const PACK_PRINTS = "data/vault/soft-crowded/prints.json";
+export const PACK_PRINTS = "data/desk/cross-asset-prints.json";
 export const NEW_TODAY_FEED = "data/new-today.json";
 export const LANDING_ROWS = 4;
 
