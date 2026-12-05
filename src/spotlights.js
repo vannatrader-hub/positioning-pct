@@ -1,3 +1,4 @@
+import { LIVE_FLOW_DATA, emptyNote } from "./live-data.js";
 import { drawLevelsChart, resolveExpiry, shortDate, sixMonths, usd } from "./flow-chart.js";
 
 const DAY = 86400000;
@@ -232,6 +233,7 @@ const LEGEND = { strike: "Strike", short: "Short", breakeven: "B/E", stop: "Stop
 const barsCache = new Map();
 
 function loadBars(ticker) {
+  if (!LIVE_FLOW_DATA) return Promise.reject(new Error("bars offline"));
   if (!barsCache.has(ticker)) {
     const request = fetch(dataUrl(`bars/${ticker}.json`), { cache: "no-cache" })
       .then((response) => {
@@ -405,6 +407,13 @@ async function main() {
   const rows = document.querySelector("#spot-rows");
   const asOf = document.querySelector("#spot-asof");
   const count = document.querySelector("#spot-count");
+
+  if (!LIVE_FLOW_DATA) {
+    if (asOf) asOf.textContent = "";
+    if (count) count.textContent = "";
+    if (rows) rows.replaceChildren(emptyNote("nt-empty"));
+    return;
+  }
 
   let seed;
   try {

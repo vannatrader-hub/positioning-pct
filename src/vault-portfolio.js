@@ -6,6 +6,7 @@
  */
 
 import { isoWeek, isoWeekRange } from "./iso-week.js";
+import { LIVE_FLOW_DATA, emptyNote } from "./live-data.js";
 
 const base = import.meta.env?.BASE_URL ?? "/";
 const DATA = `${base}data/vault/portfolio/journal.json`;
@@ -621,6 +622,10 @@ export function renderPortfolio(root, journal) {
 }
 
 async function load(root) {
+  if (!LIVE_FLOW_DATA) {
+    root.replaceChildren(emptyNote("hint"));
+    return;
+  }
   const response = await fetch(DATA);
   if (!response.ok) throw new Error(`journal ${response.status}`);
   const journal = await response.json();
@@ -636,9 +641,8 @@ function onOpen() {
   const root = document.getElementById("journal");
   if (!root || root.dataset.ready === "1") return;
   root.dataset.ready = "1";
-  load(root).catch((error) => {
-    console.error(error);
-    root.replaceChildren(el("p", "hint", "The journal did not load. Refresh to try again."));
+  load(root).catch(() => {
+    root.replaceChildren(emptyNote("hint"));
   });
 }
 

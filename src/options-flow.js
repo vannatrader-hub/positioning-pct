@@ -1,3 +1,4 @@
+import { LIVE_FLOW_DATA, emptyNote } from "./live-data.js";
 import { chartLevels, mountLevels, shortDate, usd } from "./flow-chart.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -57,6 +58,7 @@ export function alertLabel(stamp, withYear = false) {
 const barsCache = new Map();
 
 function loadBars(ticker) {
+  if (!LIVE_FLOW_DATA) return Promise.reject(new Error("bars offline"));
   if (!barsCache.has(ticker)) {
     const request = fetch(dataUrl(`bars/${ticker}.json`), { cache: "no-cache" })
       .then((response) => {
@@ -344,6 +346,13 @@ async function main() {
   const asOf = document.querySelector("#flow-asof");
   const count = document.querySelector("#flow-count");
   const dialog = document.querySelector("#calling-card");
+
+  if (!LIVE_FLOW_DATA) {
+    if (asOf) asOf.textContent = "";
+    if (count) count.textContent = "";
+    if (list) list.replaceChildren(emptyNote("nt-empty"));
+    return;
+  }
 
   let seed;
   try {

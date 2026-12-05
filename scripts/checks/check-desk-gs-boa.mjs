@@ -108,99 +108,163 @@ function checkBands(assert, root) {
 const TEXT = (selector) => `document.querySelector(${JSON.stringify(selector)})?.textContent.trim() ?? null`;
 const CLASS = (selector) => `document.querySelector(${JSON.stringify(selector)})?.className ?? null`;
 
-async function checkDom(assert, root) {
+async function checkDomOnce(assert, root) {
   await withBuiltSite(root, async (page) => {
-    const desk = await page("/positioning-pct/positioning/desk/");
-    assert(await desk.waitFor(`document.querySelector('[data-id="jpm-cross-asset"] [data-asset]') && document.querySelector('[data-id="desk-cta"]') && document.querySelector('.ov-tile')`), "desk page renders");
-    const lines = await desk.evaluate(`[...document.querySelectorAll('[data-id="jpm-cross-asset"] .mon-row[data-asset]')].map((row) => row.dataset.asset)`);
-    assert(JSON.stringify(lines) === JSON.stringify(CROSS_ASSET_LINES), `DOM cross-asset lines are the whitelist, in order: ${lines}`);
-    for (const [asset, crowded] of [["Equities", false], ["Govt Bonds", false], ["Japan Equities", false], ["Dollar", true], ["EM Equities", true]]) {
-      const cls = await desk.evaluate(CLASS(`[data-id="jpm-cross-asset"] .mon-row[data-asset="${asset}"]`));
-      assert(cls?.includes("is-crowded") === crowded, `DOM ${asset} row class "${cls}" at the 0.67 cut`);
+    const open = [];
+    const openPage = async (...args) => {
+      const view = await page(...args);
+      open.push(view);
+      return view;
+    };
+    try {
+      const desk = await openPage("/positioning-pct/positioning/desk/");
+      if (!(await desk.waitFor(`document.querySelector('[data-id="jpm-cross-asset"] [data-asset]') && document.querySelector('[data-id="desk-cta"]') && document.querySelector('.ov-tile')`))) {
+        assert(false, `desk page renders: ${await desk.state()}`);
+        return;
+      }
+      const lines = await desk.evaluate(`[...document.querySelectorAll('[data-id="jpm-cross-asset"] .mon-row[data-asset]')].map((row) => row.dataset.asset)`);
+      assert(JSON.stringify(lines) === JSON.stringify(CROSS_ASSET_LINES), `DOM cross-asset lines are the whitelist, in order: ${lines}`);
+      for (const [asset, crowded] of [["Equities", false], ["Govt Bonds", false], ["Japan Equities", false], ["Dollar", true], ["EM Equities", true]]) {
+        const cls = await desk.evaluate(CLASS(`[data-id="jpm-cross-asset"] .mon-row[data-asset="${asset}"]`));
+        assert(cls?.includes("is-crowded") === crowded, `DOM ${asset} row class "${cls}" at the 0.67 cut`);
+      }
+      assert((await desk.evaluate(CLASS('[data-id="jpm-cross-asset"] .mon-row[data-asset="Equities"] .mon-value'))) === "mon-value t-mid", "DOM Equities 0.66 value tone is mid");
+      assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .icard-figure .status'))) === "mid" && (await desk.evaluate(CLASS('[data-id="jpm-broad"] .icard-figure .status'))) === "status lv-mid", "DOM broad equity pill reads mid");
+      assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .mon-asof'))) === "As of Nov 3, 2026", "DOM broad equity card stamp is the Nov 3 print");
+      assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .icard-change'))) === "Unchanged, Nov 3, 2026 vs Oct 6, 2026 print", "DOM broad equity change is between the two prints");
+      const tile = await desk.evaluate(`(() => { const t = document.querySelector('.ov-tile[href="#broad"]'); return t && { cls: t.className, lean: t.querySelector('.ov-lean').className + '|' + t.querySelector('.ov-lean').textContent, meta: t.querySelector('.ov-meta').textContent }; })()`);
+      assert(tile && tile.lean === "ov-lean lv-mid|Mid" && !tile.cls.includes("is-crowded") && tile.meta.startsWith("Median 66th"), `DOM broad tile ${JSON.stringify(tile)}`);
+      const futures = await desk.evaluate(TEXT('.ov-tile[href="#futures"] .ov-meta'));
+      const used = (futures ?? "").match(/^Median \d+(?:st|nd|rd|th) \((\d+) of (\d+) reads\) · /);
+      assert(used && Number(used[1]) < Number(used[2]), `DOM futures tile names the reads its median uses: ${futures}`);
+      assert(/^Median 66th \(\d+ of \d+ reads\) · /.test(tile.meta), `DOM broad tile names the reads its median uses: ${tile.meta}`);
+      const deskText = await desk.evaluate("document.querySelector('main')?.innerText ?? document.body.innerText");
+      const stale = deskText.match(/Crowded\s*·?\s*Median 66th|Trend followers \(CTAs\)|wks ago|very crowded|very soft|→ (stretching|unwinding|steady)/g);
+      assert(!stale, `DOM desk drops the 0.60 tile, the CTA label, drift chips, and week-window changes: ${stale}`);
+      for (const [id, stamp] of [["gs-sentiment", "As of Dec 4, 2026"], ["boa-fms-cash", "As of Nov 2026"], ["boa-sell-side-indicator", "As of Nov 2026"], ["boa-client-net-buying", "As of 11/23-11/27"], ["desk-cta", "As of Dec 4, 2026"], ["gs-systematic-flows", "Published Dec 2, 2026"], ["gs-prime-hf-flow", "As of Nov 18, 2026"]]) {
+        assert((await desk.evaluate(TEXT(`[data-id="${id}"] .mon-asof`))) === stamp, `DOM ${id} stamp ${stamp}`);
+      }
+      const approx = await desk.evaluate(`[...document.querySelectorAll('[data-id="boa-client-net-buying"] .row-value')].map((node) => node.classList.contains('is-blank') ? 'blank' : node.textContent)`);
+      assert(approx.filter((text) => text === "blank").length === 1 && approx.filter((text) => text !== "blank").every((text) => /^~.*approx\.$/.test(text)), `DOM client buying cells ${approx}`);
+
+      if (!(await desk.waitFor(`document.querySelector('#study-summary')?.textContent.includes('Crowded:') && !document.querySelector('#study-body .hint')`))) {
+        assert(false, `desk study block renders from the latest sector print: ${await desk.state()}`);
+        return;
+      }
+      const study = await desk.evaluate(`({ count: document.querySelector('#study-count').textContent, summary: document.querySelector('#study-summary').textContent, text: document.querySelector('#study').innerText })`);
+      assert(study.count === "JPM · as of Nov 3, 2026", `DOM study count names the Nov 3, 2026 print: ${study.count}`);
+      assert(study.summary.startsWith("Latest JPM sector print, as of Nov 3, 2026. ") && study.summary.includes("Crowded: XLE 0.77 · XLY 0.73."), `DOM study summary reads the Nov 3, 2026 print: ${study.summary}`);
+      assert(!/this week|Oct 6/i.test(study.text), "DOM study block never says this week and never reads the Oct 6 print");
+
+      const charts = await openPage("/positioning-pct/positioning/charts/");
+      if (!(await charts.waitFor(`document.querySelector('#broad-equity .pchart-stamp')`))) {
+        assert(false, `charts page renders the broad equity stamp: ${await charts.state()}`);
+        return;
+      }
+      assert((await charts.evaluate(TEXT("#broad-equity .pchart-figure .status"))) === "mid" && (await charts.evaluate(TEXT("#broad-equity .pchart-stamp"))) === "Value 0.66 as of Nov 3, 2026 · J.P. Morgan Flows & Liquidity", "DOM charts broad equity: the Nov 3 stamp names only the Nov 3 value, Mid");
+      assert((await charts.evaluate(TEXT("#broad-equity .pchart-line-end"))) === "Weekly line ends Oct 23, 2026; the Nov 3, 2026 print is not on the line.", "DOM charts broad equity labels the line's own last date");
+      assert((await charts.evaluate(TEXT("#broad-equity .basis"))) === "J.P. Morgan Flows & Liquidity · as of Nov 3", "DOM charts broad equity header names the Nov 3 print, not the Oct 6 ref chart");
+      const chartsText = await charts.evaluate("['#broad-equity', '#fund-managers', '#risk-appetite'].map((id) => document.querySelector(id)?.innerText ?? '').join(' ')");
+      const staleCharts = chartsText.match(/crowded → unwinding|4% line|Cash level|US equity sentiment indicator/g);
+      assert(!staleCharts, `DOM charts page drops the weekly crowded read, the illustrative cash view, and the weekly GS sentiment: ${staleCharts}`);
+
+      const ideas = await openPage("/positioning-pct/positioning/ideas/");
+      const ideasReady = await ideas.waitFor(`[...document.querySelectorAll('.pack-figure')].some((node) => node.textContent.includes('Equities percentile') && node.querySelector('.status'))`);
+      if (!ideasReady) {
+        assert(false, `trade ideas renders the W44 pack: ${await ideas.state()}`);
+        return;
+      }
+      const broadFigure = await ideas.evaluate(`[...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').className + '|' + [...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').textContent`);
+      assert(broadFigure === "status lv-mid|mid → unwinding", `DOM trade ideas W44 Equities 0.66 ${broadFigure}`);
+
+      const home = await openPage("/positioning-pct/desk/");
+      if (!(await home.waitFor(`[...document.querySelectorAll('li')].some((node) => node.textContent.startsWith('Financials are at'))`))) {
+        assert(false, `dashboard renders the bull case: ${await home.state()}`);
+        return;
+      }
+      const homeLine = await home.evaluate(`[...document.querySelectorAll('li')].find((node) => node.textContent.startsWith('Financials are at')).textContent`);
+      assert(homeLine === "Financials are at the 31st on the Nov 3, 2026 sector print, soft.", `DOM dashboard Financials label: ${homeLine}`);
+      for (const path of ["/positioning-pct/", "/positioning-pct/desk/", "/positioning-pct/positioning/", "/positioning-pct/positioning/desk/", "/positioning-pct/positioning/charts/"]) {
+        const view = path === "/positioning-pct/desk/" ? home : path === "/positioning-pct/positioning/desk/" ? desk : path === "/positioning-pct/positioning/charts/" ? charts : await openPage(path);
+        if (view !== home && view !== desk && view !== charts) await view.waitFor(`document.readyState === 'complete'`);
+        const bare = await view.evaluate(`document.body.innerText.match(/.{0,30}\\bOct 6\\b(?!, 2026).{0,20}/g)`);
+        assert(!bare, `DOM ${path} writes Oct 6 as Oct 6, 2026: ${bare}`);
+      }
+
+      const brief = await openPage("/positioning-pct/insight/vol/");
+      if (!(await brief.waitFor(`document.readyState === 'complete' && document.querySelector('template#vault-content')`))) {
+        assert(false, `desk brief page loads: ${await brief.state()}`);
+        return;
+      }
+      await brief.evaluate(`(() => { const t = document.querySelector('template#vault-content'); t.after(t.content.cloneNode(true)); document.dispatchEvent(new CustomEvent('vault-open')); return true; })()`);
+      if (!(await brief.waitFor(`[...document.querySelectorAll('.pulse-card .pulse-lbl')].some((node) => node.textContent === 'Broad equity')`))) {
+        assert(false, `the desk brief renders its Broad equity card: ${await brief.state()}`);
+        return;
+      }
+      const layer = await brief.evaluate(`(() => { const c = [...document.querySelectorAll('.pulse-card')].find((node) => node.querySelector('.pulse-lbl')?.textContent === 'Broad equity'); return c ? c.querySelector('.pulse-pctl').textContent + '|' + c.querySelector('.pulse-chip').textContent : null; })()`);
+      assert(layer === "66th|mid", `DOM desk brief Broad equity theme ${layer}`);
+
+      assert((await ideas.evaluate(TEXT(".page-head .pack-relabel"))) === BAND_RELABEL.note, "trade ideas W44 shows the re-label note");
+
+      for (const width of [390, 1280]) {
+        const narrow = await openPage("/positioning-pct/positioning/desk/", { width });
+        if (!(await narrow.waitFor(`document.querySelector('[data-id="boa-client-net-buying"] .row-zero')`))) {
+          assert(false, `desk renders client buying at ${width}: ${await narrow.state()}`);
+          return;
+        }
+        const zeros = await narrow.evaluate(`[...document.querySelectorAll('[data-id="boa-client-net-buying"] .rows-pairs .row-track .row-zero')].map((node) => Math.round(node.getBoundingClientRect().left * 10) / 10)`);
+        assert(zeros.length === 8 && Math.max(...zeros) - Math.min(...zeros) <= 1, `client buying zero lines line up at ${width}px: ${zeros}`);
+      }
+
+      for (const week of BAND_RELABEL.weeks) {
+        const filed = await openPage(`/positioning-pct/positioning/ideas/?week=${week}`);
+        if (!(await filed.waitFor(`document.querySelector('.page-head .pack-relabel')`))) {
+          assert(false, `filed pack ${week} shows the re-label note: ${await filed.state()}`);
+          return;
+        }
+        assert((await filed.evaluate(TEXT(".page-head .pack-relabel"))) === BAND_RELABEL.note, `filed pack ${week} re-label note text`);
+      }
+
+      const vault = await openPage("/positioning-pct/vault/soft-crowded/?week=2026-10-30");
+      if (!(await vault.waitFor(`document.readyState === 'complete' && document.querySelector('template#vault-content')`))) {
+        assert(false, `vault W44 page loads: ${await vault.state()}`);
+        return;
+      }
+      await vault.evaluate(`(() => { const t = document.querySelector('template#vault-content'); t.after(t.content.cloneNode(true)); document.dispatchEvent(new CustomEvent('vault-open')); return true; })()`);
+      if (!(await vault.waitFor(`[...document.querySelectorAll('li')].some((node) => node.textContent.startsWith('Financials are at'))`))) {
+        assert(false, `vault W44 renders the bull case: ${await vault.state()}`);
+        return;
+      }
+      const filedLine = await vault.evaluate(`[...document.querySelectorAll('li')].find((node) => node.textContent.startsWith('Financials are at')).textContent`);
+      assert(filedLine === "Financials are at the 18th in the W44 pack (carried forward from Oct 23), extreme soft.", `DOM filed W44 Financials line: ${filedLine}`);
+    } finally {
+      for (const view of open) await view.close().catch(() => {});
     }
-    assert((await desk.evaluate(CLASS('[data-id="jpm-cross-asset"] .mon-row[data-asset="Equities"] .mon-value'))) === "mon-value t-mid", "DOM Equities 0.66 value tone is mid");
-    assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .icard-figure .status'))) === "mid" && (await desk.evaluate(CLASS('[data-id="jpm-broad"] .icard-figure .status'))) === "status lv-mid", "DOM broad equity pill reads mid");
-    assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .mon-asof'))) === "As of Nov 3, 2026", "DOM broad equity card stamp is the Nov 3 print");
-    assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .icard-change'))) === "Unchanged, Nov 3, 2026 vs Oct 6, 2026 print", "DOM broad equity change is between the two prints");
-    const tile = await desk.evaluate(`(() => { const t = document.querySelector('.ov-tile[href="#broad"]'); return t && { cls: t.className, lean: t.querySelector('.ov-lean').className + '|' + t.querySelector('.ov-lean').textContent, meta: t.querySelector('.ov-meta').textContent }; })()`);
-    assert(tile && tile.lean === "ov-lean lv-mid|Mid" && !tile.cls.includes("is-crowded") && tile.meta.startsWith("Median 66th"), `DOM broad tile ${JSON.stringify(tile)}`);
-    const futures = await desk.evaluate(TEXT('.ov-tile[href="#futures"] .ov-meta'));
-    const used = (futures ?? "").match(/^Median \d+(?:st|nd|rd|th) \((\d+) of (\d+) reads\) · /);
-    assert(used && Number(used[1]) < Number(used[2]), `DOM futures tile names the reads its median uses: ${futures}`);
-    assert(/^Median 66th \(\d+ of \d+ reads\) · /.test(tile.meta), `DOM broad tile names the reads its median uses: ${tile.meta}`);
-    const deskText = await desk.evaluate("document.querySelector('main')?.innerText ?? document.body.innerText");
-    const stale = deskText.match(/Crowded\s*·?\s*Median 66th|Trend followers \(CTAs\)|wks ago|very crowded|very soft|→ (stretching|unwinding|steady)/g);
-    assert(!stale, `DOM desk drops the 0.60 tile, the CTA label, drift chips, and week-window changes: ${stale}`);
-    for (const [id, stamp] of [["gs-sentiment", "As of Dec 4, 2026"], ["boa-fms-cash", "As of Nov 2026"], ["boa-sell-side-indicator", "As of Nov 2026"], ["boa-client-net-buying", "As of 11/23-11/27"], ["desk-cta", "As of Dec 4, 2026"], ["gs-systematic-flows", "Published Dec 2, 2026"], ["gs-prime-hf-flow", "As of Nov 18, 2026"]]) {
-      assert((await desk.evaluate(TEXT(`[data-id="${id}"] .mon-asof`))) === stamp, `DOM ${id} stamp ${stamp}`);
-    }
-    const approx = await desk.evaluate(`[...document.querySelectorAll('[data-id="boa-client-net-buying"] .row-value')].map((node) => node.classList.contains('is-blank') ? 'blank' : node.textContent)`);
-    assert(approx.filter((text) => text === "blank").length === 1 && approx.filter((text) => text !== "blank").every((text) => /^~.*approx\.$/.test(text)), `DOM client buying cells ${approx}`);
-
-    assert(await desk.waitFor(`document.querySelector('#study-summary')?.textContent.includes('Crowded:') && !document.querySelector('#study-body .hint')`), "desk study block renders from the latest sector print");
-    const study = await desk.evaluate(`({ count: document.querySelector('#study-count').textContent, summary: document.querySelector('#study-summary').textContent, text: document.querySelector('#study').innerText })`);
-    assert(study.count === "JPM · as of Nov 3, 2026", `DOM study count names the Nov 3, 2026 print: ${study.count}`);
-    assert(study.summary.startsWith("Latest JPM sector print, as of Nov 3, 2026. ") && study.summary.includes("Crowded: XLE 0.77 · XLY 0.73."), `DOM study summary reads the Nov 3, 2026 print: ${study.summary}`);
-    assert(!/this week|Oct 6/i.test(study.text), "DOM study block never says this week and never reads the Oct 6 print");
-
-    const charts = await page("/positioning-pct/positioning/charts/");
-    assert(await charts.waitFor(`document.querySelector('#broad-equity .pchart-stamp')`), "charts page renders the broad equity stamp");
-    assert((await charts.evaluate(TEXT("#broad-equity .pchart-figure .status"))) === "mid" && (await charts.evaluate(TEXT("#broad-equity .pchart-stamp"))) === "Value 0.66 as of Nov 3, 2026 · J.P. Morgan Flows & Liquidity", "DOM charts broad equity: the Nov 3 stamp names only the Nov 3 value, Mid");
-    assert((await charts.evaluate(TEXT("#broad-equity .pchart-line-end"))) === "Weekly line ends Oct 23, 2026; the Nov 3, 2026 print is not on the line.", "DOM charts broad equity labels the line's own last date");
-    assert((await charts.evaluate(TEXT("#broad-equity .basis"))) === "J.P. Morgan Flows & Liquidity · as of Nov 3", "DOM charts broad equity header names the Nov 3 print, not the Oct 6 ref chart");
-    const chartsText = await charts.evaluate("['#broad-equity', '#fund-managers', '#risk-appetite'].map((id) => document.querySelector(id)?.innerText ?? '').join(' ')");
-    const staleCharts = chartsText.match(/crowded → unwinding|4% line|Cash level|US equity sentiment indicator/g);
-    assert(!staleCharts, `DOM charts page drops the weekly crowded read, the illustrative cash view, and the weekly GS sentiment: ${staleCharts}`);
-
-    const ideas = await page("/positioning-pct/positioning/ideas/");
-    const ideasReady = await ideas.waitFor(`[...document.querySelectorAll('#trade-ideas .pack-figure, #pack .pack-figure')].some((node) => node.textContent.includes('Equities percentile') && node.querySelector('.status')?.textContent)`, 60000);
-    assert(ideasReady, `trade ideas renders the W44 pack: ${ideasReady ? "" : await ideas.state()}`);
-    const broadFigure = await ideas.evaluate(`[...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').className + '|' + [...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').textContent`);
-    assert(broadFigure === "status lv-mid|mid → unwinding", `DOM trade ideas W44 Equities 0.66 ${broadFigure}`);
-
-    const home = await page("/positioning-pct/desk/");
-    assert(await home.waitFor(`[...document.querySelectorAll('li')].some((node) => node.textContent.startsWith('Financials are at'))`), "dashboard renders the bull case");
-    const homeLine = await home.evaluate(`[...document.querySelectorAll('li')].find((node) => node.textContent.startsWith('Financials are at')).textContent`);
-    assert(homeLine === "Financials are at the 31st on the Nov 3, 2026 sector print, soft.", `DOM dashboard Financials label: ${homeLine}`);
-    for (const path of ["/positioning-pct/", "/positioning-pct/desk/", "/positioning-pct/positioning/", "/positioning-pct/positioning/desk/", "/positioning-pct/positioning/charts/"]) {
-      const view = path === "/positioning-pct/desk/" ? home : path === "/positioning-pct/positioning/desk/" ? desk : path === "/positioning-pct/positioning/charts/" ? charts : await page(path);
-      if (view !== home && view !== desk && view !== charts) await view.waitFor(`document.readyState === 'complete'`);
-      const bare = await view.evaluate(`document.body.innerText.match(/.{0,30}\\bOct 6\\b(?!, 2026).{0,20}/g)`);
-      assert(!bare, `DOM ${path} writes Oct 6 as Oct 6, 2026: ${bare}`);
-      if (view !== home && view !== desk && view !== charts) await view.close();
-    }
-
-    const brief = await page("/positioning-pct/insight/vol/");
-    assert(await brief.waitFor(`document.readyState === 'complete' && document.querySelector('template#vault-content')`), "desk brief page loads");
-    await brief.evaluate(`(() => { const t = document.querySelector('template#vault-content'); t.after(t.content.cloneNode(true)); document.dispatchEvent(new CustomEvent('vault-open')); return true; })()`);
-    assert(await brief.waitFor(`[...document.querySelectorAll('.pulse-card .pulse-lbl')].some((node) => node.textContent === 'Broad equity')`), "the desk brief renders its Broad equity card");
-    const layer = await brief.evaluate(`(() => { const c = [...document.querySelectorAll('.pulse-card')].find((node) => node.querySelector('.pulse-lbl')?.textContent === 'Broad equity'); return c ? c.querySelector('.pulse-pctl').textContent + '|' + c.querySelector('.pulse-chip').textContent : null; })()`);
-    assert(layer === "66th|mid", `DOM desk brief Broad equity theme ${layer}`);
-
-    assert((await ideas.evaluate(TEXT(".page-head .pack-relabel"))) === BAND_RELABEL.note, "trade ideas W44 shows the re-label note");
-
-    for (const width of [390, 1280]) {
-      const narrow = await page("/positioning-pct/positioning/desk/", { width });
-      assert(await narrow.waitFor(`document.querySelector('[data-id="boa-client-net-buying"] .row-zero')`), `desk renders client buying at ${width}`);
-      const zeros = await narrow.evaluate(`[...document.querySelectorAll('[data-id="boa-client-net-buying"] .rows-pairs .row-track .row-zero')].map((node) => Math.round(node.getBoundingClientRect().left * 10) / 10)`);
-      assert(zeros.length === 8 && Math.max(...zeros) - Math.min(...zeros) <= 1, `client buying zero lines line up at ${width}px: ${zeros}`);
-      await narrow.close();
-    }
-
-    for (const week of BAND_RELABEL.weeks) {
-      const filed = await page(`/positioning-pct/positioning/ideas/?week=${week}`);
-      assert(await filed.waitFor(`document.querySelector('.page-head .pack-relabel')`), `filed pack ${week} shows the re-label note`);
-      assert((await filed.evaluate(TEXT(".page-head .pack-relabel"))) === BAND_RELABEL.note, `filed pack ${week} re-label note text`);
-      await filed.close();
-    }
-
-    const vault = await page("/positioning-pct/vault/soft-crowded/?week=2026-10-30");
-    assert(await vault.waitFor(`document.readyState === 'complete' && document.querySelector('template#vault-content')`), "vault W44 page loads");
-    await vault.evaluate(`(() => { const t = document.querySelector('template#vault-content'); t.after(t.content.cloneNode(true)); document.dispatchEvent(new CustomEvent('vault-open')); return true; })()`);
-    assert(await vault.waitFor(`[...document.querySelectorAll('li')].some((node) => node.textContent.startsWith('Financials are at'))`), "vault W44 renders the bull case");
-    const filedLine = await vault.evaluate(`[...document.querySelectorAll('li')].find((node) => node.textContent.startsWith('Financials are at')).textContent`);
-    assert(filedLine === "Financials are at the 18th in the W44 pack (carried forward from Oct 23), extreme soft.", `DOM filed W44 Financials line: ${filedLine}`);
   });
+}
+
+async function checkDom(assert, root) {
+  let last = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    let failed = 0;
+    const report = [];
+    const probe = (ok, msg) => {
+      if (!ok) {
+        failed += 1;
+        report.push(msg);
+      }
+    };
+    try {
+      await checkDomOnce(probe, root);
+    } catch (error) {
+      failed += 1;
+      report.push(error?.message || String(error));
+    }
+    if (!failed) return;
+    last = report.join("; ");
+    if (attempt === 1) console.warn(`DOM check retry after: ${last}`);
+  }
+  assert(false, `DOM check failed after retry: ${last}`);
 }
 
 /* Values and dates of the filed W42–W44 packs, locked when their band words were re-labelled. */

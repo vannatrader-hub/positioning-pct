@@ -1,3 +1,4 @@
+import { LIVE_FLOW_DATA, EMPTY_NOTE } from "./live-data.js";
 const base = import.meta.env ? import.meta.env.BASE_URL : "/";
 
 /** Watchlist calling cards used to live at /options-flow/#TICKER. */
@@ -17,6 +18,10 @@ function fact(key, text) {
 
 function paintHub() {
   if (!document.querySelector("[data-hub]")) return;
+  if (!LIVE_FLOW_DATA) {
+    for (const key of ["dollar", "spotlights", "scorecard"]) fact(key, EMPTY_NOTE);
+    return;
+  }
   load("plays.json")
     .then((seed) => fact("dollar", `${seed.plays.length} names · ${seed.window}`))
     .catch(() => {});

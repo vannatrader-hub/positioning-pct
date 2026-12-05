@@ -5,6 +5,7 @@
 import "./analyzer.css";
 import { onDeskReady } from "./when-mounted.js";
 import { loadAnalyzerMarks, loadAnalyzerMarksProgressive } from "./analyzer-marks.js";
+import { EMPTY_NOTE, emptyNote } from "./live-data.js";
 import {
   IV_HIGH,
   IV_LOW,
@@ -428,9 +429,8 @@ async function reload(state, ui, request) {
     state.iv = marks.short.iv ?? (IV_LOW + IV_HIGH) / 2;
     state.cursor = marks.underlying.spot;
     paint(ui, state);
-  } catch (error) {
-    console.error(error);
-    ui.card.querySelector('[data-an="hint"]').textContent = "Marks could not be loaded right now. Refresh to try again.";
+  } catch {
+    ui.card.querySelector('[data-an="hint"]').textContent = EMPTY_NOTE;
   }
 }
 
@@ -489,9 +489,8 @@ export function mountAnalyzer(root = document.getElementById("hub-analyzer")) {
     paint(ui, state);
   };
 
-  loadAnalyzerMarksProgressive({}, applyMarks).catch((error) => {
-    console.error(error);
-    root.replaceChildren(el("p", "hint", "Marks could not be loaded right now. Refresh to try again."));
+  loadAnalyzerMarksProgressive({}, applyMarks).catch(() => {
+    root.replaceChildren(emptyNote("hint"));
   });
 }
 

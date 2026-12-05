@@ -1,3 +1,4 @@
+import { LIVE_FLOW_DATA, EMPTY_NOTE } from "./live-data.js";
 import { drawLevelsChart, shortDate, usd } from "./flow-chart.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -486,6 +487,14 @@ async function loadJson(path) {
 }
 
 async function main() {
+  if (!LIVE_FLOW_DATA) {
+    const asOf = $("#sb-asof");
+    if (asOf) asOf.textContent = "";
+    const list = $("#sb-list");
+    if (list) list.innerHTML = `<li class="sb-empty">${EMPTY_NOTE}</li>`;
+    return;
+  }
+
   let active = new Set();
   try {
     active = activeSpotlights(await loadJson("spotlights.json"));
