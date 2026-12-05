@@ -1,6 +1,6 @@
 /**
  * Signed-off values for public/data/bank-prints/desk-extra.json, transcribed from
- * the Research Lead sign-off of 2026-12-05. A print value is [value, status];
+ * the sign-off of 2026-12-05. A print value is [value, status];
  * null means the chart prints no readable number. `withheld` keys are signed
  * but marked do-not-publish, so they never enter the public file.
  */
