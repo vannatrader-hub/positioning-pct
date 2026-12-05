@@ -61,7 +61,7 @@ export function weeklyHeadline({ index, prints = null, today }) {
 export const NO_READ_DECK = "No new Desk read yet this week.";
 
 /**
- * What This week paints. A fresh read is the Didone headline; without one the section
+ * What This week paints. A fresh read is the headline; without one the section
  * shows a mono deck line instead, so the hero line is never repeated on the page.
  */
 export function weekView(read) {

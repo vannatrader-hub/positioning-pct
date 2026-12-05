@@ -1,102 +1,100 @@
 /* Public topbar shared by the landing, How to read, and the Desk.
    Every selector stays under .pub-top so it can sit beside styles.css on the Desk
-   without touching Dashboard chrome. Base --p-* tokens come from the page stylesheet. */
+   without touching Dashboard chrome. Tokens come from tokens.css via the page stylesheet. */
 
 .pub-top {
-  --pub-top-cta-bg: #141414;
-  --pub-top-cta-ink: #f3f1ec;
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--p-page) 92%, transparent);
-  -webkit-backdrop-filter: saturate(1.2) blur(6px);
-  backdrop-filter: saturate(1.2) blur(6px);
+  background: var(--p-topbar);
   border-bottom: 1px solid var(--p-line);
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-[data-theme="dark"] .pub-top {
-  --pub-top-cta-bg: #f0e6d6;
-  --pub-top-cta-ink: #161410;
+  font-family: var(--font-sans);
 }
 .pub-top .pub-top-in {
   display: flex;
   align-items: center;
-  gap: 28px;
-  height: 64px;
-  max-width: 1200px;
+  gap: 24px;
+  height: 84px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 0 32px;
 }
 .pub-top .pub-top-in.is-wide { max-width: none; width: min(1480px, calc(100% - 48px)); padding: 0; }
 .pub-top .lockup {
-  font-family: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
-  font-weight: 600;
-  font-size: 1.6rem;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 1.375rem;
   color: var(--p-ink);
   text-decoration: none;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   line-height: 1;
   white-space: nowrap;
 }
-.pub-top .lockup .mark { color: var(--p-pct); font-weight: 700; font-size: 0.56em; margin-left: 0.06em; }
-.pub-top .pub-nav { display: flex; gap: 22px; margin-left: auto; font-size: 0.875rem; font-weight: 500; }
-.pub-top .pub-nav a { text-decoration: none; color: var(--p-body); padding: 6px 0; border-bottom: 1.5px solid transparent; }
-.pub-top .pub-nav a:hover,
-.pub-top .pub-nav a[aria-current="page"] { color: var(--p-ink); border-bottom-color: var(--p-pct); }
-.pub-top .theme-toggle { display: inline-flex; align-items: center; gap: 2px; margin: 0; padding: 3px; border-radius: 999px; }
+.pub-top .lockup .mark { color: var(--p-pct); margin-left: 1px; }
+.pub-top .pub-nav { display: flex; gap: 4px; margin-left: 8px; font-size: 0.96875rem; font-weight: 500; }
+.pub-top .pub-nav a { text-decoration: none; color: var(--p-body); padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+.pub-top .pub-nav a:hover { background: var(--p-fill); color: var(--p-ink); }
+.pub-top .pub-nav a[aria-current="page"] { background: var(--p-fill); color: var(--p-ink); font-weight: 600; }
+.pub-top .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 0 auto;
+  padding: 2px;
+  border: 1px solid var(--p-line-strong);
+  border-radius: 999px;
+  background: var(--p-card);
+}
 .pub-top .theme-toggle button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 30px;
+  width: 32px;
+  height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 999px;
   background: transparent;
   color: var(--theme-toggle-off);
   cursor: pointer;
 }
-.pub-top .theme-toggle button:hover { color: var(--theme-toggle-on); }
-.pub-top .theme-toggle svg { width: 16px; height: 16px; display: block; }
+.pub-top .theme-toggle button:hover { color: var(--p-ink); }
+.pub-top .theme-toggle svg { width: 15px; height: 15px; display: block; }
 :root:not([data-theme="dark"]) .pub-top .theme-toggle [data-theme-set="light"],
 [data-theme="dark"] .pub-top .theme-toggle [data-theme-set="dark"] {
-  background: var(--theme-toggle-pill);
-  color: var(--theme-toggle-on);
-  box-shadow: 0 1px 2px rgba(20, 18, 14, 0.16), 0 0 0 1px rgba(20, 18, 14, 0.05);
+  background: var(--p-ink);
+  color: var(--p-page);
 }
-.pub-top .pub-btn .arr { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 400; }
 .pub-top .pub-btn {
   display: inline-flex;
   align-items: center;
-  margin-left: 4px;
-  padding: 9px 14px;
-  font: 600 0.85rem/1 Inter, system-ui, sans-serif;
+  padding: 11px 18px;
+  font: 600 0.90625rem/1 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
-  border-radius: 3px;
-  border: 1.5px solid var(--pub-top-cta-bg);
-  background: var(--pub-top-cta-bg);
-  color: var(--pub-top-cta-ink);
+  border-radius: 999px;
+  border: 1px solid var(--p-ink);
+  background: var(--p-ink);
+  color: var(--p-on-ink);
 }
-.pub-top .pub-btn:hover { background: var(--p-pct); border-color: var(--p-pct); color: #fff; }
+.pub-top .pub-btn:hover { background: var(--p-ink-2); border-color: var(--p-ink-2); }
 .pub-top .pub-btn-short { display: none; }
 
 @media (max-width: 720px) {
-  .pub-top .pub-top-in { height: auto; min-height: 56px; flex-wrap: wrap; gap: 0 12px; padding: 10px 20px 0; }
-  .pub-top .pub-top-in.is-wide { padding: 10px 0 0; }
+  .pub-top .pub-top-in { height: auto; min-height: 68px; flex-wrap: wrap; gap: 0 10px; padding: 12px 20px 0; }
+  .pub-top .pub-top-in.is-wide { width: calc(100% - 40px); padding: 12px 0 0; }
   .pub-top .pub-nav {
     order: 5;
     flex-basis: 100%;
-    margin: 8px 0 0;
-    gap: 20px;
+    margin: 8px -8px 0;
+    gap: 2px;
     overflow-x: auto;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     white-space: nowrap;
     scrollbar-width: none;
   }
-  .pub-top .pub-nav a { padding: 10px 0 11px; }
-  .pub-top .theme-toggle { margin-left: auto; }
-  .pub-top .lockup { font-size: 1.4rem; }
+  .pub-top .pub-nav a { padding: 8px 10px; margin-bottom: 8px; }
+  .pub-top .lockup { font-size: 1.25rem; }
+  .pub-top .pub-btn { padding: 9px 14px; font-size: 0.84375rem; }
   .pub-top .pub-btn-full { display: none; }
   .pub-top .pub-btn-short { display: inline; }
 }
