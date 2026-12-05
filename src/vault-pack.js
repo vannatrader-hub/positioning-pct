@@ -4,9 +4,13 @@
  * `?week=` takes a pack Friday (2026-10-16) or an ISO week (2026-W42); with
  * none, the latest week opens. Charts redraw from the frozen snapshot stored
  * in the week document, so an archived week never shows a later print.
+ *
+ * In the Vault, the latest view leads with the current J.P. Morgan print from
+ * prints.json (`src/vault-basis.js`). Filed weeks keep their frozen columns.
  */
 
 import { drawLines, drawResidual, drawSectors, mountPlot } from "./chart-svg.js";
+import { basisBuckets, basisColumnMoves, basisLede, basisTips, biggestMoves, changeLabel, crossAssetRows, currentPrint, longDay, priorPrint, sectorRows, shortDay as basisDay } from "./vault-basis.js";
 import { onDeskReady } from "./when-mounted.js";
 
 const DATA = `${import.meta.env.BASE_URL}data/vault/soft-crowded/`;
@@ -96,6 +100,10 @@ function sectorCard(sector) {
   );
   const body = el("div", "card-body");
   body.append(figure, softBar(sector));
+  if (sector.changeText !== undefined) {
+    const change = el("p", sector.change === null ? "basis-change is-none" : "basis-change", sector.changeText || "No change shown");
+    body.append(change);
+  }
   card.append(top, body);
   card.setAttribute(
     "aria-label",
@@ -393,15 +401,185 @@ function chartSection(week, paints, pub = false) {
   return section;
 }
 
-function weekBar(index, week) {
+function basisHead(doc) {
+  const current = currentPrint(doc);
+  const prior = priorPrint(doc);
+  const head = el("section", "page-head");
+  head.id = "basis";
+  head.append(el("span", "pill", `${doc.sourceLabel} · fresh print`), el("h1", "", "Soft ↔ Crowded"), el("p", "lede", basisLede(doc)));
+  const stamp = el("p", "basis-asof");
+  stamp.append(el("span", "basis-asof-label", "As of"), el("strong", "", longDay(current.asOf)));
+  if (prior) stamp.append(el("span", "basis-asof-prior", `Prior print ${longDay(prior.asOf)}`));
+  const asof = el("p", "asof-line pill");
+  asof.append(el("span", `house h-${doc.house}`, doc.sourceLabel), document.createTextNode(` · ${doc.product} · ${doc.scale}`));
+  head.append(stamp, asof);
+  return head;
+}
+
+function basisRead(doc) {
+  const current = currentPrint(doc);
+  const prior = priorPrint(doc);
+  const tips = basisTips(doc);
+  const section = el("section", "desk-section");
+  section.id = "read";
+  const head = el("div", "section-head");
+  const row = el("div", "section-title-row");
+  row.append(el("h2", "", "The print"), el("span", "section-count", `${doc.sourceLabel} · ${longDay(current.asOf)}`));
+  head.append(row);
+  const sheet = el("div", "pack-sheet");
+  const cols = el("div", "pack-cols is-three");
+  const ends = el("div");
+  ends.append(el("h3", "", "Ends of the range"), points([tips.crowded, tips.soft, tips.crossCrowded, tips.crossSoft]));
+  const moves = el("div");
+  const movesTitle = prior ? `Biggest moves · ${changeLabel(current, prior)}` : "Biggest moves";
+  const moved = biggestMoves(doc);
+  moves.append(el("h3", "", movesTitle), points(moved.length ? moved : ["One print on file. No change shown."]));
+  const columns = el("div");
+  const shifts = basisColumnMoves(doc).map((move) => `${move.short}: ${move.from} → ${move.to}`);
+  columns.append(el("h3", "", prior ? `Column shifts · ${changeLabel(current, prior)}` : "Column shifts"), points(shifts.length ? shifts : ["None."]));
+  cols.append(ends, moves, columns);
+  sheet.append(cols);
+  section.append(head, sheet);
+  return section;
+}
+
+function basisSectors(doc) {
+  const current = currentPrint(doc);
+  const { buckets, unprinted } = basisBuckets(doc);
+  const section = el("section", "desk-section");
+  section.id = "sectors";
+  const printed = buckets.reduce((sum, bucket) => sum + bucket.sectors.length, 0);
+  const head = el("div", "section-head");
+  const row = el("div", "section-title-row");
+  row.append(el("h2", "", "Sector Soft ↔ Crowded"), el("span", "section-count", `${printed} sectors · ${doc.sourceLabel} · as of ${basisDay(current.asOf)}`));
+  head.append(
+    row,
+    el("p", "hint", `US sector columns read from the ${doc.product} as of ${longDay(current.asOf)}. The large number is the current percentile. Each card shows the change between two filed prints only.`),
+  );
+  const grid = el("div", "bucket-grid");
+  grid.id = "cards";
+  for (const bucket of buckets) grid.append(bucketColumn(bucket));
+  section.append(head, grid);
+  if (unprinted.length) {
+    const missing = el("div", "bucket-missing");
+    missing.append(el("span", "bucket-missing-label", "No print"), ...unprinted.map(missingRow));
+    section.append(missing);
+  }
+  return section;
+}
+
+function changeCell(row) {
+  const cell = el("td", "basis-num");
+  if (row.change === null) {
+    cell.textContent = "—";
+    cell.classList.add("is-none");
+    cell.setAttribute("aria-label", "No change shown");
+    return cell;
+  }
+  cell.textContent = row.change > 0 ? `+${row.change}` : row.change < 0 ? `−${Math.abs(row.change)}` : "0";
+  cell.classList.add(row.change > 0 ? "is-up" : row.change < 0 ? "is-down" : "is-flat");
+  return cell;
+}
+
+function basisTable(caption, rows, current, prior) {
+  const wrap = el("div", "basis-table-wrap");
+  const table = el("table", "basis-table");
+  table.append(el("caption", "", caption));
+  const thead = el("thead");
+  const headRow = el("tr");
+  const headings = [
+    ["Line", ""],
+    [basisDay(current.asOf), "is-num"],
+    ...(prior ? [[basisDay(prior.asOf), "is-num"], [`${changeLabel(current, prior)}, pts`, "is-num is-change"]] : []),
+    ["Read", ""],
+  ];
+  for (const [text, className] of headings) {
+    const th = el("th", className, text);
+    th.scope = "col";
+    headRow.append(th);
+  }
+  thead.append(headRow);
+  const tbody = el("tbody");
+  for (const row of rows) {
+    const tr = el("tr");
+    const name = el("th", "basis-line");
+    name.scope = "row";
+    if (row.ticker) name.append(el("strong", "", row.ticker), document.createTextNode(` ${row.short}`));
+    else name.textContent = row.label;
+    tr.append(name, el("td", "basis-num", row.display));
+    if (prior) tr.append(el("td", "basis-num is-prior", row.priorDisplay), changeCell(row));
+    const read = el("td");
+    read.append(row.level ? statusPill(row.level, row.tone) : statusPill("not printed", "none"));
+    tr.append(read);
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  wrap.append(table);
+  return wrap;
+}
+
+function basisChanges(doc) {
+  const current = currentPrint(doc);
+  const prior = priorPrint(doc);
+  const section = el("section", "desk-section");
+  section.id = "cross-asset";
+  const head = el("div", "section-head");
+  const row = el("div", "section-title-row");
+  row.append(el("h2", "", "Cross-asset & sectors"), el("span", "section-count", prior ? changeLabel(current, prior) : `as of ${basisDay(current.asOf)}`));
+  head.append(
+    row,
+    el(
+      "p",
+      "hint",
+      prior
+        ? `Both filed prints side by side: ${longDay(current.asOf)} and ${longDay(prior.asOf)}. Change is in percentile points. A line missing from either print shows no change.`
+        : `One filed print, ${longDay(current.asOf)}. No change is shown until a second print is filed.`,
+    ),
+  );
+  const grid = el("div", "basis-tables");
+  grid.append(basisTable("Cross-asset", crossAssetRows(doc), current, prior), basisTable("US sectors", sectorRows(doc), current, prior));
+  section.append(head, grid);
+  return section;
+}
+
+function basisFiled(index) {
+  const section = el("section", "desk-section");
+  section.id = "charts";
+  const head = el("div", "section-head");
+  const row = el("div", "section-title-row");
+  row.append(el("h2", "", "Filed weekly packs"), el("span", "section-count", `${index.weeks.length} weeks`));
+  head.append(row, el("p", "hint", "Read, charts, and articles stay frozen at their pack Friday."));
+  const list = el("ul", "pack-points");
+  for (const week of index.weeks) {
+    const item = el("li");
+    const link = el("a", "", week.title);
+    link.href = `?week=${week.isoWeek}#charts`;
+    item.append(link, document.createTextNode(` · ${week.weekLabel}${week.carryForward ? ` · carry-forward of ${shortDate(week.carryForward)}` : ""}`));
+    list.append(item);
+  }
+  section.append(head, list);
+  return section;
+}
+
+function weekBar(index, week, basis = null, live = false) {
   const bar = el("div", "pack-bar");
   const nav = el("nav", "pack-weeks");
   nav.setAttribute("aria-label", "Pack weeks");
+  if (basis) {
+    const link = el("a", "pack-week is-basis");
+    link.href = "./";
+    link.append(el("strong", "", `${basisDay(currentPrint(basis).asOf)} print`), el("span", "", "Latest"));
+    if (live) {
+      link.classList.add("is-current");
+      link.setAttribute("aria-current", "page");
+    }
+    nav.append(link);
+  }
   for (const row of index.weeks) {
     const link = el("a", "pack-week");
     link.href = `?week=${row.isoWeek}`;
-    link.append(el("strong", "", row.isoWeek), el("span", "", row.week === index.latest ? "Latest" : shortDate(row.week)));
-    if (row.week === week.week) {
+    link.append(el("strong", "", row.isoWeek), el("span", "", row.week === index.latest && !basis ? "Latest" : shortDate(row.week)));
+    if (!live && row.week === week.week) {
       link.classList.add("is-current");
       link.setAttribute("aria-current", "page");
     }
@@ -414,13 +592,20 @@ function weekBar(index, week) {
   return bar;
 }
 
-function pageHead(index, week) {
+function pageHead(index, week, basis = null) {
   const head = el("section", "page-head");
   head.append(el("span", "pill", week.read.kicker), el("h1", "", week.title), el("p", "lede", week.read.lede));
   const asof = el("p", "asof-line pill");
   asof.append(el("span", `house h-${week.house}`, week.houseLabel), document.createTextNode(` · ${week.asOfLabel} · ${week.basis}`));
   head.append(asof);
-  if (week.week !== index.latest) {
+  if (basis) {
+    const note = el("p", "pack-archived");
+    note.append(document.createTextNode(`Filed week. Every figure is frozen as of ${shortDate(week.week)}. `));
+    const link = el("a", "", `Open the ${basisDay(currentPrint(basis).asOf)} ${basis.sourceLabel} print →`);
+    link.href = "./";
+    note.append(link);
+    head.append(note);
+  } else if (week.week !== index.latest) {
     const latest = index.weeks.find((row) => row.week === index.latest);
     const note = el("p", "pack-archived");
     note.append(document.createTextNode(`Archived week. Every figure is frozen as of ${shortDate(week.week)}. `));
@@ -477,9 +662,29 @@ async function load(root) {
   }
   const paints = [];
   const pub = root.dataset.public === "1";
-  root.replaceChildren(weekBar(index, week), pageHead(index, week), readSection(week, pub), sectorSection(week, pub), chartSection(week, paints, pub));
+  const basis = pub ? null : await loadBasis(index);
+  if (basis && !wanted) {
+    root.replaceChildren(weekBar(index, week, basis, true), basisHead(basis), basisRead(basis), basisSectors(basis), basisChanges(basis), basisFiled(index));
+    document.title = `Soft ↔ Crowded · ${basisDay(currentPrint(basis).asOf)} print · Vault · Positioning %.`;
+    return;
+  }
+  root.replaceChildren(weekBar(index, week, basis), pageHead(index, week, basis), readSection(week, pub), sectorSection(week, pub), chartSection(week, paints, pub));
   paints.forEach((paint) => paint());
   document.title = pub ? `Trade ideas · ${week.title} · Positioning %.` : `${week.title} · Vault · Positioning %.`;
+}
+
+/** The prints file, only when its current print is newer than the latest filed week. */
+async function loadBasis(index) {
+  try {
+    const res = await fetch(`${DATA}prints.json`);
+    if (!res.ok) return null;
+    const doc = await res.json();
+    const current = currentPrint(doc);
+    return current && current.asOf > index.latest ? doc : null;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
 }
 
 onDeskReady(() => {
