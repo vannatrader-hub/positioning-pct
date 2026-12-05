@@ -1075,6 +1075,12 @@ const banned = [
   "tradingview",
   "stockcharts",
   "flow show",
+  "3peaks",
+  "kunkle",
+  "joe kunkle",
+  "unusual whales",
+  "unusualwhales",
+  "thetatrades",
 ];
 const scanExt = new Set([".html", ".js", ".css", ".md", ".yml", ".svg", ".json"]);
 /* The mock book is scrubbed. Nothing in the repo is exempt from the source-name scan. */
