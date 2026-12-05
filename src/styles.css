@@ -3,6 +3,9 @@
 /* Theme: every color, type, space, radius and shadow token lives in tokens.css (light
    default, dark twin on screen only). Glow thresholds there mirror GLOW_* in src/desk.js. */
 
+/* Desk, wall and chart pages are dense surfaces: 12px cards, 15px chrome. */
+:root { --radius: var(--r-card-dense); }
+
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
@@ -12,10 +15,10 @@ body {
   min-height: 100vh;
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--sans);
-  font-size: 15px;
+  font-family: var(--font-body);
+  font-size: var(--t-small);
   line-height: 1.5;
-  letter-spacing: -0.006em;
+  letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
 }
@@ -71,9 +74,7 @@ button, select { font: inherit; color: inherit; }
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--p-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-  backdrop-filter: saturate(180%) blur(18px);
+  background: var(--p-topbar);
   border-bottom: 1px solid var(--line);
 }
 
@@ -176,7 +177,7 @@ button, select { font: inherit; color: inherit; }
 .pill .surface-dot,
 .live-dot {
   background: var(--red);
-  box-shadow: 0 0 0 3px rgba(224, 50, 43, 0.14);
+  box-shadow: 0 0 0 3px rgba(var(--sc-glow-crowded-rgb), 0.14);
 }
 
 .surface-dial {
@@ -1962,7 +1963,7 @@ input[type="range"]::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-.quote-grid .q.is-accent { background: var(--soft-tint); border-color: rgba(31, 122, 69, 0.18); }
+.quote-grid .q.is-accent { background: var(--soft-tint); border-color: var(--sc-soft-edge); }
 .quote-grid .q.is-accent dd { color: var(--soft-ink); }
 
 .legs,
@@ -1976,9 +1977,12 @@ input[type="range"]::-moz-range-thumb {
 .legs th,
 .chain th {
   padding: 0 8px 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p-meta);
   text-align: right;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
@@ -6993,10 +6997,11 @@ a.nt-row:hover .nt-arrow { background: var(--ink); color: var(--p-on-ink); }
   text-transform: uppercase;
 }
 .mh-card {
+  position: relative;
   background: var(--mh-panel);
   border: 1px solid var(--mh-line);
-  border-radius: 6px;
-  padding: 12px;
+  border-radius: var(--r-card-dense);
+  padding: 16px;
   overflow-x: auto;
   max-width: 100%;
 }

@@ -1,7 +1,8 @@
+@import "./tokens.css";
+
 /* Positioning % public layer: landing and How to read.
    Palette, type, space, radius, shadows and band colors come from tokens.css; this file
    adds only the public --pub-* tokens. These pages do not load styles.css. */
-@import "./tokens.css";
 
 :root, [data-theme="light"] {
   --pub-sample-ink: var(--p-meta);  /* Example stamp */
