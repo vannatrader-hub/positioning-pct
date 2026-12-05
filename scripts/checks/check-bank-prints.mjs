@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 import { bannedName } from "../banned-names.mjs";
 import { AS_OF_PRECISION, NULL_STATUS, VALUE_STATUS, asOfShort, asOfStamp } from "../../src/bank-prints.js";
 
-const BANKS = ["Goldman Sachs", "BofA", "J.P. Morgan"];
+const BANKS = ["Goldman Sachs", "BofA", "J.P. Morgan", "Citadel Securities", "Deutsche Bank"];
 const PRINT_KEYS = ["id", "bank", "sourceLabel", "series", "asOf", "asOfPrecision", "status", "values", "rows"];
 const AS_OF_FORMAT = {
   day: /^\d{4}-\d{2}-\d{2}$/,
