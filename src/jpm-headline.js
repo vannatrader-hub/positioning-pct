@@ -28,7 +28,10 @@ export function jpmHeadline() {
   };
 }
 
-/** The headline's link: the page's own desk link (`data-desk-href`), opened at the broad section. */
-export function deskLineHref(deskHref) {
-  return `${String(deskHref ?? "").split("#")[0]}#broad`;
+/** The Desk's broad section, relative to the site base. */
+export const DESK_BROAD_ROUTE = "positioning/desk/#broad";
+
+/** The headline's link, root-relative so it opens the same page from any route. */
+export function deskLineHref(base) {
+  return `${base}${DESK_BROAD_ROUTE}`;
 }

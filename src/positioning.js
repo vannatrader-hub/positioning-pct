@@ -698,8 +698,11 @@ function sectionCount(reads, extra = 0) {
   const total = reads.length + extra;
   if (!total) return "";
   const byHouse = {};
-  for (const read of reads) byHouse[read.house] = (byHouse[read.house] ?? 0) + 1;
-  const parts = Object.entries(byHouse).map(([house, n]) => `${HOUSES[house]} ${n}`);
+  for (const read of reads) {
+    const house = HOUSES[read.house] ?? read.houseLabel;
+    byHouse[house] = (byHouse[house] ?? 0) + 1;
+  }
+  const parts = Object.entries(byHouse).map(([house, n]) => `${house} ${n}`);
   return `${total} read${total === 1 ? "" : "s"}${parts.length ? ` · ${parts.join(" · ")}` : ""}`;
 }
 

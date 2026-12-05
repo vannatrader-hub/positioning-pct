@@ -189,7 +189,7 @@ export function renderPulse(root, model) {
     return;
   }
   const head = [thesis(model)];
-  if (root.dataset.deskLine === "jpm") head.push(deskLine(jpmHeadline(), deskLineHref(root.dataset.deskHref)));
+  if (root.dataset.deskLine === "jpm") head.push(deskLine(jpmHeadline(), deskLineHref(import.meta.env.BASE_URL)));
   root.append(...head, runway(model), credit(model), dials(model, root.dataset.deskHref), cases(model), el("p", "pulse-foot", model.foot));
 }
 

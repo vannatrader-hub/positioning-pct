@@ -18,7 +18,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { BANK_READS, pulseThird } from "../../src/bank-reads-jpm.js";
-import { deskLineHref, jpmHeadline } from "../../src/jpm-headline.js";
+import { DESK_BROAD_ROUTE, deskLineHref, jpmHeadline } from "../../src/jpm-headline.js";
 import { publicDeskItems, deskDay } from "../../src/new-today-window.js";
 import { levelOf } from "../../src/readings.js";
 import { HELD, cardProblems, heldInSentence } from "./card-guards.mjs";
@@ -112,10 +112,12 @@ export async function run({ assert, root }) {
     `Dashboard JPM line: ${line.text}`,
   );
   assert(!("href" in line), "the Dashboard line carries no route of its own");
-  for (const [page, deskHref] of [["https://x.test/positioning-pct/", "positioning/desk/#themes"], ["https://x.test/positioning-pct/desk/", "../positioning/desk/#themes"], ["https://x.test/positioning-pct/positioning/desk/", "#themes"]]) {
-    const href = new URL(deskLineHref(deskHref), page).href;
-    assert(href === (deskHref === "#themes" ? `${page}#broad` : "https://x.test/positioning-pct/positioning/desk/#broad"), `Dashboard line at ${page} with desk link ${deskHref} opens ${href}`);
+  assert(DESK_BROAD_ROUTE === "positioning/desk/#broad" && deskLineHref("/positioning-pct/") === "/positioning-pct/positioning/desk/#broad", `Dashboard line route ${deskLineHref("/positioning-pct/")}`);
+  for (const page of ["https://x.test/positioning-pct/", "https://x.test/positioning-pct/desk/", "https://x.test/positioning-pct/positioning/desk/", "https://x.test/positioning-pct/positioning/"]) {
+    const href = new URL(deskLineHref("/positioning-pct/"), page).href;
+    assert(href === "https://x.test/positioning-pct/positioning/desk/#broad", `Dashboard line at ${page} opens ${href}`);
   }
+
   const mounts = DASHBOARDS.flatMap((file) => {
     let html = "";
     try {
@@ -125,10 +127,11 @@ export async function run({ assert, root }) {
     }
     return [...html.matchAll(/<section\b[^>]*data-desk-line="jpm"[^>]*>/g)].map((match) => ({ file, tag: match[0] }));
   });
-  assert(mounts.length === 1, `exactly one Dashboard page mounts the JPM desk line: ${mounts.map((mount) => mount.file).join(", ")}`);
+  assert(mounts.length === 1 && mounts[0].file === "desk/index.html", `exactly one Dashboard page, desk/index.html, mounts the JPM desk line: ${mounts.map((mount) => mount.file).join(", ")}`);
   for (const mount of mounts) assert(/data-pulse="pack"/.test(mount.tag) && /data-desk-href="[^"#]*positioning\/desk\/#themes"/.test(mount.tag), `${mount.file} mounts the line on the pack with its own desk link: ${mount.tag}`);
   assert(!readFileSync(join(root, "positioning/desk/index.html"), "utf8").includes("data-desk-line"), "the desk page keeps its own pack without the Dashboard line");
-  assert(!/positioning\/desk\/#broad/.test(readFileSync(join(root, "src/jpm-headline.js"), "utf8") + readFileSync(join(root, "src/pulse-render.js"), "utf8")), "the Dashboard line link is not hard-coded");
+  const renderSource = readFileSync(join(root, "src/pulse-render.js"), "utf8");
+  assert(renderSource.includes("deskLineHref(import.meta.env.BASE_URL)") && !/#broad/.test(renderSource), "the Dashboard line link comes from the route constant on the site base");
 
   const desk = [
     ...readdirSync(join(root, "public/data/bank-prints")).map((name) => readFileSync(join(root, "public/data/bank-prints", name), "utf8")),
@@ -219,14 +222,29 @@ export async function run({ assert, root }) {
     assert(Math.max(r, g, b) - Math.min(r, g, b) <= 24, `Citadel pill ink ${pulse.pillInk} is a neutral grey`);
     assert(!SOFT_CROWDED.test(pulse.text), "Citadel Pulse renders no Soft / Crowded wording");
     assert(pulse.houses === 1, `Citadel Securities shows ${pulse.houses} times on its card`);
+    const counts = await desk.evaluate(`[...document.querySelectorAll('.desk-section .section-count')].map((node) => node.closest('section').id + '=' + node.textContent)`);
+    assert(counts.length && counts.every((text) => !/undefined|null|NaN/.test(text)), `Desk section counts name every house: ${counts.join(" | ")}`);
+    const broadCount = counts.find((text) => text.startsWith("broad=")) ?? "";
+    assert(/ · Citadel Securities 1$/.test(broadCount), `Broad section count names Citadel Securities: ${broadCount}`);
+    const dbSection = await desk.evaluate(`document.querySelector('[data-id="db-systematic-equity"]')?.closest('.desk-section')?.querySelector('.section-count')?.textContent ?? ''`);
+    assert(/ · Deutsche Bank 1\b/.test(dbSection), `Deutsche Bank's section count names it: ${dbSection}`);
     const flowsBasis = await desk.evaluate(`document.querySelector('[data-id="jpm-fund-flows"] .basis')?.textContent`);
     assert(flowsBasis === "J.P. Morgan Flows & Liquidity", `fund flows source label "${flowsBasis}"`);
     await desk.close();
 
-    const home = await page("/positioning-pct/");
-    assert(await home.waitFor(`document.querySelector('[data-desk-line="jpm"] .pulse-desk-link')`), "the Dashboard renders the JPM desk line");
-    const link = await home.evaluate(`document.querySelector('[data-desk-line="jpm"] .pulse-desk-link').href`);
-    assert(new URL(link).pathname + new URL(link).hash === "/positioning-pct/positioning/desk/#broad", `Dashboard line opens ${link}`);
+    const home = await page("/positioning-pct/desk/");
+    assert(await home.waitFor(`document.querySelector('[data-desk-line="jpm"] .pulse-desk-link')`), "the Dashboard at /desk/ renders the JPM desk line");
+    const target = await home.evaluate(`(async () => {
+      const a = document.querySelector('[data-desk-line="jpm"] .pulse-desk-link');
+      const res = await fetch(a.href);
+      return { raw: a.getAttribute('href'), href: a.href, status: res.status };
+    })()`);
+    assert(target.raw === "/positioning-pct/positioning/desk/#broad", `Dashboard line href is root-relative: ${target.raw}`);
+    assert(new URL(target.href).pathname === "/positioning-pct/positioning/desk/" && !target.href.includes("/desk/positioning/"), `Dashboard line opens ${target.href}`);
+    assert(target.status === 200, `Dashboard line target is a real page: ${JSON.stringify(target)}`);
+    const landed = await page(new URL(target.href).pathname + new URL(target.href).hash);
+    assert(await landed.waitFor(`document.getElementById('broad')?.querySelector('[data-id]')`), "the Dashboard line lands on the Desk's broad section");
+    await landed.close();
     await home.close();
   });
 }
