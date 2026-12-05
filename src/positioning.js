@@ -3,7 +3,7 @@ import softVolSeries from "../public/data/vault/soft-vol/series.json" with { typ
 import softVolLatest from "../public/data/vault/soft-vol/latest.json" with { type: "json" };
 import { formatSigned, liveRead } from "./soft-vol.js";
 import { renderStudy } from "./study.js";
-import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readIndicator, readMonitorLine, readMonitorPrint } from "./desk.js";
+import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readFiled, readMonitorLine, readMonitorPrint } from "./desk.js";
 import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
 import { crossAssetPrint } from "./basis-prints.js";
 import { APPROX } from "./bank-prints.js";
@@ -844,12 +844,12 @@ function paint() {
   const reading = buildReading(state.source, state.weekIndex, state.windowWeeks);
   const showAll = state.source === "all";
   const reads = withBankReads(
-    INDICATORS.map((indicator) =>
+    INDICATORS.filter((indicator) => !indicator.bankCard).map((indicator) =>
       indicator.id === "jpm-cross-asset"
         ? readMonitorPrint(indicator, CROSS_ASSET_PRINT)
         : indicator.printLine
-          ? readMonitorLine(indicator, CROSS_ASSET_PRINT) ?? readIndicator(indicator, reading.weekIndex)
-          : readIndicator(indicator, reading.weekIndex),
+          ? readMonitorLine(indicator, CROSS_ASSET_PRINT) ?? readFiled(indicator)
+          : readFiled(indicator),
     ),
   ).filter(
     (read) => showAll || read.house === state.source,
