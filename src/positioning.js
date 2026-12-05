@@ -3,11 +3,27 @@ import softVolSeries from "../public/data/vault/soft-vol/series.json" with { typ
 import softVolLatest from "../public/data/vault/soft-vol/latest.json" with { type: "json" };
 import { formatSigned, liveRead } from "./soft-vol.js";
 import { renderStudy } from "./study.js";
-import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readIndicator, readMonitorLine, readMonitorPrint } from "./desk.js";
+import { latestSectorPrint } from "./desk-sector-print.js";
+import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readFiled, readMonitorLine, readMonitorPrint } from "./desk.js";
 import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
 import { crossAssetPrint } from "./basis-prints.js";
+import { APPROX } from "./bank-prints.js";
 
 const CROSS_ASSET_PRINT = crossAssetPrint(crossAssetPrints);
+
+/** Bank print cards (`src/bank-reads-*.js`): dated prints, never a desk week. */
+const BANK_READS = Object.values(import.meta.glob("./bank-reads-*.js", { eager: true })).flatMap((mod) => mod.BANK_READS ?? []);
+
+/** Bank cards sit after the indicator they name in `after`, or at the end of their section. */
+function withBankReads(reads) {
+  const out = [...reads];
+  for (const read of BANK_READS) {
+    const at = read.after ? out.findIndex((item) => item.id === read.after) : -1;
+    if (at >= 0) out.splice(at + 1, 0, read);
+    else out.push(read);
+  }
+  return out;
+}
 
 const STORAGE_KEY = "positioning-pct-source";
 
@@ -261,8 +277,123 @@ function mapRow(sector) {
   return button;
 }
 
+function approxTag() {
+  return el("span", "approx", APPROX);
+}
+
+/** Row value text; an axis estimate carries its approx. tag, a blank stays blank. */
+function rowValue(item, className = "row-value") {
+  const value = el("span", className, item.text ?? "");
+  if (item.approx) value.append(approxTag());
+  if (item.blank) value.classList.add("is-blank");
+  return value;
+}
+
+function divergeTrack(value, max, className = "row-track is-diverge") {
+  const track = el("span", className);
+  track.append(el("i", "row-zero"));
+  if (Number.isFinite(value)) {
+    const fill = el("i", value < 0 ? "row-fill is-neg" : "row-fill");
+    const width = Math.min(50, (Math.abs(value) / max) * 50);
+    fill.style.width = `${width}%`;
+    fill.style.left = value < 0 ? `${50 - width}%` : "50%";
+    track.append(fill);
+  }
+  return track;
+}
+
+/** One track with labelled marks and a pin, e.g. a buy / sell threshold band or a 0–10 length scale. */
+function scaleBlock(rows) {
+  const block = el("div", "rows rows-scale");
+  const span = rows.max - rows.min;
+  const at = (value) => `${Math.min(100, Math.max(0, ((value - rows.min) / span) * 100))}%`;
+  const track = el("div", "scale-track");
+  track.setAttribute("role", "img");
+  track.setAttribute("aria-label", rows.label);
+  for (const zone of rows.zones ?? []) {
+    const band = el("i", `scale-zone is-${zone.tone}`);
+    band.style.left = at(zone.from);
+    band.style.width = `calc(${at(zone.to)} - ${at(zone.from)})`;
+    track.append(band);
+  }
+  for (const mark of rows.marks) {
+    const tick = el("i", "scale-mark");
+    tick.style.left = at(mark.value);
+    track.append(tick);
+  }
+  if (rows.pin) {
+    const pin = el("i", "sc-pin");
+    pin.style.left = at(rows.pin.value);
+    track.append(pin);
+  }
+  const ends = el("div", "scale-ends");
+  ends.setAttribute("aria-hidden", "true");
+  ends.append(el("span", "", rows.ends[0]), el("span", "", rows.ends[1]));
+  block.append(track, ends);
+  const legend = el("div", "rows rows-text scale-legend");
+  for (const item of [rows.pin, ...rows.marks].filter(Boolean)) {
+    const row = el("div", "row");
+    row.append(el("span", "row-label", item.label), rowValue(item));
+    legend.append(row);
+  }
+  block.append(legend);
+  return block;
+}
+
+/** Plain table: a header row, then one row per item. Blank cells stay blank. */
+function tableBlock(rows) {
+  const wrap = el("div", "rows rows-table");
+  const table = el("table", "btable");
+  if (rows.caption) {
+    const caption = el("caption", "visually-hidden", rows.caption);
+    table.append(caption);
+  }
+  const head = el("tr");
+  for (const [index, column] of rows.columns.entries()) {
+    const th = el("th", index ? "is-num" : "", column);
+    th.scope = "col";
+    head.append(th);
+  }
+  const thead = el("thead");
+  thead.append(head);
+  const tbody = el("tbody");
+  let section = null;
+  for (const item of rows.items) {
+    if (item.section && item.section !== section) {
+      section = item.section;
+      const tr = el("tr", "btable-section");
+      const td = el("th", "", section);
+      td.colSpan = rows.columns.length;
+      td.scope = "rowgroup";
+      tr.append(td);
+      tbody.append(tr);
+    }
+    const tr = el("tr");
+    const label = el("th", "", item.label);
+    label.scope = "row";
+    tr.append(label);
+    for (const value of item.cells) {
+      const td = el("td", value.tone ? `is-num t-${value.tone}` : "is-num");
+      td.append(rowValue(value, "btable-value"));
+      tr.append(td);
+    }
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  wrap.append(table);
+  return wrap;
+}
+
 function rowsBlock(rows) {
+  if (rows.kind === "scale") return scaleBlock(rows);
+  if (rows.kind === "table") return tableBlock(rows);
   const list = el("div", `rows rows-${rows.kind}`);
+  if (rows.legend) {
+    const legend = el("div", "row rows-legend");
+    legend.setAttribute("aria-hidden", "true");
+    legend.append(el("span", "row-label", ""), ...rows.legend.map((name, index) => el("span", `rows-key k-${index}`, name)));
+    list.append(legend);
+  }
   for (const item of rows.items) {
     const row = el("div", "row");
     row.append(el("span", "row-label", item.label));
@@ -273,15 +404,20 @@ function rowsBlock(rows) {
       track.append(fill);
       row.append(track);
     } else if (rows.kind === "diverge") {
-      const track = el("span", "row-track is-diverge");
-      const fill = el("i", item.value < 0 ? "row-fill is-neg" : "row-fill");
-      const width = Math.min(50, (Math.abs(item.value) / rows.max) * 50);
-      fill.style.width = `${width}%`;
-      fill.style.left = item.value < 0 ? `${50 - width}%` : "50%";
-      track.append(el("i", "row-zero"), fill);
-      row.append(track);
+      row.append(divergeTrack(item.value, rows.max));
+    } else if (rows.kind === "pairs") {
+      const tracks = el("span", "row-pairs");
+      const values = el("span", "row-pair-values");
+      for (const [index, bar] of item.bars.entries()) {
+        tracks.append(divergeTrack(bar.value, rows.max, `row-track is-diverge k-${index}`));
+        values.append(rowValue(bar));
+      }
+      row.append(tracks, values);
+      if (item.aria) row.setAttribute("aria-label", item.aria);
+      list.append(row);
+      continue;
     }
-    row.append(el("span", "row-value", item.text));
+    row.append(rowValue(item));
     list.append(row);
   }
   return list;
@@ -297,12 +433,13 @@ function themeCard(read, className) {
 
 function printStamp(print) {
   const stamp = el("p", "mon-asof");
-  stamp.append(el("strong", "", `As of ${print.asOfLabel}`));
+  stamp.append(el("strong", "", print.stamp ?? `As of ${print.asOfLabel}`));
   return stamp;
 }
 
 function monitorCard(read, top) {
   const card = themeCard(read, read.print ? "icard is-monitor is-print" : "icard is-monitor");
+  if (read.hideChange) card.classList.add("is-nochange");
 
   const head = el("div", "icard-head");
   head.append(el("h3", "icard-title", read.title), el("p", "icard-sub", read.sub));
@@ -317,7 +454,8 @@ function monitorCard(read, top) {
     ends.append(end);
   }
   const changeHead = read.print ? read.print.changeLabel ?? "" : `vs ${state.windowWeeks === 8 ? 8 : 4} wks`;
-  scale.append(el("span", "", "Asset"), ends, el("span", "", read.print ? read.print.asOfShort : "Current"), el("span", "", changeHead));
+  scale.append(el("span", "", read.assetHead ?? "Asset"), ends, el("span", "", read.print ? read.print.asOfShort : "Current"));
+  if (!read.hideChange) scale.append(el("span", "", changeHead));
 
   const list = el("div", "mon-list");
   list.append(scale);
@@ -332,7 +470,9 @@ function monitorCard(read, top) {
       : "";
     row.setAttribute(
       "aria-label",
-      read.print ? `${asset.label}: percentile ${asset.display}, ${asset.level}, as of ${read.print.asOfLabel}, ${changeAria}` : `${asset.label}: current percentile ${asset.display}`,
+      read.print
+        ? `${asset.label}: percentile ${asset.display}, ${asset.level}, as of ${read.print.asOfLabel}${read.hideChange ? "" : `, ${changeAria}`}`
+        : `${asset.label}: current percentile ${asset.display}`,
     );
     const track = el("span", "map-track");
     const lane = el("span", "map-zones");
@@ -350,17 +490,14 @@ function monitorCard(read, top) {
             : read.print
               ? "0"
               : "·";
-    row.append(
-      el("span", "mon-label", asset.label),
-      track,
-      el("strong", `mon-value t-${asset.tone}`, asset.display),
-      el("span", "mon-delta", delta),
-    );
+    row.append(el("span", "mon-label", asset.label), track, el("strong", `mon-value t-${asset.tone}`, asset.display));
+    if (!read.hideChange) row.append(el("span", "mon-delta", delta));
     list.append(row);
   }
 
   const foot = el("div", "icard-foot");
   if (read.latestNote) foot.append(el("p", "icard-latest", read.latestNote));
+  for (const note of read.notes ?? []) foot.append(el("p", "icard-note", note));
   card.append(top, head, list, foot);
   return card;
 }
@@ -379,25 +516,31 @@ function indicatorCard(read) {
   const figure = el("div", "icard-figure");
   const value = el("p", "ivalue", read.value);
   if (read.unit) value.append(el("span", "iunit", read.unit));
-  figure.append(value, statusPill(read.pill, read.tone));
+  if (read.approx) value.append(approxTag());
+  figure.append(value);
+  if (read.pill) figure.append(statusPill(read.pill, read.tone));
 
-  card.append(
-    top,
-    head,
-    figure,
-    bar({
-      pct: read.pct,
-      caption: read.caption,
-      ends: read.ends,
-      crowded: read.tone === "crowded",
-      label: `${read.title}: ${read.value} ${read.unit}, ${read.caption}. ${read.ends[0]} on the left, ${read.ends[1]} on the right.`,
-    }),
-  );
-  if (read.rows) card.append(rowsBlock(read.rows));
+  card.append(top, head, figure);
+  if (Number.isFinite(read.pct)) {
+    card.append(
+      bar({
+        pct: read.pct,
+        caption: read.caption,
+        ends: read.ends,
+        crowded: read.tone === "crowded",
+        label: `${read.title}: ${read.value} ${read.unit}, ${read.caption}. ${read.ends[0]} on the left, ${read.ends[1]} on the right.`,
+      }),
+    );
+  }
+  for (const rows of [read.rows, ...(read.moreRows ?? [])].filter(Boolean)) {
+    if (rows.title) card.append(el("p", "rows-title", rows.title));
+    card.append(rowsBlock(rows));
+  }
 
   const foot = el("div", "icard-foot");
-  foot.append(el("p", "icard-change", read.change));
+  if (read.change) foot.append(el("p", "icard-change", read.change));
   if (read.latestNote) foot.append(el("p", "icard-latest", read.latestNote));
+  for (const note of read.notes ?? []) foot.append(el("p", "icard-note", note));
   card.append(foot);
   return card;
 }
@@ -628,7 +771,7 @@ function renderSectors(body, reading, reads, count) {
   count.textContent = sectionCount(reads, printed.length);
 }
 
-function overviewTile(section, index, pcts, reads, sourceId, extras = []) {
+function overviewTile(section, index, pcts, reads, sourceId, extras = [], total = pcts.length) {
   const tile = el("a", "ov-tile");
   tile.href = `#${section.id}`;
 
@@ -657,13 +800,14 @@ function overviewTile(section, index, pcts, reads, sourceId, extras = []) {
 
   const candidates = [
     ...extras,
-    ...reads.filter((read) => !read.assets).map((read) => ({ name: read.title, pct: read.pct })),
+    ...reads.filter((read) => !read.assets && Number.isFinite(read.pct)).map((read) => ({ name: read.title, pct: read.pct })),
   ];
   const highest = candidates.reduce((best, item) => (!best || item.pct > best.pct ? item : best), null);
   const meta = el("p", "ov-meta");
-  meta.textContent = `Median ${ordinal(mid)} · highest: ${highest.name}, ${ordinal(highest.pct)}`;
+  const of = pcts.length < total ? ` (${pcts.length} of ${total} reads)` : "";
+  meta.textContent = `Median ${ordinal(mid)}${of} · highest: ${highest.name}, ${ordinal(highest.pct)}`;
 
-  tile.setAttribute("aria-label", `${section.title}: leans ${lean.word.toLowerCase()}, median ${mid}th percentile`);
+  tile.setAttribute("aria-label", `${section.title}: leans ${lean.word.toLowerCase()}, median ${ordinal(mid)} percentile${of}`);
   tile.append(top, el("h3", "", section.title), mini, meta);
   return tile;
 }
@@ -701,12 +845,14 @@ function renderChips() {
 function paint() {
   const reading = buildReading(state.source, state.weekIndex, state.windowWeeks);
   const showAll = state.source === "all";
-  const reads = INDICATORS.map((indicator) =>
-    indicator.id === "jpm-cross-asset"
-      ? readMonitorPrint(indicator, CROSS_ASSET_PRINT)
-      : indicator.printLine
-        ? readMonitorLine(indicator, CROSS_ASSET_PRINT) ?? readIndicator(indicator, reading.weekIndex)
-        : readIndicator(indicator, reading.weekIndex),
+  const reads = withBankReads(
+    INDICATORS.filter((indicator) => !indicator.bankCard).map((indicator) =>
+      indicator.id === "jpm-cross-asset"
+        ? readMonitorPrint(indicator, CROSS_ASSET_PRINT)
+        : indicator.printLine
+          ? readMonitorLine(indicator, CROSS_ASSET_PRINT) ?? readFiled(indicator)
+          : readFiled(indicator),
+    ),
   ).filter(
     (read) => showAll || read.house === state.source,
   );
@@ -751,16 +897,15 @@ function paint() {
       count.textContent = sectionCount(sectionReads, section.id === "vol" && gaugeVisible ? 1 : 0);
     }
 
-    const pcts =
-      section.id === "sectors"
-        ? [...sectorPcts, ...sectionReads.map((read) => read.pct)]
-        : sectionReads.map((read) => read.pct);
+    const readPcts = sectionReads.map((read) => read.pct).filter(Number.isFinite);
+    const pcts = section.id === "sectors" ? [...sectorPcts, ...readPcts] : readPcts;
     if (pcts.length) leans[leanOf(median(pcts)).tone] += 1;
     const extras =
       section.id === "sectors"
         ? printedSectors.map((ticker) => ({ name: ticker, pct: reading.sectors[ticker].points }))
         : sectionReads.flatMap((read) => (read.assets ?? []).map((asset) => ({ name: asset.label, pct: asset.pct })));
-    tiles.push(overviewTile(section, index, pcts, sectionReads, state.source, extras));
+    const total = section.id === "sectors" ? printedSectors.length + sectionReads.length : sectionReads.length;
+    tiles.push(overviewTile(section, index, pcts, sectionReads, state.source, extras, total));
   }
 
   document.getElementById("overview-grid").replaceChildren(...tiles);
@@ -788,13 +933,11 @@ function landOnHash() {
 }
 
 function startStudy() {
-  const reading = buildReading("jpm", WEEKS.length - 1, 4);
-  const latest = reading.sectors;
-  const printed = CANON.map((ticker) => latest[ticker]).filter((sector) => sector.available);
-  const soft = printed.filter((sector) => sector.points < 25).sort((a, b) => a.points - b.points);
-  const crowded = printed.filter((sector) => sector.points >= 75).sort((a, b) => b.points - a.points);
+  const print = latestSectorPrint();
+  const soft = print.sectors.filter((sector) => sector.points < 25).sort((a, b) => a.points - b.points);
+  const crowded = print.sectors.filter((sector) => sector.points >= 75).sort((a, b) => b.points - a.points);
   const selected = (new URLSearchParams(location.search).get("study") || "").toUpperCase();
-  renderStudy(document.getElementById("study"), { soft, crowded, selected, weekLabel: reading.weekLabel });
+  renderStudy(document.getElementById("study"), { soft, crowded, selected, asOfLabel: print.asOfLabel });
 }
 
 readState();

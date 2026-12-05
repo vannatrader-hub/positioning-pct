@@ -1,0 +1,341 @@
+{
+  "schema": "bank-prints v1",
+  "surface": "public",
+  "scope": "Goldman Sachs and BofA prints on the public desk",
+  "statusLegend": {
+    "VERIFIED": "printed number or text read from the bank chart",
+    "AXIS_ESTIMATE": "read off a chart axis; shown with ~ and approx.",
+    "UNREADABLE": "on the chart but not readable; value null",
+    "NOT_IN_IMAGE": "not printed on the chart; value null"
+  },
+  "prints": [
+    {
+      "id": "gs-sentiment-2026-11-20",
+      "bank": "Goldman Sachs",
+      "sourceLabel": "Goldman Sachs Global Investment Research",
+      "series": "US equity sentiment indicator",
+      "asOf": "2026-11-20",
+      "asOfPrecision": "day",
+      "status": "AXIS_ESTIMATE",
+      "values": [
+        {
+          "key": "sentiment_z",
+          "value": 0.7,
+          "unit": "z-score",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "stretched_threshold",
+          "value": 1,
+          "unit": "z-score",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "light_threshold",
+          "value": -1,
+          "unit": "z-score",
+          "status": "AXIS_ESTIMATE"
+        }
+      ]
+    },
+    {
+      "id": "gs-sentiment-2026-12-04",
+      "bank": "Goldman Sachs",
+      "sourceLabel": "Goldman Sachs Global Investment Research",
+      "series": "US equity sentiment indicator",
+      "asOf": "2026-12-04",
+      "asOfPrecision": "day",
+      "status": "VERIFIED",
+      "values": [
+        {
+          "key": "sentiment_z",
+          "value": 0.7,
+          "unit": "z-score",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "stretched_threshold",
+          "value": 1,
+          "unit": "z-score",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "light_threshold",
+          "value": -1,
+          "unit": "z-score",
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "boa-fms-cash-2026-11",
+      "bank": "BofA",
+      "sourceLabel": "BofA Global Research",
+      "series": "Fund manager survey cash level",
+      "asOf": "2026-11",
+      "asOfPrecision": "month",
+      "status": "AXIS_ESTIMATE",
+      "values": [
+        {
+          "key": "cash_level_pct_aum",
+          "value": 3.6,
+          "unit": "% of AUM",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "prior_cash_level_pct_aum",
+          "value": 3.9,
+          "unit": "% of AUM",
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "boa-sell-side-indicator-2026-11",
+      "bank": "BofA",
+      "sourceLabel": "BofA Global Research",
+      "series": "Sell Side Indicator",
+      "asOf": "2026-11",
+      "asOfPrecision": "month",
+      "status": "VERIFIED",
+      "values": [
+        {
+          "key": "latest",
+          "value": 57,
+          "unit": "%",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "sell_threshold",
+          "value": 57.5,
+          "unit": "%",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "buy_threshold",
+          "value": 51.3,
+          "unit": "%",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "fifteen_year_average",
+          "value": 54.4,
+          "unit": "%",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "monthly_change_bank_stated",
+          "value": -0.2,
+          "unit": "percentage points",
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "boa-client-net-buying-2026-w1123",
+      "bank": "BofA",
+      "sourceLabel": "BofA Global Research",
+      "series": "Client net buying by group",
+      "asOf": "11/23-11/27",
+      "asOfPrecision": "printed",
+      "status": "AXIS_ESTIMATE",
+      "values": [
+        {
+          "key": "total_last_week",
+          "value": 1500,
+          "unit": "$mn",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "total_4wk_avg",
+          "value": 450,
+          "unit": "$mn",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "institutional_last_week",
+          "value": 1925,
+          "unit": "$mn",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "institutional_4wk_avg",
+          "value": 2860,
+          "unit": "$mn",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "hedge_funds_4wk_avg",
+          "value": -915,
+          "unit": "$mn",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "retail_last_week",
+          "value": -495,
+          "unit": "$mn",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "retail_4wk_avg",
+          "value": -1475,
+          "unit": "$mn",
+          "status": "AXIS_ESTIMATE"
+        }
+      ]
+    },
+    {
+      "id": "gs-systematic-macro-equity-2026-12-04",
+      "bank": "Goldman Sachs",
+      "sourceLabel": "Goldman Sachs FICC and Equities",
+      "series": "Systematic macro equity position",
+      "asOf": "2026-12-04",
+      "asOfPrecision": "day",
+      "status": "AXIS_ESTIMATE",
+      "values": [
+        {
+          "key": "length_trough_this_week",
+          "value": 2.5,
+          "unit": "x out of 10 (min-max scale)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "length_now",
+          "value": 3,
+          "unit": "x out of 10 (min-max scale)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "true_percentile_band",
+          "value": "below 10th percentile (single digits for most of the week)",
+          "unit": "percentile rank",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "baseline_1m_buying",
+          "value": 95,
+          "unit": "$bn",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "length_after_baseline",
+          "value": 5,
+          "unit": "x out of 10 (min-max scale)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "chart_last_value",
+          "value": 140,
+          "unit": "$bn (estimated global equity position)",
+          "status": "AXIS_ESTIMATE"
+        }
+      ]
+    },
+    {
+      "id": "gs-systematic-flows-2026-12-02",
+      "bank": "Goldman Sachs",
+      "sourceLabel": "Goldman Sachs FICC and Equities",
+      "series": "Systematic flows",
+      "asOf": "2026-12-02",
+      "asOfPrecision": "published",
+      "status": "AXIS_ESTIMATE",
+      "values": [
+        {
+          "key": "sold_last_3m",
+          "value": -270,
+          "unit": "$bn",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "expected_1w_total",
+          "value": 80,
+          "unit": "$bn to buy (up moderate tape)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "expected_1w_cta",
+          "value": 64,
+          "unit": "$bn",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "expected_1w_vol_control",
+          "value": 16,
+          "unit": "$bn",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "expected_1w_risk_parity",
+          "value": 0,
+          "unit": "$bn",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "expected_1m_total",
+          "value": 170,
+          "unit": "$bn to buy (up moderate tape)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "expected_1m_cta",
+          "value": 152,
+          "unit": "$bn",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "expected_1m_vol_control",
+          "value": 8,
+          "unit": "$bn",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "expected_1m_risk_parity",
+          "value": 10,
+          "unit": "$bn",
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "gs-prime-hf-global-equities-flow-2026-11-18",
+      "bank": "Goldman Sachs",
+      "sourceLabel": "Goldman Sachs Prime Services",
+      "series": "Hedge fund global equities trading flow",
+      "asOf": "2026-11-18",
+      "asOfPrecision": "day",
+      "status": "UNREADABLE",
+      "values": [
+        {
+          "key": "ytd_net_trading_flow_latest",
+          "value": -5.2,
+          "unit": "% of total global gross MV at start of period",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "four_week_gross_flow_marker_nov13",
+          "value": -2.3,
+          "unit": "% of gross market value",
+          "status": "AXIS_ESTIMATE"
+        },
+        {
+          "key": "four_week_gross_flow_latest_bar",
+          "value": null,
+          "unit": "% of gross market value",
+          "status": "UNREADABLE"
+        },
+        {
+          "key": "long_to_short_sales_ratio_text",
+          "value": "~3 to 1",
+          "unit": "text",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "de_grossing_rank_text",
+          "value": "largest 4-week de-grossing since Feb '23; one of the largest in the past decade",
+          "unit": "text",
+          "status": "VERIFIED"
+        }
+      ]
+    }
+  ]
+}

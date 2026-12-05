@@ -6,10 +6,14 @@
  * passed in from the feeds the desk already ships. Nothing here invents a new
  * FRED series.
  */
-import { bandOf } from "./basis-prints.js";
-import { GLOW_CROWDED_MIN, INDICATORS, isSoftCrowded, readIndicator } from "./desk.js";
+import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
+import { bandOf, crossAssetPrint, shortDay } from "./basis-prints.js";
+import { GLOW_CROWDED_MIN, INDICATORS, isSoftCrowded, readIndicator, readMonitorLine } from "./desk.js";
 import { percentRank, csrPanel, csrSeries } from "./csr.js";
-import { WEEKS } from "./readings.js";
+import { WEEKS, levelOf } from "./readings.js";
+
+let crossAsset;
+const CROSS_ASSET_PRINT = () => (crossAsset ??= crossAssetPrint(crossAssetPrints));
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -101,7 +105,7 @@ function direction(pill) {
 function latest(id) {
   const indicator = INDICATORS.find((item) => item.id === id);
   if (!indicator) throw new Error(`missing indicator ${id}`);
-  const read = readIndicator(indicator, indicator.values.length - 1);
+  const read = (indicator.printLine && readMonitorLine(indicator, CROSS_ASSET_PRINT())) || readIndicator(indicator, indicator.values.length - 1);
   if (!isSoftCrowded(read.ends)) throw new Error(`${id} is not a Soft ↔ Crowded scale`);
   return read;
 }
@@ -182,8 +186,27 @@ function excessBlurb(chip) {
   return chip === "Quiet" ? "High yield minus investment grade. The gap is quiet." : "High yield minus investment grade. The gap is moving.";
 }
 
+/** Filed packs whose band words were re-labelled to the pack bands after filing. Values and dates are untouched. */
+export const BAND_RELABEL = {
+  weeks: ["2026-10-16", "2026-10-23", "2026-10-30"],
+  note: "Band words re-labelled Dec 5, 2026 to the pack bands (<25 / 25–39 / 40–66 / ≥67); values and dates as filed.",
+};
+
+export function bandRelabelNote(week) {
+  return BAND_RELABEL.weeks.includes(week.week) ? BAND_RELABEL.note : "";
+}
+
 /**
- * @param {{ csr: object, vol?: number, asOf?: string, financials?: { points: number, asOfLabel?: string, label?: string }, weeks?: object[] }} input
+ * The bull case source line for a filed week: its own pack date, or for a
+ * carry-forward week, the pack it sits in and the freeze it carries.
+ */
+export function filedFinancialsLabel(week) {
+  const from = week.carryForward?.from;
+  return from ? `in the ${week.isoWeek.split("-")[1]} pack (carried forward from ${shortDay(from)})` : `on the ${shortDay(week.week)} filed pack`;
+}
+
+/**
+ * @param {{ csr: object, vol?: number, asOf?: string, financials?: { points: number, asOfLabel?: string, label?: string } — `label` carries its own preposition, weeks?: object[] }} input
  */
 export function buildPulse({ csr, vol = null, asOf = null, financials = null, weeks = [] }) {
   const series = csrSeries(csr);
@@ -227,12 +250,12 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
 
   const bull = [
     `Semis versus software are at the ${ordinal(semis.pct)} and ${direction(semis.pill)}, off the extreme.`,
-    `Retail impulsiveness is very soft at the ${ordinal(retail.pct)} — larger sell tickets, not a chase.`,
+    `Retail impulsiveness reads extreme soft at the ${ordinal(retail.pct)} — larger sell tickets, not a chase.`,
     `Investment grade is ${ig.bp} bp. The 20-day change is ${signedBp(ig.month)}, drifting rather than breaking.`,
   ];
   if (financials && Number.isFinite(financials.points)) {
-    const print = financials.label ?? (financials.asOfLabel ? `the ${financials.asOfLabel} sector print` : "the latest sector print");
-    bull.push(`Financials are at the ${ordinal(financials.points)} on ${print}, ${bandOf(financials.points).level}.`);
+    const print = financials.label ?? `on ${financials.asOfLabel ? `the ${financials.asOfLabel} sector print` : "the latest sector print"}`;
+    bull.push(`Financials are at the ${ordinal(financials.points)} ${print}, ${bandOf(financials.points).level}.`);
   }
 
   const bear = [
@@ -273,7 +296,7 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
       phases: mag.pcts.map((pct, week) => ({
         date: WEEKS[week],
         label: monthDay(WEEKS[week]),
-        zone: pct >= 60 ? "crowded" : pct >= 40 ? "mid" : "soft",
+        zone: levelOf(pct) === "extreme soft" ? "soft" : levelOf(pct),
       })),
     },
     credit: {

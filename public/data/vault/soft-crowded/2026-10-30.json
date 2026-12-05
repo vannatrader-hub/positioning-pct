@@ -429,8 +429,8 @@
               "label": "Equities percentile",
               "value": "0.66",
               "unit": "",
-              "pill": "crowded → unwinding",
-              "tone": "crowded"
+              "pill": "mid → unwinding",
+              "tone": "mid"
             }
           ],
           "panels": [
@@ -601,14 +601,14 @@
               "label": "Most crowded trade",
               "value": "53",
               "unit": "%",
-              "pill": "very crowded → stretching",
+              "pill": "crowded → stretching",
               "tone": "crowded"
             },
             {
               "label": "Fund manager cash",
               "value": "3.9",
               "unit": "%",
-              "pill": "very crowded → stretching",
+              "pill": "crowded → stretching",
               "tone": "crowded"
             }
           ],
@@ -716,7 +716,7 @@
               "label": "GS · US equity sentiment indicator",
               "value": "+1.6",
               "unit": "z",
-              "pill": "very crowded → steady",
+              "pill": "crowded → steady",
               "tone": "crowded"
             },
             {
@@ -730,8 +730,8 @@
               "label": "Desk · Short-term composite sentiment",
               "value": "51.7",
               "unit": "",
-              "pill": "crowded → stretching",
-              "tone": "crowded"
+              "pill": "mid → stretching",
+              "tone": "mid"
             }
           ],
           "panels": [

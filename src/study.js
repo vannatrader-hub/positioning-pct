@@ -347,16 +347,17 @@ function tabGroup(label, side) {
   return group;
 }
 
-/** soft: JPM sector reads under 0.25 this week; crowded: 0.75 and up. */
-export async function renderStudy(root, { soft, crowded, selected, weekLabel }) {
+/** soft: sectors under 0.25 on the latest JPM sector print; crowded: 0.75 and up. */
+export async function renderStudy(root, { soft, crowded, selected, asOfLabel }) {
   const tabs = root.querySelector("#study-tabs");
   const body = root.querySelector("#study-body");
   const summary = root.querySelector("#study-summary");
-  root.querySelector("#study-count").textContent = `JPM · week of ${weekLabel}`;
+  root.querySelector("#study-count").textContent = `JPM · as of ${asOfLabel}`;
 
   const list = (items) => items.map((sector) => `${sector.ticker} ${sector.display}`).join(" · ");
   summary.replaceChildren(
-    soft.length ? `Soft JPM sectors this week: ${list(soft)}.` : "No JPM sector is under 0.25 this week.",
+    `Latest JPM sector print, as of ${asOfLabel}. `,
+    soft.length ? `Soft JPM sectors: ${list(soft)}.` : "No JPM sector is under 0.25.",
   );
   if (crowded.length) summary.append(" ", el("span", "study-summary-crowded", `Crowded: ${list(crowded)}.`));
 

@@ -1,16 +1,20 @@
 /**
  * Phase 1 positioning desk.
  *
- * Every read has eight weeks that line up with the history slider.
- * When `ref` is set, the last value was read off a reference chart dated `ref`
- * and the earlier weeks are a path toward it. When `ref` is null the series is
- * a desk estimate.
+ * Every read has eight weeks that line up with the history slider of the
+ * charts and the filed Vault packs. When `ref` is set, the last value was read
+ * off a reference chart dated `ref` and the earlier weeks are an illustrative
+ * path toward it. When `ref` is null the series is a desk estimate. The desk
+ * card shows the last value only (`readFiled`).
+ *
+ * `bankCard` names the bank print card (`src/bank-reads-*.js`) that replaces a
+ * read on the desk; the weekly read stays only for the filed pack snapshots.
  *
  * `pcts` is where the read sits on its Soft ↔ Crowded bar, 0 to 100.
  * Houses are public labels only: jpm, ms, gs, boa, desk.
  */
 
-import { levelOf, ordinal } from "./readings.js";
+import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX, levelOf, ordinal, regimeOf } from "./readings.js";
 
 export const HOUSES = {
   jpm: "JPM",
@@ -72,8 +76,8 @@ export const SECTIONS = [
   {
     id: "futures",
     nav: "Futures",
-    title: "Futures & trend followers",
-    blurb: "Futures hedger positioning and how systematic trend followers are doing.",
+    title: "Futures & systematic macro",
+    blurb: "Futures hedger positioning, systematic macro equity length, and systematic flows.",
   },
   {
     id: "themes",
@@ -183,6 +187,7 @@ export const INDICATORS = [
   },
   {
     id: "gs-sentiment",
+    bankCard: "gs-sentiment",
     section: "broad",
     house: "gs",
     title: "US equity sentiment indicator",
@@ -245,6 +250,7 @@ export const INDICATORS = [
   },
   {
     id: "boa-fms-cash",
+    bankCard: "boa-fms-cash",
     section: "retail",
     house: "boa",
     title: "Fund manager cash",
@@ -603,32 +609,6 @@ export const INDICATORS = [
     ref: "Oct 22, 2026",
     latest: "−11,753, sitting near the lower band around −13.5k.",
   },
-  {
-    id: "desk-cta",
-    section: "futures",
-    house: "desk",
-    title: "Trend followers (CTAs)",
-    sub: "Replicated trend-follower return for the week. Losses push them to cut positions.",
-    unit: "% wk",
-    show: (value) => signed(value),
-    ends: ["De-risking", "Max long"],
-    values: [0.6, 0.4, 0.3, 0.5, 0.2, -0.4, -1.3, -2.0],
-    pcts: [80, 82, 82, 84, 80, 62, 44, 30],
-    ref: "Oct 22, 2026",
-    latest: "Past week −2.0%, a 9th percentile week. Bonds drove most of October’s loss.",
-    rows: {
-      kind: "diverge",
-      max: 1.6,
-      items: [
-        { label: "Bonds", value: -1.5, text: "−1.50%" },
-        { label: "Equities", value: -0.15, text: "−0.15%" },
-        { label: "Money markets", value: -0.15, text: "−0.15%" },
-        { label: "G10 FX", value: -0.05, text: "−0.05%" },
-        { label: "EM FX", value: 0.25, text: "+0.25%" },
-        { label: "Commodities", value: 0.05, text: "+0.05%" },
-      ],
-    },
-  },
 
   /* 10 · Semis, Mag 7 & AI */
   {
@@ -728,14 +708,13 @@ export function isSoftCrowded(ends) {
   return ends[0] === "Soft" && ends[1] === "Crowded";
 }
 
+/** The pack bands (`levelOf`) on every card: extreme soft under 25, soft to 39, mid to 66, crowded from 67. */
 function zoneWord(pct, ends) {
   const [low, high] = ends.map((end) => end.toLowerCase());
-  const scaled = isSoftCrowded(ends);
-  if (pct < 20) return { word: scaled ? `very ${low}` : low, tone: "soft" };
-  if (pct < 40) return { word: low, tone: "soft" };
-  if (pct < 60) return { word: "mid", tone: "mid" };
-  if (pct < 80) return { word: high, tone: "crowded" };
-  return { word: scaled ? `very ${high}` : high, tone: "crowded" };
+  const level = levelOf(pct);
+  if (level === "mid") return { word: "mid", tone: "mid" };
+  if (level === "crowded") return { word: high, tone: "crowded" };
+  return { word: isSoftCrowded(ends) ? level : low, tone: "soft" };
 }
 
 /** Direction is read against the middle of the bar, not the sign of the move. */
@@ -753,9 +732,7 @@ function chipOf(word, pct, past, ends) {
   return isSoftCrowded(ends) ? `${word} → ${drift(pct, past)}` : word;
 }
 
-/** Keep in step with --sc-glow-soft-max / --sc-glow-crowded-min in styles.css. */
-export const GLOW_SOFT_MAX = 25;
-export const GLOW_CROWDED_MIN = 90;
+export { GLOW_SOFT_MAX, GLOW_CROWDED_MIN };
 
 /** Level-only extreme for cards on the Soft ↔ Crowded scale; direction never feeds it. */
 export function extremeOf(pct, ends = ["Soft", "Crowded"]) {
@@ -803,6 +780,16 @@ export function readIndicator(indicator, weekIndex, lookback = 4) {
     latestNote: isLatest ? indicator.latest ?? "" : "",
     basis: indicator.ref ? `Ref chart ${indicator.ref}` : "Desk estimate",
   };
+}
+
+/**
+ * The desk card: the filed print only, the last value of the series. The
+ * earlier weeks are illustrative, so the card shows no change and no
+ * direction, only the level on the pack bands.
+ */
+export function readFiled(indicator) {
+  const read = readIndicator(indicator, indicator.values.length - 1);
+  return { ...read, pill: zoneWord(read.pct, read.ends).word, change: "" };
 }
 
 /** Desk color class for a pack band; extreme soft shares the soft ink. */
@@ -871,7 +858,6 @@ export function median(values) {
 }
 
 export function leanOf(pct) {
-  if (pct < 40) return { word: "Soft", tone: "soft" };
-  if (pct < 60) return { word: "Mid", tone: "mid" };
-  return { word: "Crowded", tone: "crowded" };
+  const regime = regimeOf(pct);
+  return { word: regime, tone: regime.toLowerCase() };
 }

@@ -7,6 +7,7 @@
  */
 import { isoWeek, isoWeekRange } from "./iso-week.js";
 import { deskDay, publicDeskItems } from "./new-today-window.js";
+import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX, levelOf } from "./readings.js";
 
 export const THESIS = "See what's soft. Know what's crowded.";
 export const PACK_INDEX = "data/vault/soft-crowded/index.json";
@@ -123,10 +124,10 @@ export function landingRows(items, limit = LANDING_ROWS) {
     });
 }
 
-/** Pack bands and glow, kept equal to `levelOf` in readings.js and the Desk glow cutoffs by the public-layer check. */
+/** Pack bands and glow, from the shared `levelOf` and Desk glow cutoffs. */
 export function bandOf(points) {
-  const level = points < 25 ? "extreme soft" : points < 40 ? "soft" : points < 67 ? "mid" : "crowded";
-  const glow = points <= 25 ? "soft" : points >= 90 ? "crowded" : null;
+  const level = levelOf(points);
+  const glow = points <= GLOW_SOFT_MAX ? "soft" : points >= GLOW_CROWDED_MIN ? "crowded" : null;
   return { level, tone: level === "extreme soft" ? "soft" : level, glow };
 }
 
@@ -162,7 +163,7 @@ export function filedLine(doc, today, label = FILED_LINE) {
     delta: then === null ? null : points - then,
     asOf: current.asOf,
     asOfLabel: plainDate(current.asOf),
-    priorLabel: prior ? plainDate(prior.asOf).replace(/, \d{4}$/, "") : null,
+    priorLabel: prior ? plainDate(prior.asOf) : null,
     sourceLabel: doc.sourceLabel ?? "",
   };
 }

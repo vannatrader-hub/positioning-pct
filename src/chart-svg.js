@@ -6,6 +6,7 @@
  */
 
 import { niceTicks } from "./flow-chart.js";
+import { levelOf } from "./readings.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -897,14 +898,15 @@ export function miniTracks(pcts) {
   const rowH = 84 / pcts.length;
   pcts.forEach((pct, index) => {
     const yy = rowH * index + rowH * 0.5;
-    const third = (240 - 6) / 3;
+    const soft = (240 - 6) * 0.4;
+    const mid = (240 - 6) * 0.27;
     root.append(
-      svg("rect", { x: 0, y: yy, width: third, height: 6, rx: 3, fill: TONE.soft }),
-      svg("rect", { x: third + 3, y: yy, width: third, height: 6, rx: 1.5, fill: "var(--mid, #cdd1d8)" }),
-      svg("rect", { x: 2 * third + 6, y: yy, width: third, height: 6, rx: 3, fill: TONE.crowded }),
+      svg("rect", { x: 0, y: yy, width: soft, height: 6, rx: 3, fill: TONE.soft }),
+      svg("rect", { x: soft + 3, y: yy, width: mid, height: 6, rx: 1.5, fill: "var(--mid, #cdd1d8)" }),
+      svg("rect", { x: soft + mid + 6, y: yy, width: 240 - soft - mid - 6, height: 6, rx: 3, fill: TONE.crowded }),
     );
     const px = Math.min(234, Math.max(6, (pct / 100) * 240));
-    root.append(svg("path", { d: `M ${px - 5} ${yy - 8} L ${px + 5} ${yy - 8} L ${px} ${yy - 1} Z`, fill: pct >= 60 ? TONE.crowded : TONE.ink }));
+    root.append(svg("path", { d: `M ${px - 5} ${yy - 8} L ${px + 5} ${yy - 8} L ${px} ${yy - 1} Z`, fill: levelOf(pct) === "crowded" ? TONE.crowded : TONE.ink }));
   });
   return root;
 }

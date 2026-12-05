@@ -22,7 +22,7 @@ export function publicDeskItems(items) {
 }
 
 /** Public source labels. Research rows carry a bank label or one of the generic desk labels. */
-export const SOURCE_LABELS = ["Desk", "X", "Bank note", "JPM", "MS", "GS", "BoA", "Citi", "UBS", "Barclays", "BNP", "Nomura", "Citadel", "WSJ", "Goldman Sachs", "Bloomberg"];
+export const SOURCE_LABELS = ["Desk", "X", "Bank note", "JPM", "MS", "GS", "BoA", "Citi", "UBS", "Barclays", "BNP", "Nomura", "Citadel", "Goldman Sachs", "Bloomberg"];
 
 const parts = new Intl.DateTimeFormat("en-US", {
   timeZone: DESK_TZ,

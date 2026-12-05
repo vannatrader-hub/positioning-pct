@@ -178,9 +178,9 @@
   --crowded-zone: var(--crowded);
   --crowded-line: rgba(233, 30, 140, 0.28);
   --radius: 22px;
-  /* Soft ↔ Crowded extreme card glow (CEO 2026-10-31). Thresholds mirror GLOW_* in src/desk.js.
+  /* Soft ↔ Crowded extreme card glow (chip lock 2026-10-31). Thresholds mirror GLOW_* in src/desk.js.
      --sc-glow-alpha lives in the theme blocks: dark cards need the stronger 0.55. */
-  --sc-glow-soft-max: 25;
+  --sc-glow-soft-max: 24;
   --sc-glow-crowded-min: 90;
   --sc-glow-blur: 18px;
   --sc-glow-spread: 2px;
@@ -1098,10 +1098,11 @@ input[type="range"]::-moz-range-thumb {
   height: 12px;
 }
 
+/* Pack bands on the 0–100 bar: soft under 40, mid 40–66, crowded from 67. */
 .z { display: block; height: 100%; flex: 1 1 0; }
-.z-soft { background: var(--soft); border-radius: 999px 3px 3px 999px; }
-.z-mid { background: var(--mid); border-radius: 3px; }
-.z-crowd { background: var(--crowded-zone); border-radius: 3px 999px 999px 3px; }
+.z-soft { flex: 40 1 0; background: var(--soft); border-radius: 999px 3px 3px 999px; }
+.z-mid { flex: 27 1 0; background: var(--mid); border-radius: 3px; }
+.z-crowd { flex: 33 1 0; background: var(--crowded-zone); border-radius: 3px 999px 999px 3px; }
 
 .sc-pin {
   position: absolute;
@@ -1699,6 +1700,9 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .rows-text .row { grid-template-columns: minmax(0, 1fr) auto; }
+.icard.is-print .rows-text .row { align-items: start; }
+.icard.is-print .rows-text .row-label { white-space: normal; }
+.icard.is-print .rows-text .row-value { max-width: 16em; white-space: normal; text-align: right; overflow-wrap: anywhere; }
 
 .row-label {
   color: var(--ink-2);
@@ -1839,6 +1843,98 @@ input[type="range"]::-moz-range-thumb {
 .icard.is-print .mon-row { grid-template-columns: minmax(130px, 180px) minmax(0, 1fr) 52px 96px; }
 .icard.is-print .mon-scale > :last-child { text-align: right; line-height: 1.25; }
 .icard.is-print .mon-scale > :nth-child(3) { text-align: right; }
+.icard.is-print.is-nochange .mon-row { grid-template-columns: minmax(130px, 180px) minmax(0, 1fr) 52px; }
+
+/* Bank print cards: printed figures plain, axis estimates "~" with an approx. tag, blanks left blank. */
+.icard.is-wide { grid-column: 1 / -1; }
+.approx {
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  vertical-align: 0.15em;
+  color: var(--muted);
+  background: var(--p-fill);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.ivalue .approx { font-size: 11px; vertical-align: 0.6em; }
+.is-blank { min-width: 2.5em; }
+.rows-title {
+  margin: 0 0 -6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.icard-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--faint);
+}
+.rows-scale { gap: 6px; }
+.scale-track {
+  position: relative;
+  height: 12px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--p-fill);
+}
+.scale-zone { position: absolute; top: 0; bottom: 0; }
+.scale-zone.is-soft { background: var(--soft); opacity: 0.35; border-radius: 999px 0 0 999px; }
+.scale-zone.is-mid { background: var(--mid); }
+.scale-zone.is-crowded { background: var(--crowded-zone); opacity: 0.6; border-radius: 0 999px 999px 0; }
+.scale-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink-2);
+}
+.scale-track .sc-pin { top: -10px; }
+.scale-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--faint);
+}
+.scale-legend { padding-top: 8px; }
+.rows-pairs .row { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) 6.75rem; align-items: start; }
+.rows-pairs .row-pair-values { justify-items: end; }
+.row-pairs, .row-pair-values { display: grid; gap: 6px; }
+.row-pairs { padding-top: 3px; }
+.row-pair-values .row-value { line-height: 14px; font-size: 12px; }
+.row-track.is-diverge.k-1 .row-fill { background: var(--ink-2); }
+.row-track.is-diverge.k-1 .row-fill.is-neg { background: var(--muted); }
+.rows-legend { font-size: 11.5px; font-weight: 650; color: var(--faint); }
+.rows-legend { grid-template-columns: minmax(0, 0.9fr) auto auto; justify-content: start; }
+.rows-key::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 2px;
+  vertical-align: -1px;
+  background: var(--fill);
+}
+.rows-key.k-1::before { background: var(--ink-2); }
+.btable { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.btable th, .btable td { padding: 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.btable thead th { font-size: 11.5px; font-weight: 650; color: var(--faint); }
+.btable tbody th { font-weight: 550; color: var(--ink-2); padding-right: 10px; }
+.btable .is-num { text-align: right; padding-left: 10px; white-space: nowrap; }
+.btable tr:last-child th, .btable tr:last-child td { border-bottom: 0; }
+.btable-section th { padding-top: 12px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--faint); }
+.btable-value { font-weight: 650; color: var(--ink); }
+.btable .t-soft .btable-value { color: var(--soft-ink); }
+.btable .t-crowded .btable-value { color: var(--crowded); }
 
 
 .map-row.is-missing { cursor: default; opacity: 0.75; }
@@ -6043,6 +6139,7 @@ a.archive-item-title:hover { text-decoration: underline; }
 .pchart .gauge-copy { margin-top: 0; }
 
 .pchart-figure { display: grid; gap: 14px; }
+.pchart-stamp { margin: -6px 0 0; font-size: 12px; color: var(--muted); }
 .pchart-figure .icard-sub { margin: 0; }
 .pchart .sc { margin-top: 0; }
 .pchart .icard .status, .pchart .icard-figure .status { margin: 0; }
@@ -6686,6 +6783,8 @@ a.nt-row:hover .nt-arrow { background: var(--ink); color: var(--p-on-ink); }
   .icard.is-print .mon-scale > :last-child { display: block; }
   .icard.is-print .mon-scale { font-size: 10.5px; }
   .icard.is-print .mon-end-bound { display: none; }
+  .icard.is-print.is-nochange .mon-row { grid-template-columns: 96px minmax(0, 1fr) 40px; }
+  .btable { font-size: 12px; }
   .section-count { margin-left: 0; width: 100%; }
   .desk-section { scroll-margin-top: 150px; }
   .site-footer { grid-template-columns: 1fr; }

@@ -10,6 +10,7 @@
  */
 
 import { drawLines, drawResidual, drawSectors, mountPlot } from "./chart-svg.js";
+import { bandRelabelNote, filedFinancialsLabel } from "./pulse-pack.js";
 import { setFinancialsSource } from "./pulse-render.js";
 import { basisBuckets, basisColumnMoves, basisLede, basisTips, biggestMoves, changeLabel, crossAssetRows, currentPrint, financialsOf, longDay, priorPrint, sectorRows, shortDay as basisDay } from "./vault-basis.js";
 import { onDeskReady } from "./when-mounted.js";
@@ -599,6 +600,8 @@ function pageHead(index, week, basis = null) {
   const asof = el("p", "asof-line pill");
   asof.append(el("span", `house h-${week.house}`, week.houseLabel), document.createTextNode(` · ${week.asOfLabel} · ${week.basis}`));
   head.append(asof);
+  const relabel = bandRelabelNote(week);
+  if (relabel) head.append(el("p", "pack-archived pack-relabel", relabel));
   if (basis) {
     const note = el("p", "pack-archived");
     note.append(document.createTextNode(`Filed week. Every figure is frozen as of ${shortDate(week.week)}. `));
@@ -700,7 +703,7 @@ async function loadBasis(index) {
 /** A filed week's Bull case keeps the Financials figure that week filed, under the week's own date. */
 function filedFinancials(week) {
   const xlf = week.buckets.flatMap((bucket) => bucket.sectors ?? []).find((sector) => sector.ticker === "XLF");
-  return xlf && Number.isFinite(xlf.points) ? { points: xlf.points, label: `the ${shortDate(week.week)} filed pack` } : null;
+  return xlf && Number.isFinite(xlf.points) ? { points: xlf.points, label: filedFinancialsLabel(week) } : null;
 }
 
 /* The Bull case waits for `load` to pick the view: the current print, or the filed week on screen. */

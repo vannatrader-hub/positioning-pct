@@ -4,7 +4,7 @@
  * "pack" is the full desk read. "cases" is the close alone, for the Vault pack.
  */
 import { buildPulse, creditMeta, tracePath } from "./pulse-pack.js";
-import { JPM_MONITOR_REF, WEEKS, buildReading } from "./readings.js";
+import { deskFinancials } from "./desk-sector-print.js";
 
 const ns = "http://www.w3.org/2000/svg";
 
@@ -138,7 +138,8 @@ function dialCard(dial) {
   else if (dial.extreme === "crowded" || dial.tone === "crowded") marker.style.borderColor = "var(--sc-crowded)";
   else if (dial.tone === "soft") marker.style.borderColor = "var(--sc-soft)";
   track.append(marker);
-  const chipTone = dial.tone === "soft" || dial.extreme === "soft" ? "is-soft" : dial.pill.includes("unwinding") || dial.pill.endsWith("steady") ? "is-unwind" : "is-stretch";
+  const chipTone =
+    dial.tone === "soft" || dial.extreme === "soft" ? "is-soft" : !dial.pill.includes("→") || dial.pill.includes("unwinding") || dial.pill.endsWith("steady") ? "is-unwind" : "is-stretch";
   card.append(el("p", "pulse-lbl", dial.name), el("p", "pulse-pctl", dial.ile), el("p", "pulse-sec", dial.sub), track, el("p", `pulse-chip ${chipTone}`, dial.pill));
   return card;
 }
@@ -189,13 +190,7 @@ export function renderPulse(root, model) {
   root.append(thesis(model), runway(model), credit(model), dials(model, root.dataset.deskHref), cases(model), el("p", "pulse-foot", model.foot));
 }
 
-/** Public pages read Financials off the desk's JPM series. A Vault page swaps in its own print with `setFinancialsSource`. */
-function deskFinancials() {
-  const financials = buildReading("jpm", WEEKS.length - 1, 4).sectors.XLF;
-  const [day, month] = JPM_MONITOR_REF.split("-");
-  return financials?.available ? { points: financials.points, asOfLabel: `${month} ${Number(day)}` } : null;
-}
-
+/* Public pages read Financials off the latest filed sector print. A Vault page swaps in its own print with `setFinancialsSource`. */
 let financialsSource = async () => deskFinancials();
 let pending;
 
