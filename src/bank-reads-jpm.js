@@ -13,8 +13,15 @@ const jpmPrint = (id) => printById(jpm, id);
 const extraPrint = (id) => printById(extra, id);
 const stamp = (p) => ({ stamp: asOfStamp(p), asOfLabel: asOfText(p), asOfShort: asOfText(p), changeLabel: null });
 const toneOf = (level) => (level === "extreme soft" ? "soft" : level);
-const bn = (value) => `${value < 0 ? "−" : ""}$${Math.abs(value).toFixed(1)}bn`;
-const signedBn = (value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}$${Math.abs(value).toFixed(1)}bn`;
+/** The printed digits in $bn: "−0.04" → "−$0.04bn". A blank stays blank. */
+const dollars = (shown) => (shown.blank ? shown : { ...shown, text: shown.text.startsWith("−") ? `−$${shown.text.slice(1)}bn` : `$${shown.text}bn` });
+const decimals = (printed) => (String(printed ?? "").split(".")[1] ?? "").length;
+/** A change at the precision of the printed values it comes from. */
+export function signedBn(value, digits) {
+  const text = Math.abs(value).toFixed(digits);
+  const zero = Number(text) === 0;
+  return `${zero ? "" : value > 0 ? "+" : "−"}$${text}bn`;
+}
 const marketLabel = (label) => label.replace(/^(GBP|JPY|EUR)Currency$/, "$1");
 
 export const CTA_PRINT = "jpm-cta-positioning-2026-11-30";
@@ -112,11 +119,12 @@ function flowsRead() {
   const newer = jpmPrint("jpm-fund-flows-2026-11-25");
   const changes = [];
   const items = newer.rows.map((row) => {
-    const then = cell(older, "four_wk_avg_bn", bn, { row: row.id });
-    const now = cell(newer, "four_wk_avg_bn", bn, { row: row.id });
+    const then = dollars(cell(older, "four_wk_avg_bn", String, { row: row.id, usePrinted: true }));
+    const now = dollars(cell(newer, "four_wk_avg_bn", String, { row: row.id, usePrinted: true }));
     const change = changeBetween(older, newer, "four_wk_avg_bn", { row: row.id });
     if (change) changes.push(change);
-    const delta = change ? { text: signedBn(Math.round(change.delta * 10) / 10), approx: false, blank: false } : { text: "", approx: false, blank: true };
+    const digits = Math.max(...[older, newer].map((p) => decimals(entryOf(p, "four_wk_avg_bn", row.id).printed)));
+    const delta = change ? { text: signedBn(change.delta, digits), approx: false, blank: false } : { text: "", approx: false, blank: true };
     return { label: row.label, section: row.section, cells: [then, now, delta] };
   });
   const label = changes[0]?.label ?? "";

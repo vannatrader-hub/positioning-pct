@@ -59,11 +59,20 @@ export async function run({ assert, root }) {
   assert(flows.print.stamp === "As of Nov 25, 2026" && flows.basis === "J.P. Morgan Flows & Liquidity", `fund flows ${flows.print.stamp}`);
   assert(JSON.stringify(flows.rows.columns) === '["Asset","Oct 28","Nov 25","Change"]', `fund flow columns ${flows.rows.columns}`);
   assert(flows.changes.length === flows.rows.items.length && flows.changes.every((change) => change.label === "Nov 25 vs Oct 28 print"), "every fund flow change is between the two filed prints, with both dates");
+  const printedRows = (id) => Object.fromEntries(JSON.parse(readFileSync(join(root, "public/data/bank-prints/jpm.json"), "utf8")).prints.find((p) => p.id === id).rows.map((row) => [row.id, row.values.find((v) => v.key === "four_wk_avg_bn").printed]));
+  const printedOld = printedRows("jpm-fund-flows-2026-10-28");
+  const printedNew = printedRows("jpm-fund-flows-2026-11-25");
+  const asPrinted = (text) => (text.startsWith("-") ? `−$${text.slice(1)}bn` : `$${text}bn`);
   Object.keys(newer).forEach((id, index) => {
-    const delta = Math.round((newer[id].four_wk_avg_bn[0] - older[id].four_wk_avg_bn[0]) * 10) / 10;
-    const text = `${delta > 0 ? "+" : delta < 0 ? "−" : ""}$${Math.abs(delta).toFixed(1)}bn`;
-    assert(flows.rows.items[index].cells[2].text === text, `fund flow ${id} change ${flows.rows.items[index].cells[2].text} !== ${text}`);
+    const [oldCell, newCell, changeCell] = flows.rows.items[index].cells;
+    assert(oldCell.text === asPrinted(printedOld[id]) && newCell.text === asPrinted(printedNew[id]), `fund flow ${id} shows the printed digits ${printedOld[id]} / ${printedNew[id]}, got ${oldCell.text} / ${newCell.text}`);
+    const digits = Math.max(...[printedOld[id], printedNew[id]].map((text) => (text.split(".")[1] ?? "").length));
+    const delta = newer[id].four_wk_avg_bn[0] - older[id].four_wk_avg_bn[0];
+    const abs = Math.abs(delta).toFixed(digits);
+    const text = `${Number(abs) === 0 ? "" : delta > 0 ? "+" : "−"}$${abs}bn`;
+    assert(changeCell.text === text, `fund flow ${id} change ${changeCell.text} !== ${text}`);
   });
+  assert(flows.rows.items.find((item) => item.label === "EM Bonds").cells.map((c) => c.text).join(" ") === "−$0.04bn −$0.60bn −$0.56bn", "EM Bonds keeps the printed two decimals");
 
   const citadel = card("citadel-pulse");
   assert(citadel.houseLabel === "Citadel Securities" && citadel.basis === "Citadel Securities" && citadel.print.stamp === "As of Dec 1, 2026", `Citadel ${citadel.basis} ${citadel.print.stamp}`);
