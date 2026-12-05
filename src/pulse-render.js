@@ -3,7 +3,7 @@
  * Soft ↔ Crowded tracks, and the bull / bear close. Mounts into [data-pulse].
  * "pack" is the full desk read. "cases" is the close alone, for the Vault pack.
  */
-import { jpmHeadline } from "./jpm-headline.js";
+import { deskLineHref, jpmHeadline } from "./jpm-headline.js";
 import { buildPulse, creditMeta, tracePath } from "./pulse-pack.js";
 import { deskFinancials } from "./desk-sector-print.js";
 
@@ -189,15 +189,15 @@ export function renderPulse(root, model) {
     return;
   }
   const head = [thesis(model)];
-  if (root.dataset.deskLine === "jpm") head.push(deskLine(jpmHeadline()));
+  if (root.dataset.deskLine === "jpm") head.push(deskLine(jpmHeadline(), deskLineHref(root.dataset.deskHref)));
   root.append(...head, runway(model), credit(model), dials(model, root.dataset.deskHref), cases(model), el("p", "pulse-foot", model.foot));
 }
 
 /** The Dashboard's one-line bank read, under the thesis. */
-function deskLine(line) {
+function deskLine(line, href) {
   const p = el("p", "pulse-desk-line");
   const link = el("a", "pulse-desk-link", "Desk →");
-  link.href = line.href;
+  link.href = href;
   p.append(el("strong", "", `${line.label}. `), line.text, " ", link);
   return p;
 }

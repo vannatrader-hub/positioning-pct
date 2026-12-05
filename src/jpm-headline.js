@@ -25,6 +25,10 @@ export function jpmHeadline() {
       `Tactical Positioning Monitor ${entryOf(tpm, "current_signal").value} as of ${asOfText(tpm)}. ` +
       `CTA positioning as of ${asOfText(cta)}: ${extremeSoft} of ${rows.length} markets are extreme soft; ` +
       `the highest is ${names(rows.filter((row) => row.pct === top))} at the ${ordinal(top)}, the lowest ${names(rows.filter((row) => row.pct === bottom))} at the ${ordinal(bottom)}.`,
-    href: "positioning/desk/#broad",
   };
+}
+
+/** The headline's link: the page's own desk link (`data-desk-href`), opened at the broad section. */
+export function deskLineHref(deskHref) {
+  return `${String(deskHref ?? "").split("#")[0]}#broad`;
 }
