@@ -35,9 +35,9 @@ export const RANGES = [
 const SETTLE = 60;
 
 export const COLORS = {
-  bull: "#4CAF50",
-  bear: "#FF5252",
-  neutral: "#2196F3",
+  bull: "var(--sc-soft, #25794a)",
+  bear: "var(--sc-crowded, #c13b3b)",
+  neutral: "var(--chart-mid, #8a97a3)",
 };
 
 const ok = (value) => typeof value === "number" && Number.isFinite(value);

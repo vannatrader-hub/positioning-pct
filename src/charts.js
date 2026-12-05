@@ -29,7 +29,7 @@ import { mountFlowShow } from "./flow-show.js";
 const STORAGE_KEY = "positioning-pct-source";
 const LATEST = WEEKS.length - 1;
 const CROSS_ASSET_PRINT = crossAssetPrint(crossAssetPrints);
-const HOUSE_COLORS = { jpm: "var(--house-jpm, #2c3f9e)", ms: "var(--house-ms, #4d3a8f)", gs: "var(--house-gs, #1d5f86)", boa: "var(--house-boa, #a32a26)", desk: TONE.ink };
+const HOUSE_COLORS = { jpm: "var(--house-jpm, #2c3a47)", ms: "var(--house-ms, #3f5a66)", gs: "var(--house-gs, #5a6f80)", boa: "var(--house-boa, #6e7c89)", desk: TONE.ink };
 const PCT_BANDS = [
   { from: 0, to: 40, fill: TONE.bandSoft, label: "Soft", ink: TONE.softInk },
   { from: 67, to: 100, fill: TONE.bandCrowded, label: "Crowded", ink: TONE.crowded },
@@ -550,7 +550,7 @@ function buildCredit() {
     drawBbb({
       ...common,
       label: `BBB minus AAA spread by week, now ${data.bbb.value} points.`,
-      series: [{ values: data.bbb.path, color: "#4a6cf7", area: true }],
+      series: [{ values: data.bbb.path, color: "var(--chart-cat-2, #5a6f80)", area: true }],
       yFormat: (value) => value.toFixed(2),
       tip: (index) => [weekTip(index), `BBB−AAA ${data.bbb.shown[index]} pts · ${ordinal(data.bbb.pctPath[index])} %ile`],
     });
@@ -564,7 +564,7 @@ function buildCredit() {
       endLabels: true,
       series: [
         { values: data.cdx.pctPath, color: TONE.ink, label: "CDX" },
-        { values: data.bbb.pctPath, color: "#4a6cf7", label: "BBB−AAA" },
+        { values: data.bbb.pctPath, color: "var(--chart-cat-2, #5a6f80)", label: "BBB−AAA" },
       ],
       tip: (index) => [weekTip(index), `CDX ${ordinal(data.cdx.pctPath[index])} %ile`, `BBB−AAA ${ordinal(data.bbb.pctPath[index])} %ile`],
     });

@@ -3,13 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The Desk · Positioning %.</title>
+    <title>The Desk · Positioning %</title>
     <meta
       name="description"
       content="The Dashboard: positioning reads, the Soft to Crowded desk, the market health snapshot, charts, New Today, and the vol, credit, and momentum wall."
     />
-    <meta name="theme-color" content="#f3f1ec" />
+    <meta name="theme-color" content="#f6f7f7" />
     <link rel="icon" href="%BASE_URL%favicon.svg" />
+    <link rel="preload" href="/src/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin />
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/styles.css" />
     <link rel="stylesheet" href="/src/public-top.css" />
@@ -19,7 +21,7 @@
     <a class="skip" href="#content">Skip to content</a>
     <header class="pub-top">
       <div class="pub-top-in is-wide">
-        <a class="lockup" href="../">Positioning<span class="mark">%.</span></a>
+        <a class="lockup" href="../">Positioning<span class="mark">%</span></a>
         <nav class="pub-nav" aria-label="Main">
           <a href="./" aria-current="page">The Desk</a>
           <a href="#wall">Desk wall</a>
@@ -38,7 +40,7 @@
         <section class="hero">
           <span class="pill"><i class="surface-dot" aria-hidden="true"></i>Dashboard</span>
           <div class="hero-row">
-            <h1><a class="lockup" href="./">Positioning<span class="mark">%.</span></a></h1>
+            <h1><a class="lockup" href="./">Positioning<span class="mark">%</span></a></h1>
             <a class="nt-chip" data-new-today data-public="1" href="../new-today/">
               <span class="nt-chip-top"><i class="nt-dot" aria-hidden="true"></i>New Today</span>
               <span class="nt-chip-sub" data-nt="sub">Checking the catch-up…</span>
@@ -250,9 +252,9 @@
               </div>
 
               <div class="legend mo-key" id="mo-key">
-                <span><i class="sw" style="background: #4caf50"></i><b data-key="bull">Bullish above +2</b></span>
-                <span><i class="sw" style="background: #2196f3"></i>Neutral</span>
-                <span><i class="sw" style="background: #ff5252"></i><b data-key="bear">Bearish below −2</b></span>
+                <span><i class="sw" style="background: var(--sc-soft)"></i><b data-key="bull">Bullish above +2</b></span>
+                <span><i class="sw" style="background: var(--chart-mid)"></i>Neutral</span>
+                <span><i class="sw" style="background: var(--sc-crowded)"></i><b data-key="bear">Bearish below −2</b></span>
                 <span data-key="caution"><i class="mo-dash is-caution"></i>Caution +9</span>
                 <span data-key="stretched"><i class="mo-dash is-stretched"></i>Stretched −5</span>
               </div>
@@ -365,7 +367,7 @@
 
       <footer class="site-footer">
         <div>
-          <a class="lockup" href="./">Positioning<span class="mark">%.</span></a>
+          <a class="lockup" href="./">Positioning<span class="mark">%</span></a>
           <p class="foot-note">Dashboard · public reading.</p>
         </div>
         <nav class="foot-links" aria-label="Footer">

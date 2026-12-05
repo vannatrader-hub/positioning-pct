@@ -3,11 +3,12 @@
  * The inline boot script in each page head sets `data-theme` on <html> before first
  * paint (stored `p-theme`, else light). An explicit stored dark choice is kept.
  * This module wires the topbar toggle, keeps aria-pressed and theme-color in step,
- * and follows a change made in another tab.
+ * follows a change made in another tab, and fires `p-theme` on document so plots that
+ * resolve token colors in script can redraw.
  */
 export const THEME_KEY = "p-theme";
 export const THEMES = ["light", "dark"];
-export const THEME_PAGE = { light: "#f3f1ec", dark: "#161410" };
+export const THEME_PAGE = { light: "#f6f7f7", dark: "#171a20" };
 
 export function resolveTheme(stored, _prefersDark) {
   if (THEMES.includes(stored)) return stored;
@@ -36,6 +37,7 @@ function apply(theme) {
   for (const button of document.querySelectorAll("[data-theme-set]")) {
     button.setAttribute("aria-pressed", String(button.dataset.themeSet === theme));
   }
+  document.dispatchEvent(new CustomEvent("p-theme", { detail: theme }));
 }
 
 if (typeof document !== "undefined") {

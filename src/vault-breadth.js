@@ -44,35 +44,49 @@ const NS = "http://www.w3.org/2000/svg";
 const DAY = 86400000;
 
 const INK = {
-  frame: "#8f8f8f",
-  grid: "rgba(0, 0, 0, 0.11)",
-  axis: "#1a1a1a",
-  up: "#000000",
-  down: "#e0102e",
-  ma: "#6a6fc0",
-  ma2: "#b56a2a",
-  spx: "#000000",
-  buy: "#17853b",
-  cross: "rgba(0, 0, 0, 0.45)",
+  frame: "var(--line-strong, #cfd3d7)",
+  grid: "var(--chart-grid, rgba(24, 28, 31, 0.08))",
+  axis: "var(--chart-axis, #6a7178)",
+  up: "var(--chart-series, #2c3a47)",
+  down: "var(--sc-crowded, #c13b3b)",
+  ma: "var(--chart-cat-2, #5a6f80)",
+  ma2: "var(--chart-cat-4, #3f5a66)",
+  spx: "var(--chart-cat-3, #8a97a3)",
+  buy: "var(--sc-soft, #25794a)",
+  cross: "var(--chart-crosshair, rgba(24, 28, 31, 0.28))",
+  plot: "var(--chart-plot, #ffffff)",
+  onBuy: "var(--sc-soft-on, #ffffff)",
+  lastHi: "var(--pct-last-hi, #c13b3b)",
+  lastLo: "var(--pct-last-lo, #25794a)",
+  gridStrong: "var(--chart-grid-strong, rgba(24, 28, 31, 0.16))",
 };
 
+/* Gradient stops are read from the theme tokens when a pane draws; SVG stops do not
+   follow custom properties in every engine. Each pane redraws on a theme change. */
 const GRADIENT = [
-  [0, "#bfe2d6"],
-  [0.22, "#d9ead2"],
-  [0.42, "#eeedc4"],
-  [0.62, "#f3e3b6"],
-  [0.82, "#f4d0b0"],
-  [1, "#f1bea7"],
+  [0, "--sc-soft-tint", "#e9f4ee"],
+  [0.5, "--chart-plot", "#ffffff"],
+  [1, "--sc-crowd-tint", "#fbebeb"],
 ];
 
 /* High of the pane is red, washout is green — vertical, not up/down. */
 const PCT_LINE = [
-  [0, "#e23b5a"],
-  [0.28, "#ee7a55"],
-  [0.52, "#e0b56a"],
-  [0.78, "#8cbc62"],
-  [1, "#2f9e5f"],
+  [0, "--pct-line-hi", "#c13b3b"],
+  [0.28, "--pct-line-hi-2", "#b86a58"],
+  [0.52, "--pct-line-mid", "#8a9096"],
+  [0.78, "--pct-line-lo-2", "#5a9a70"],
+  [1, "--pct-line-lo", "#25794a"],
 ];
+
+function tokenStops(stops) {
+  const style = getComputedStyle(document.documentElement);
+  return stops.map(([offset, name, fallback]) => [offset, style.getPropertyValue(name).trim() || fallback]);
+}
+
+const REDRAWS = new Set();
+document.addEventListener("p-theme", () => {
+  for (const redraw of REDRAWS) redraw();
+});
 
 let gradientSeq = 0;
 
@@ -233,7 +247,7 @@ function directionRuns(points, closes) {
   return runs;
 }
 
-function axisTag(layer, { x, y, text, stroke, color, fill = "#ffffff", bold = false }) {
+function axisTag(layer, { x, y, text, stroke, color, fill = INK.plot, bold = false }) {
   const width = text.length * 6 + 8;
   layer.append(
     svgNode("rect", { x: x + 1, y: y - 7.5, width, height: 15, fill, stroke, "stroke-width": 1, rx: 1.5 }),
@@ -299,7 +313,7 @@ function drawChart(host, doc, spx, state, head) {
 
     const defs = svgNode("defs");
     const gradient = svgNode("linearGradient", { id: gradientId, x1: 0, y1: pad.top, x2: 0, y2: height - pad.bottom, gradientUnits: "userSpaceOnUse" });
-    for (const [offset, color] of GRADIENT) gradient.append(svgNode("stop", { offset, "stop-color": color }));
+    for (const [offset, color] of tokenStops(GRADIENT)) gradient.append(svgNode("stop", { offset, "stop-color": color }));
     defs.append(gradient);
     svg.append(defs);
 
@@ -396,7 +410,7 @@ function drawChart(host, doc, spx, state, head) {
     tags.push(
       { y: y(last.c), text: fixed(last.c), stroke: INK.up, color: INK.up, bold: true },
       { y: y(avg[lastIndex]), text: fixed(avg[lastIndex]), stroke: INK.ma, color: INK.ma },
-      { y: by, text: String(buy), stroke: INK.buy, color: "#ffffff", fill: INK.buy, bold: true },
+      { y: by, text: String(buy), stroke: INK.buy, color: INK.onBuy, fill: INK.buy, bold: true },
     );
     for (const tag of spreadTags(tags, mainTop, mainTop + mainH)) axisTag(svg, { x: right, ...tag });
 
@@ -413,8 +427,8 @@ function drawChart(host, doc, spx, state, head) {
     hoverLayer = svgNode("g", { class: "bw-hover", visibility: "hidden" });
     hoverLayer.append(
       svgNode("line", { y1: pad.top, y2: height - pad.bottom, stroke: INK.cross, "stroke-dasharray": "3 3" }),
-      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: INK.up, "stroke-width": 1.6 }),
-      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: INK.spx, "stroke-width": 1.4, display: state.overlay ? "inline" : "none" }),
+      svgNode("circle", { r: 3.2, fill: INK.plot, stroke: INK.up, "stroke-width": 1.6 }),
+      svgNode("circle", { r: 3.2, fill: INK.plot, stroke: INK.spx, "stroke-width": 1.4, display: state.overlay ? "inline" : "none" }),
     );
     svg.append(hoverLayer);
     geometry = { bars, xs, y, spxY, spxCloses, left, right, from };
@@ -462,7 +476,7 @@ function drawChart(host, doc, spx, state, head) {
   return draw;
 }
 
-const CROSS_INK = { above: "#17853b", below: "#e0102e" };
+const CROSS_INK = { above: INK.buy, below: INK.down };
 
 function drawCumulative(host, doc, spx, state, head) {
   const svg = svgNode("svg", { class: "bw-svg", role: "img" });
@@ -514,7 +528,7 @@ function drawCumulative(host, doc, spx, state, head) {
 
     const defs = svgNode("defs");
     const gradient = svgNode("linearGradient", { id: gradientId, x1: 0, y1: pad.top, x2: 0, y2: height - pad.bottom, gradientUnits: "userSpaceOnUse" });
-    for (const [offset, color] of GRADIENT) gradient.append(svgNode("stop", { offset, "stop-color": color }));
+    for (const [offset, color] of tokenStops(GRADIENT)) gradient.append(svgNode("stop", { offset, "stop-color": color }));
     defs.append(gradient);
     svg.append(defs);
 
@@ -610,8 +624,8 @@ function drawCumulative(host, doc, spx, state, head) {
     hoverLayer = svgNode("g", { class: "bw-hover", visibility: "hidden" });
     hoverLayer.append(
       svgNode("line", { y1: pad.top, y2: height - pad.bottom, stroke: INK.cross, "stroke-dasharray": "3 3" }),
-      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: INK.up, "stroke-width": 1.6 }),
-      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: INK.spx, "stroke-width": 1.4, display: state.overlay ? "inline" : "none" }),
+      svgNode("circle", { r: 3.2, fill: INK.plot, stroke: INK.up, "stroke-width": 1.6 }),
+      svgNode("circle", { r: 3.2, fill: INK.plot, stroke: INK.spx, "stroke-width": 1.4, display: state.overlay ? "inline" : "none" }),
     );
     svg.append(hoverLayer);
     geometry = { bars, xs, y, spxY, spxCloses, avg, left, right, from };
@@ -726,7 +740,7 @@ function drawDualAverages(host, doc, spx, state, head) {
 
     const defs = svgNode("defs");
     const gradient = svgNode("linearGradient", { id: gradientId, x1: 0, y1: pad.top, x2: 0, y2: height - pad.bottom, gradientUnits: "userSpaceOnUse" });
-    for (const [offset, color] of GRADIENT) gradient.append(svgNode("stop", { offset, "stop-color": color }));
+    for (const [offset, color] of tokenStops(GRADIENT)) gradient.append(svgNode("stop", { offset, "stop-color": color }));
     defs.append(gradient);
     svg.append(defs);
 
@@ -817,8 +831,8 @@ function drawDualAverages(host, doc, spx, state, head) {
     hoverLayer = svgNode("g", { class: "bw-hover", visibility: "hidden" });
     hoverLayer.append(
       svgNode("line", { y1: pad.top, y2: height - pad.bottom, stroke: INK.cross, "stroke-dasharray": "3 3" }),
-      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: INK.up, "stroke-width": 1.6 }),
-      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: INK.spx, "stroke-width": 1.4, display: state.overlay ? "inline" : "none" }),
+      svgNode("circle", { r: 3.2, fill: INK.plot, stroke: INK.up, "stroke-width": 1.6 }),
+      svgNode("circle", { r: 3.2, fill: INK.plot, stroke: INK.spx, "stroke-width": 1.4, display: state.overlay ? "inline" : "none" }),
     );
     svg.append(hoverLayer);
     geometry = { bars, xs, y, spxY, spxCloses, left, right, from };
@@ -919,16 +933,16 @@ function drawPctChart(host, doc, state, head) {
       y2: top + mainH,
       gradientUnits: "userSpaceOnUse",
     });
-    for (const [offset, color] of PCT_LINE) gradient.append(svgNode("stop", { offset, "stop-color": color }));
+    for (const [offset, color] of tokenStops(PCT_LINE)) gradient.append(svgNode("stop", { offset, "stop-color": color }));
     defs.append(gradient);
     svg.append(defs);
 
-    svg.append(svgNode("rect", { x: left, y: top, width: plotW, height: mainH, fill: "#ffffff" }));
+    svg.append(svgNode("rect", { x: left, y: top, width: plotW, height: mainH, fill: INK.plot }));
 
     const grid = svgNode("g", { class: "bw-grid" });
     for (const rail of rails) {
       const ty = y(rail);
-      grid.append(svgNode("line", { x1: left, x2: right, y1: ty, y2: ty, stroke: "rgba(0, 0, 0, 0.16)", "stroke-width": 1 }));
+      grid.append(svgNode("line", { x1: left, x2: right, y1: ty, y2: ty, stroke: INK.gridStrong, "stroke-width": 1 }));
       grid.append(svgNode("text", { x: right + 6, y: ty + 3.5, fill: INK.axis, class: "bw-axis" }, String(rail)));
     }
     grid.append(svgNode("text", { x: right + 6, y: y(100) + 3.5, fill: INK.axis, class: "bw-axis" }, "100"));
@@ -936,7 +950,7 @@ function drawPctChart(host, doc, state, head) {
     const marks = monthMarks(bars[0].t, last.t, (plotW - 6) / ((t1 - t0) / DAY));
     for (const mark of marks) {
       const mx = x(utc(mark.t));
-      grid.append(svgNode("line", { x1: mx, x2: mx, y1: top, y2: top + mainH, stroke: "rgba(0, 0, 0, 0.06)" }));
+      grid.append(svgNode("line", { x1: mx, x2: mx, y1: top, y2: top + mainH, stroke: INK.grid }));
     }
     svg.append(grid);
 
@@ -957,8 +971,8 @@ function drawPctChart(host, doc, state, head) {
       x: right,
       y: y(last.c),
       text: fixed(last.c),
-      stroke: last.c >= 50 ? "#e23b5a" : "#2f9e5f",
-      color: last.c >= 50 ? "#e23b5a" : "#2f9e5f",
+      stroke: last.c >= 50 ? INK.lastHi : INK.lastLo,
+      color: last.c >= 50 ? INK.lastHi : INK.lastLo,
       bold: true,
     });
 
@@ -975,7 +989,7 @@ function drawPctChart(host, doc, state, head) {
     hoverLayer = svgNode("g", { class: "bw-hover", visibility: "hidden" });
     hoverLayer.append(
       svgNode("line", { y1: top, y2: height - pad.bottom, stroke: INK.cross, "stroke-dasharray": "3 3" }),
-      svgNode("circle", { r: 3.2, fill: "#ffffff", stroke: "#e23b5a", "stroke-width": 1.6 }),
+      svgNode("circle", { r: 3.2, fill: INK.plot, stroke: INK.lastHi, "stroke-width": 1.6 }),
     );
     svg.append(hoverLayer);
     geometry = { bars, xs, y, left, right, from };
@@ -1128,6 +1142,7 @@ function fillCard(card, doc, spx, defaults) {
   }
   const cumulativeDraw = dualAveragePeriods(doc) ? drawDualAverages : drawCumulative;
   redraw = pct ? drawPctChart(plot, doc, state, frameHeader) : (doc.kind === "cumulative" ? cumulativeDraw : drawChart)(plot, doc, overlay, state, frameHeader);
+  REDRAWS.add(redraw);
 }
 
 async function getJson(file) {

@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "check": "node scripts/check-site.mjs",
+    "check:copy": "node scripts/check-copy-unchanged.mjs",
     "pull:breadth": "node scripts/pull-breadth.mjs",
     "seed:nasdaq-ma": "node scripts/seed-nasdaq-ma.mjs",
     "breadth:nightly": "node scripts/breadth-nightly.mjs",

@@ -58,7 +58,7 @@ const previews = {
   "credit-stress": () =>
     miniLines([
       { values: creditCharts.cdx.pctPath, color: TONE.ink },
-      { values: creditCharts.bbb.pctPath, color: "#4a6cf7" },
+      { values: creditCharts.bbb.pctPath, color: "var(--chart-cat-2, #5a6f80)" },
     ], { domain: [60, 100] }),
   "fund-managers": () => miniBars(fms.trades, Math.max(...fms.trades.map((item) => item.value)) * 1.1),
   "risk-appetite": () => miniTracks(riskChart(latest).reads.map((read) => read.pct)),

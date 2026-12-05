@@ -172,7 +172,7 @@
 
 .sb-chip.is-calls { background: var(--soft-tint); color: var(--soft-ink); border-color: rgba(34, 197, 94, 0.28); }
 .sb-chip.is-puts { background: var(--sb-violet-tint); color: var(--sb-violet-ink); border-color: rgba(147, 97, 230, 0.26); }
-.sb-chip.is-mixed { background: var(--blue-tint); color: var(--blue-ink); border-color: rgba(74, 108, 247, 0.22); }
+.sb-chip.is-mixed { background: var(--blue-tint); color: var(--blue-ink); border-color: color-mix(in srgb, var(--blue-ink) 22%, transparent); }
 .sb-chip.is-high { background: var(--warn-tint); color: var(--warn-ink); border-color: rgba(234, 179, 8, 0.34); }
 .sb-chip.is-put-sale { background: var(--sb-orange-tint); color: var(--sb-orange-ink); border-color: rgba(234, 120, 40, 0.3); }
 
@@ -400,7 +400,7 @@
   padding: 12px 14px;
   border-radius: 14px;
   background: var(--blue-tint);
-  border: 1px solid rgba(74, 108, 247, 0.16);
+  border: 1px solid color-mix(in srgb, var(--blue-ink) 16%, transparent);
   border-left: 3px solid var(--ink);
 }
 
@@ -644,7 +644,7 @@
   border: 1px solid var(--line);
 }
 
-.fi-er.is-next { background: var(--blue-tint); border-color: rgba(74, 108, 247, 0.18); }
+.fi-er.is-next { background: var(--blue-tint); border-color: color-mix(in srgb, var(--blue-ink) 18%, transparent); }
 .fi-er.is-empty { background: var(--p-card-mute); border-style: dashed; border-color: var(--line-strong); }
 .fi-er-k { font-size: 10px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
 .fi-er-v { font-size: 13px; font-weight: 750; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -709,7 +709,7 @@
   padding: 6px 8px;
   border-radius: 8px;
   background: var(--blue-tint);
-  border: 1px solid rgba(74, 108, 247, 0.16);
+  border: 1px solid color-mix(in srgb, var(--blue-ink) 16%, transparent);
   font-size: 12.5px;
   color: var(--ink-2);
 }

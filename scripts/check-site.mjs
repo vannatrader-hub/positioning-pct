@@ -18,6 +18,7 @@ import { VAULT_ALLOWLIST, isAllowlisted } from "../src/vault-allowlist.js";
 import { FAMILY_ALLOWLIST, FAMILY_ENTRY } from "../src/family-allowlist.js";
 import { PRODUCT_FEEDS } from "../src/product-feeds.js";
 import { PUBLIC_DESK, checkPublicLayer } from "./check-public-layer.mjs";
+import { checkTheme } from "./check-theme.mjs";
 import { errorCopy, nextStep } from "../src/vault-signin.js";
 import { NT_SECTIONS, PUBLIC_NT_SECTIONS, SOURCE_LABELS, catchUpChip, catchUpCountText, catchUpDays, catchUpRange, catchUpSummary, catchUpWindowLabel, dayRelation, deskDay, deskDayStart, deskStateUrl, deskWindow, earlierState, emptyDeskMessage, feedLine, isMondayCatchUp, itemsForDay, laterState, priorWindowWord, publicDeskItems, readDeskState, rowDayLabel, usesSinceFriday, visibleDeskItems, windowLabel, yesterdayNote } from "../src/new-today-window.js";
 import { itemFromSoftCrowded, itemFromVolStress, planNewToday, runSelfTest, scrubCopy } from "./new-today-pack.mjs";
@@ -307,7 +308,9 @@ assert(readById("jpm-broad").pill === "mid → unwinding", `the weekly broad equ
 const glowing = latestReads.filter((read) => read.extreme);
 assert(glowing.length > 0 && glowing.length <= latestReads.length / 3, `${glowing.length} of ${latestReads.length} cards glow; tighten the thresholds`);
 const glowCss = readFileSync(join(root, "src/styles.css"), "utf8");
-assert(glowCss.includes(`--sc-glow-soft-max: ${GLOW_SOFT_MAX};`) && glowCss.includes(`--sc-glow-crowded-min: ${GLOW_CROWDED_MIN};`), "glow tokens match the desk thresholds");
+const tokensCss = readFileSync(join(root, "src/tokens.css"), "utf8");
+assert(tokensCss.includes(`--sc-glow-soft-max: ${GLOW_SOFT_MAX};`) && tokensCss.includes(`--sc-glow-crowded-min: ${GLOW_CROWDED_MIN};`), "glow tokens match the desk thresholds");
+assert(glowCss.startsWith('@import "./tokens.css";'), "styles.css takes every theme token from tokens.css");
 const glowRules = [...glowCss.matchAll(/\.sc-card\[data-extreme[^{]*\{([^}]*)\}/g)].map((match) => match[1]).join("");
 assert(glowRules.includes("box-shadow") && !/border(-width)?\s*:|outline\s*:/.test(glowRules), "extreme cards glow with a shadow, never an outline");
 const deskJs = readFileSync(join(root, "src/positioning.js"), "utf8");
@@ -369,7 +372,7 @@ assert(!/bbb|aa\b/i.test(pulse.credit.legs.map((leg) => leg.label).join(" ")), "
   assert(vaultPackJs.includes("label: filedFinancialsLabel(week)") && pulsePackJs.includes("financials.label ??"), "a filed week's bull case names its own pack date, or the freeze it carries");
 }
 const pulseCss = readFileSync(join(root, "src/styles.css"), "utf8");
-assert(pulseCss.includes("--p-armed: #c43c3c") && pulseCss.includes("--p-near-trigger: #c4784a") && pulseCss.includes("--p-brief-kw: var(--p-pct)") && !pulseCss.includes("sparkline"), "pick-3 tokens use the brand red and the stylesheet has no sparkline treatment");
+assert(tokensCss.includes("--p-armed: #c13b3b") && tokensCss.includes("--p-near-trigger: #6e5340") && tokensCss.includes("--p-brief-kw: var(--p-pct)") && !pulseCss.includes("sparkline"), "pick-3 tokens use the Crowded red and the stylesheet has no sparkline treatment");
 assert(pulseCss.includes(".pulse-track") && pulseCss.includes(".pulse-runway") && !/\.pulse[^{]*needle|\.pulse[^{]*gauge/.test(pulseCss), "the dial pattern is a track, not a gauge");
 for (const [file, href] of [
   ["desk/index.html", 'data-pulse="pack"'],
@@ -646,8 +649,8 @@ assert(!chartsScript.includes("Data from"), "charts script has no Data from plac
 assert(chartSvg.includes('bar.dataset.state = "na"') && chartSvg.includes('value.textContent = "N/A"'), "missing sector print draws an N/A stub");
 assert(!chartSvg.includes('class: "pc-val" }, "—"'), "sector chart does not label a missing print with an em dash");
 assert(siteStyles.includes('.sec-bar[data-state="na"]') && siteStyles.includes("height: 72px !important"), "N/A stub is a 72px hatched bar");
-assert(siteStyles.includes("--sec-mid: #9e978c"), "light Mid band is #9e978c, distinct from the N/A fill");
-assert(siteStyles.includes("--sec-na-fill: #e8e4dc") && siteStyles.includes("--sec-na-outline: #8a857c"), "N/A stub uses the grey fill and outline");
+assert(tokensCss.includes("--sec-mid: #c5c9ce") && tokensCss.includes("--sec-mid: #474d58"), "Mid band is a filled grey, distinct from the N/A well");
+assert(tokensCss.includes("--sec-na-fill: #f3f4f5") && tokensCss.includes("--sec-na-outline: #7a8087"), "N/A stub is a pale outlined well");
 const broadChart = broadEquityChart(7);
 assert(broadChart.read.value === "0.66" && broadChart.read.house === "jpm", `broad equity chart ${broadChart.read.value}`);
 assert(JSON.stringify(broadChart.lines.find((line) => line.label === "Equities").path) === JSON.stringify(broadChart.read.pctPath), "broad equity chart is the monitor's Equities line");
@@ -910,9 +913,9 @@ assert(homePage.includes('src="/src/market-health.js"') && !homePage.includes('d
 assert(!homePage.includes("PREVIEW MOCK") && !homePage.includes("NOT SHIPPED"), "the preview banner stays off the Dashboard");
 const mhCss = css.slice(css.indexOf("/* Market Health Soft-boxes"));
 assert(mhCss.startsWith("/* Market Health Soft-boxes"), "stylesheet has the Market Health block");
-assert(mhCss.includes("--mh-soft: #2f7a4a") && mhCss.includes("--mh-mid: #c8c2b6") && mhCss.includes("--mh-mid: #4a443a") && mhCss.includes("--mh-crowded: #b83232"), "snapshot cells use the locked green, grey, and red");
-assert(!mhCss.includes("#e91e63") && !mhCss.includes("#e91e8c"), "the snapshot board does not use the theme-card magenta");
-assert(css.includes("--sc-crowded: #e91e63") && css.includes("--sc-glow-crowded-rgb: 233, 30, 99"), "Soft ↔ Crowded theme-card magenta glow stays");
+assert(tokensCss.includes("--mh-soft: #25794a") && tokensCss.includes("--mh-mid: #c5c9ce") && tokensCss.includes("--mh-mid: #474d58") && tokensCss.includes("--mh-crowded: #c13b3b"), "snapshot cells use the locked green, grey, and red");
+assert(!mhCss.includes("#e91e63") && !mhCss.includes("#e91e8c"), "the snapshot board does not use a retired crowded color");
+assert(tokensCss.includes("--sc-crowded: #c13b3b") && tokensCss.includes("--sc-glow-crowded-rgb: 193, 59, 59") && tokensCss.includes("--sc-crowded: #ec6a68") && tokensCss.includes("--sc-glow-crowded-rgb: 236, 106, 104"), "very crowded theme cards glow in the Crowded red");
 for (const banned of ["options-flow/", "portfolio/", "spx-levels/", "insight/", "vol-credit-momentum"]) {
   assert(!homePage.includes(banned), `Dashboard home does not link ${banned}`);
 }
@@ -2293,7 +2296,12 @@ assert(csrRead.t[peak] >= "2025-04-01" && csrRead.t[peak] <= "2025-04-30" && csr
 const octDots = csrRead.t.filter((day, i) => csrRead.sell[i] && day >= "2026-10-01");
 assert(JSON.stringify(octDots) === '["2026-10-21","2026-10-26","2026-10-27"]', `October 2026 stress roll-over dots ${octDots}`);
 assert(csrRegimeOf(2) === "STRESS" && csrRegimeOf(1.99) === "ELEVATED" && csrRegimeOf(1) === "ELEVATED" && csrRegimeOf(-1) === "NORMAL" && csrRegimeOf(-1.01) === "LOW", "regime thresholds");
-assert(JSON.stringify(zColor(2.5)) === "[239,68,68]" && JSON.stringify(zColor(-1.5)) === "[34,197,94]" && JSON.stringify(zColor(1)) === "[115,115,115]", "Z line runs green, grey, red");
+assert(JSON.stringify(zColor(2.5)) === "[193,59,59]" && JSON.stringify(zColor(-1.5)) === "[37,121,74]" && JSON.stringify(zColor(1)) === "[61,68,75]", "Z line runs Soft green, mid-ink, Crowded red (light fallbacks)");
+assert(
+  readFileSync(join(root, "src/csr.js"), "utf8").includes("export function themeColors") &&
+    readFileSync(join(root, "src/vault-csr.js"), "utf8").includes('addEventListener("p-theme"'),
+  "CSR Z ink follows Soft/Crowded/mid-ink tokens and redraws on a theme change",
+);
 assert(cycleOf(1.5, -1) === "RECOVERING" && cycleOf(1.5, 1) === "DETERIORATING" && cycleOf(-1.5, -1) === "TIGHTENING" && cycleOf(0, 1) === "STABLE", "credit cycle phases");
 assert(biasOf(1) === "RISK-OFF" && biasOf(-1.01) === "RISK-ON" && biasOf(0) === "NEUTRAL", "bias");
 const csrJs = readFileSync(join(root, "src/vault-csr.js"), "utf8");
@@ -2304,7 +2312,7 @@ for (const piece of ["drawSpx", "drawZones", "drawBackground", "drawMarkers", "d
 assert(!/shadowBlur|backdrop-filter|feGaussian|filter:\s*blur|globalAlpha|drawImage\(/.test(csrChartJs), "Credit Spread Regime chart draws a sharp line with no glow or blur");
 const csrCss = css.slice(css.indexOf("/* Credit Spread Regime"), css.indexOf("/* Wall breadth"));
 assert(csrCss.includes(".csr-panel") && !/backdrop-filter|filter:\s*blur|-webkit-mask|mask-image/.test(csrCss), "Credit Spread Regime styles have no frost, blur, or soft mask");
-assert(csrCss.includes("background: #171717") && csrCss.includes("background: #262626") && !/rgba\(23,\s*23,\s*23,/.test(csrCss), "Credit Spread Regime stats panel is opaque");
+assert(csrCss.includes("background: var(--p-card)") && csrCss.includes("background: var(--chart-plot)") && csrCss.includes("background: var(--p-fill)") && !/#000\b|#171717|#050608/.test(csrCss), "Credit Spread Regime uses the card and plot tokens, never a black plate");
 
 /* Spot Vol Beta, card 01 on the wall: the gauge first, the desk estimate second, then the daily close line. */
 assert(!/svb-|id="svb-title"/.test(wallOutside), "Spot Vol Beta does not render outside the template");
@@ -3073,8 +3081,10 @@ function fnBody(source, name) {
   }
   return "";
 }
+/* Theme colors may move to tokens; every other byte of the draw code matches main. */
+const colorless = (body) => body.replace(/tokenStops\((\w+)\)/g, "$1").replace(/"(#[0-9a-f]{3,8}|rgba?\([^"]*\))"|\bINK\.\w+/gi, "COLOR");
 for (const name of ["drawChart", "drawCumulative", "drawPctChart"]) {
-  assert(fnBody(breadthJs, name) === fnBody(mainBreadthJs, name), `${name} is byte-identical to main (legend, BUY −1000, aria-label unchanged)`);
+  assert(colorless(fnBody(breadthJs, name)) === colorless(fnBody(mainBreadthJs, name)), `${name} matches main apart from theme colors (legend, BUY −1000, aria-label unchanged)`);
 }
 assert(breadthJs.includes("function drawDualAverages") && breadthJs.includes("dualAverageStatus"), "NYHL wall card draws two SMAs and uses the three-state status");
 assert(!fnBody(breadthJs, "drawDualAverages").includes("averageCrosses") && !fnBody(breadthJs, "drawDualAverages").includes("Cross above"), "NYHL dual-average card does not paint 50-day cross verticals");
@@ -3094,11 +3104,11 @@ for (const file of ["src/vault-breadth.js", "src/breadth.js", "scripts/pull-brea
 assert(THEME_KEY === "p-theme" && THEMES.join() === "light,dark", "theme persists under p-theme as light | dark");
 assert(resolveTheme("dark", false) === "dark" && resolveTheme("light", true) === "light", "a stored theme beats the first-visit default");
 assert(resolveTheme(null, true) === "light" && resolveTheme(null, false) === "light" && resolveTheme("sepia", true) === "light", "first visit defaults to light");
-assert(THEME_PAGE.light === "#f3f1ec" && THEME_PAGE.dark === "#161410", "theme-color follows the page token");
-const lightBlock = css.match(/:root,\s*\[data-theme="light"\] \{([^}]*)\}/)?.[1] ?? "";
-const darkBlock = css.match(/@media screen \{\s*:root\[data-theme="dark"\] \{([^}]*)\}/)?.[1] ?? "";
-for (const token of ["--p-page: #f3f1ec;", "--p-card: #ffffff;", "--p-ink: #141414;", "--sc-glow-alpha: 0.45;"]) assert(lightBlock.includes(token), `light theme keeps ${token}`);
-for (const token of ["--p-page: #161410;", "--p-card: #1e1b16;", "--p-ink: #f0e6d6;", "--sc-glow-alpha: 0.55;"]) assert(darkBlock.includes(token), `dark theme sets ${token}`);
+assert(THEME_PAGE.light === "#f6f7f7" && THEME_PAGE.dark === "#171a20", "theme-color follows the page token");
+const lightBlock = tokensCss.match(/:root,\s*\[data-theme="light"\] \{([^}]*)\}/)?.[1] ?? "";
+const darkBlock = tokensCss.match(/@media screen \{\s*:root\[data-theme="dark"\] \{([^}]*)\}/)?.[1] ?? "";
+for (const token of ["--p-page: #f6f7f7;", "--p-card: #ffffff;", "--p-ink: #181c1f;", "--sc-glow-alpha: 0.45;"]) assert(lightBlock.includes(token), `light theme keeps ${token}`);
+for (const token of ["--p-page: #171a20;", "--p-card: #20242b;", "--chart-plot: #1b1f26;", "--sc-glow-alpha: 0.55;"]) assert(darkBlock.includes(token), `dark theme sets ${token}`);
 assert(!/#12141a/i.test(css), "dark theme is the warm night twin, not the rejected ledger dark");
 assert(css.includes(".theme-toggle") && /@media print \{\s*\.theme-toggle \{ display: none; \}/.test(css), "toggle is styled on screen and hidden in print");
 for (const file of viteInputs) {
@@ -3116,7 +3126,9 @@ for (const file of viteInputs) {
 const familyEntry = readFileSync(join(root, "m4c8q/index.html"), "utf8");
 assert(familyEntry.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "").includes("theme-toggle") === false && familyEntry.includes("theme-toggle"), "family entry toggle lives inside the gated header");
 for (const file of ["src/vault-breadth.js", "src/csr-chart.js", "src/mag7-chart.js", "src/flow-chart.js"]) {
-  assert(!/data-theme|var\(--p-/.test(readFileSync(join(root, file), "utf8")), `${file} chart embed stays as shipped`);
+  const embed = readFileSync(join(root, file), "utf8");
+  assert(/--chart-plot|--sc-soft|--sc-crowded|--chart-/.test(embed), `${file} chart embed draws from the Calm Product tokens`);
+  assert(!/#050608|#171717|#000000\b/.test(embed), `${file} chart embed has no black plate`);
 }
 
 /* Market Health engine: inverse vol, credit stress, and honest gaps. */
@@ -3270,6 +3282,7 @@ assert(readFileSync(join(root, "src/study.js"), "utf8").includes("Call chain str
 assert(readFileSync(join(root, "src/analyzer-marks.js"), "utf8").includes("LIVE_FLOW_DATA") || readFileSync(join(root, "src/hub-analyzer.js"), "utf8").includes("LIVE_FLOW_DATA") || readFileSync(join(root, "src/analyzer-marks.js"), "utf8").includes("paid-data"), "analyzer marks skip the paid snapshot on Live");
 
 checkPublicLayer(assert);
+checkTheme(assert);
 
 /* Check modules in scripts/checks/ (check-*.mjs), run in name order. */
 for (const name of readdirSync(join(root, "scripts/checks")).filter((file) => /^check-.+\.mjs$/.test(file)).sort()) {

@@ -1,0 +1,577 @@
+/* Positioning % theme tokens: Calm Product (locked).
+   One set for every surface: landing, dense Desk, every chart. Light is the first paint;
+   dark is the twin set by data-theme on <html> (src/theme.js and the inline boot script).
+   Color is signal only: ink carries the UI, Soft green and Crowded red carry meaning.
+   Print always takes the light sheet: the dark block is screen-only. */
+
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./fonts/figtree-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2190-2195, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/dm-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/dm-mono-500.woff2") format("woff2");
+}
+
+/* ── Light (global default, first paint) ─────────────────────────── */
+:root,
+[data-theme="light"] {
+  /* Surfaces */
+  --p-page: #f6f7f7;
+  --p-card: #ffffff;
+  --p-card-mute: #eef0f1;
+  --p-line: #e6e8ea;
+  --p-line-strong: #cfd3d7;
+  --p-ink: #181c1f;
+  --p-body: #454c52;
+  --p-meta: #6a7178;
+  --p-number: #181c1f;
+  --p-topbar: #ffffff;
+  --p-pct: #c13b3b;                 /* brand % + Crowded red (tuned from #c43c3c for AA) */
+  --p-ink-2: #2c3338;
+  --p-fill: #eef0f1;
+  --p-pill: #ffffff;
+  --p-glass: #ffffff;               /* solid, no glass */
+  --p-raise: #ffffff;
+  --p-on-ink: #f6f7f7;              /* text on primary (ink) buttons */
+  --p-shade: 24, 28, 31;            /* ink rgb, for rgba(var(--p-shade), a) grids */
+  --p-shadow-rgb: 24, 28, 31;
+  --p-select: rgba(24, 28, 31, 0.12);
+
+  /* Soft / Mid / Crowded — color is signal only. Tuned from #2d7d46 / #c43c3c. */
+  --sc-soft: #25794a;
+  --sc-crowded: #c13b3b;
+  --sc-mid-track: #d4d8dc;
+  --sc-soft-ink: #1c6038;
+  --sc-soft-tint: #e9f4ee;
+  --sc-soft-edge: #bcdcc9;
+  --sc-soft-on: #ffffff;            /* text on solid Soft fill */
+  --sc-crowd-ink: #a02c2c;
+  --sc-crowd-tint: #fbebeb;
+  --sc-crowd-edge: #efc0c0;
+  --sc-crowd-on: #ffffff;           /* text on solid Crowded fill */
+  --sc-mid: #d4d8dc;
+  --sc-mid-tint: #eef0f1;
+  --sc-mid-ink: #3d444b;
+  --sc-glow-alpha: 0.45;
+  --sc-glow-soft-rgb: 37, 121, 74;     /* #25794a */
+  --sc-glow-crowded-rgb: 193, 59, 59;  /* #c13b3b */
+
+  /* Aliases used throughout styles.css / chart-svg.js */
+  --soft: var(--sc-soft);
+  --soft-ink: var(--sc-soft-ink);
+  --soft-ink-2: #164e2e;
+  --soft-tint: var(--sc-soft-tint);
+  --soft-tint-2: #d5eadc;
+  --soft-tint-3: #f4faf6;
+  --crowded: var(--sc-crowded);
+  --crowded-zone: var(--sc-crowded);
+  --crowded-line: rgba(193, 59, 59, 0.28);
+  --mid: var(--sc-mid-track);
+  --red: var(--p-pct);
+
+  /* Direction chips — level and direction do not share a color */
+  --dir-stretch-ink: #181c1f;
+  --dir-stretch-fill: #eef0f1;
+  --dir-stretch-edge: #cfd3d7;
+  --dir-unwind-ink: #454c52;
+  --dir-unwind-fill: transparent;
+  --dir-unwind-edge: #cfd3d7;
+
+  /* N/A — missing print, NOT Mid: pale fill + outline + label */
+  --sec-na-fill: #f3f4f5;
+  --sec-na-outline: #7a8087;
+  --sec-na-label: #5c636a;
+
+  /* Stale stamp */
+  --p-stale-ink: #6a7178;
+  --p-stale-fill: #eef0f1;
+  --p-stale-edge: #cfd3d7;
+
+  /* Sectors / Soft-boxes */
+  --sec-soft-x: #1c6038;
+  --sec-soft: #25794a;
+  --sec-mid: #c5c9ce;               /* visibly filled grey, distinct from N/A */
+  --sec-crowded: #c13b3b;
+  --sec-slider-track: #e6e8ea;
+  --sec-slider-fill: #c13b3b;
+  --sec-slider-thumb: #181c1f;
+
+  --mh-page: var(--p-page);
+  --mh-panel: var(--p-card);
+  --mh-ink: var(--p-ink);
+  --mh-body: var(--p-body);
+  --mh-meta: var(--p-meta);
+  --mh-line: var(--p-line);
+  --mh-soft: #25794a;
+  --mh-soft-deep: #1c6038;
+  --mh-mid: #c5c9ce;
+  --mh-mid-ink: #3d444b;
+  --mh-crowded: #c13b3b;
+  --mh-crowded-deep: #8a2222;
+  --mh-cell: 14px;
+  --mh-cell-gap: 3px;
+  --mh-radius: 2px;
+  --mh-label-w: 15.5rem;
+
+  /* Pulse / armed — stay in the Crowded-red family, no gold */
+  --p-armed: #c13b3b;
+  --p-armed-pill-bg: rgba(193, 59, 59, 0.12);
+  --p-near-trigger: #6e5340;        /* muted brown */
+  --p-near-pill-bg: #f3eee9;
+  --p-runway-track: var(--p-line);
+  --p-runway-fill-armed: var(--p-armed);
+  --p-runway-fill-ok: var(--sc-soft);
+  --p-credit-widen: var(--p-armed);
+  --p-credit-quiet: var(--sc-soft);
+  --p-credit-trace: var(--p-body);
+  --p-brief-accent: var(--p-pct);
+  --p-brief-title: var(--p-ink);
+  --p-brief-kw: var(--p-pct);
+
+  /* Neg / warn */
+  --neg-ink: #a02c2c;
+  --neg-ink-2: #8a2222;
+  --neg-tint: #fbebeb;
+  --warn-ink: #6e5340;
+  --warn-tint: #f3eee9;
+  --blue-ink: #3a4450;              /* slate */
+  --blue-tint: #eef0f1;
+
+  /* Gold maps to the muted near-trigger brown. */
+  --gold: #6e5340;
+  --gold-ink: #6e5340;
+  --gold-line: #cfd3d7;
+  --gold-rgb: 110, 83, 64;
+
+  /* Bank series — each bank pinned to one slot of the categorical slate set */
+  --house-jpm: #2c3a47;
+  --house-ms:  #3f5a66;
+  --house-gs:  #5a6f80;
+  --house-boa: #6e7c89;
+  --chart-cat-1: #2c3a47;
+  --chart-cat-2: #5a6f80;
+  --chart-cat-3: #8a97a3;
+  --chart-cat-4: #3f5a66;
+  --chart-cat-5: #6e7c89;
+  --chart-cat-6: #4a524e;
+
+  /* Charts */
+  --chart-plot: #ffffff;            /* light plot plate */
+  --chart-axis: #6a7178;
+  --chart-grid: rgba(24, 28, 31, 0.08);
+  --chart-grid-strong: rgba(24, 28, 31, 0.16);
+  --chart-crosshair: rgba(24, 28, 31, 0.28);
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-ink: #181c1f;
+  --chart-tooltip-edge: #e6e8ea;
+  --chart-label: #6a7178;
+  --chart-series: #2c3a47;          /* default single series, not ink-black */
+  --chart-mid: #8a97a3;
+  --pct-line-hi: #c13b3b;           /* Nasdaq %-above-MA: red at the HIGH of the pane */
+  --pct-line-hi-2: #b86a58;
+  --pct-line-mid: #8a9096;
+  --pct-line-lo-2: #5a9a70;
+  --pct-line-lo: #25794a;           /* green at the LOW of the pane */
+  --pct-last-hi: #c13b3b;
+  --pct-last-lo: #25794a;
+
+  /* Theme toggle */
+  --theme-toggle-pill: #eef0f1;
+  --theme-toggle-on: #181c1f;
+  --theme-toggle-off: #6a7178;
+
+  /* Elevation + selection */
+  --shadow: 0 1px 2px rgba(24, 28, 31, 0.04), 0 12px 32px -12px rgba(24, 28, 31, 0.12);
+  --shadow-lift: 0 2px 4px rgba(24, 28, 31, 0.06), 0 16px 36px -10px rgba(24, 28, 31, 0.16);
+  --focus: #181c1f;
+  --link: #181c1f;
+  --link-hover: #181c1f;
+
+  color-scheme: light;
+}
+
+/* ── Dark (toggle only; never first paint, never prefers-color-scheme) ── */
+@media screen {
+  :root[data-theme="dark"] {
+    --p-page: #171a20;
+    --p-card: #20242b;
+    --p-card-mute: #2a2f37;
+    --p-line: #2c313a;
+    --p-line-strong: #434a56;
+    --p-ink: #f2f3f4;
+    --p-body: #bcc1c7;
+    --p-meta: #8f959c;
+    --p-number: #f2f3f4;
+    --p-topbar: #20242b;
+    --p-pct: #ec6a68;
+    --p-ink-2: #d5dae0;
+    --p-fill: #2a2f37;
+    --p-pill: #2a2f37;
+    --p-glass: #20242b;
+    --p-raise: #262b33;
+    --p-on-ink: #171a20;
+    --p-shade: 242, 243, 244;
+    --p-shadow-rgb: 0, 0, 0;
+    --p-select: rgba(242, 243, 244, 0.16);
+
+    --sc-soft: #4cb87a;             /* lifted for contrast on the slate page */
+    --sc-crowded: #ec6a68;
+    --sc-mid-track: #474d58;
+    --sc-soft-ink: #86d6a8;
+    --sc-soft-tint: #16301f;
+    --sc-soft-edge: #285a3b;
+    --sc-soft-on: #0b1a10;
+    --sc-crowd-ink: #f4a09e;
+    --sc-crowd-tint: #37191b;
+    --sc-crowd-edge: #6b2f31;
+    --sc-crowd-on: #1a0b0b;
+    --sc-mid: #474d58;
+    --sc-mid-tint: #2a2f37;
+    --sc-mid-ink: #d5dae0;
+    --sc-glow-alpha: 0.55;
+    --sc-glow-soft-rgb: 76, 184, 122;     /* #4cb87a */
+    --sc-glow-crowded-rgb: 236, 106, 104; /* #ec6a68 */
+
+    --soft: var(--sc-soft);
+    --soft-ink: var(--sc-soft-ink);
+    --soft-ink-2: #a3e0be;
+    --soft-tint: var(--sc-soft-tint);
+    --soft-tint-2: #1c3a26;
+    --soft-tint-3: #122418;
+    --crowded: var(--sc-crowded);
+    --crowded-zone: var(--sc-crowded);
+    --crowded-line: rgba(236, 106, 104, 0.32);
+    --mid: var(--sc-mid-track);
+    --red: var(--p-pct);
+
+    --dir-stretch-ink: #f2f3f4;
+    --dir-stretch-fill: #2a2f37;
+    --dir-stretch-edge: #434a56;
+    --dir-unwind-ink: #bcc1c7;
+    --dir-unwind-fill: transparent;
+    --dir-unwind-edge: #434a56;
+
+    --sec-na-fill: #1c2026;
+    --sec-na-outline: #8f959c;
+    --sec-na-label: #c5cad0;
+
+    --p-stale-ink: #8f959c;
+    --p-stale-fill: #2a2f37;
+    --p-stale-edge: #434a56;
+
+    --sec-soft-x: #2d7d46;
+    --sec-soft: #4cb87a;
+    --sec-mid: #474d58;
+    --sec-crowded: #ec6a68;
+    --sec-slider-track: #2c313a;
+    --sec-slider-fill: #ec6a68;
+    --sec-slider-thumb: #f2f3f4;
+
+    --mh-page: var(--p-page);
+    --mh-panel: var(--p-card);
+    --mh-ink: var(--p-ink);
+    --mh-body: var(--p-body);
+    --mh-meta: var(--p-meta);
+    --mh-line: var(--p-line);
+    --mh-soft: #4cb87a;
+    --mh-soft-deep: #2d7d46;
+    --mh-mid: #474d58;
+    --mh-mid-ink: #d5dae0;
+    --mh-crowded: #ec6a68;
+    --mh-crowded-deep: #c13b3b;
+
+    --p-armed: #ec6a68;
+    --p-armed-pill-bg: rgba(236, 106, 104, 0.16);
+    --p-near-trigger: #d2b49a;
+    --p-near-pill-bg: #2a241f;
+    --p-runway-track: var(--p-line);
+    --p-runway-fill-armed: var(--p-armed);
+    --p-runway-fill-ok: var(--sc-soft);
+    --p-credit-widen: var(--p-armed);
+    --p-credit-quiet: var(--sc-soft);
+    --p-credit-trace: var(--p-body);
+    --p-brief-accent: var(--p-pct);
+    --p-brief-title: var(--p-ink);
+    --p-brief-kw: var(--p-pct);
+
+    --neg-ink: #f4a09e;
+    --neg-ink-2: #ec6a68;
+    --neg-tint: #37191b;
+    --warn-ink: #d2b49a;
+    --warn-tint: #2a241f;
+    --blue-ink: #c5d0da;
+    --blue-tint: #2a2f37;
+
+    --gold: #d2b49a;
+    --gold-ink: #d2b49a;
+    --gold-line: #434a56;
+    --gold-rgb: 210, 180, 154;
+
+    --house-jpm: #c5d0da;
+    --house-ms:  #8fb0b8;
+    --house-gs:  #9aafbf;
+    --house-boa: #b3bec8;
+    --chart-cat-1: #c5d0da;
+    --chart-cat-2: #9aafbf;
+    --chart-cat-3: #7d8b97;
+    --chart-cat-4: #8fb0b8;
+    --chart-cat-5: #b3bec8;
+    --chart-cat-6: #a8aea9;
+
+    --chart-plot: #1b1f26;          /* slate plate, never white */
+    --chart-axis: #8f959c;
+    --chart-grid: rgba(242, 243, 244, 0.08);
+    --chart-grid-strong: rgba(242, 243, 244, 0.16);
+    --chart-crosshair: rgba(242, 243, 244, 0.32);
+    --chart-tooltip-bg: #20242b;
+    --chart-tooltip-ink: #f2f3f4;
+    --chart-tooltip-edge: #2c313a;
+    --chart-label: #8f959c;
+    --chart-series: #c5d0da;
+    --chart-mid: #7d8b97;
+    --pct-line-hi: #ec6a68;
+    --pct-line-hi-2: #d4897a;
+    --pct-line-mid: #8a9096;
+    --pct-line-lo-2: #6fb88a;
+    --pct-line-lo: #4cb87a;
+    --pct-last-hi: #ec6a68;
+    --pct-last-lo: #4cb87a;
+
+    --theme-toggle-pill: #2a2f37;
+    --theme-toggle-on: #f2f3f4;
+    --theme-toggle-off: #8f959c;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 12px 32px -12px rgba(0, 0, 0, 0.50);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.34), 0 16px 36px -10px rgba(0, 0, 0, 0.55);
+    --focus: #f2f3f4;
+    --link: #f2f3f4;
+    --link-hover: #f2f3f4;
+
+    color-scheme: dark;
+  }
+}
+
+/* ── Shared (both themes) ────────────────────────────────────────── */
+:root {
+  --canvas: var(--p-page);
+  --surface: var(--p-card);
+  --ink: var(--p-ink);
+  --ink-2: var(--p-ink-2);
+  --muted: var(--p-body);
+  --faint: var(--p-meta);
+  --line: var(--p-line);
+  --line-strong: var(--p-line-strong);
+  --fill: var(--p-fill);
+
+  /* Type — Figtree for display, headings and body. DM Mono for numbers. */
+  --font-display: Figtree, system-ui, -apple-system, sans-serif;
+  --font-body: Figtree, system-ui, -apple-system, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --wordmark: var(--font-display);
+  --sans: var(--font-body);
+
+  /* Scale. Desktop first; 390 uses the clamp floor / the 390 media block. */
+  --t-display: clamp(2.6rem, 6vw, 5.2rem);     /* 83px @1440, ~42px @390 */
+  --t-display-lh: 1.13;
+  --t-display-ls: -0.045em;
+  --t-h1: clamp(1.9rem, 3.6vw, 2.9rem);        /* 46px / 30px */
+  --t-h1-lh: 1.1;
+  --t-h1-ls: -0.035em;
+  --t-h2: clamp(1.5rem, 2.4vw, 2rem);          /* 32px / 24px */
+  --t-h2-lh: 1.2;
+  --t-h2-ls: -0.025em;
+  --t-h3: 1.25rem;                              /* 20px; 18px @390 */
+  --t-h3-lh: 1.3;
+  --t-h3-ls: -0.015em;
+  --t-h4: 1.0625rem;                            /* 17px */
+  --t-h4-lh: 1.35;
+  --t-h4-ls: -0.01em;
+  --t-lede: 1.25rem;                            /* 20px; 18px @390 */
+  --t-lede-lh: 1.6;
+  --t-body: 1.0625rem;                          /* 17px */
+  --t-body-lh: 1.6;
+  --t-small: 0.9375rem;                         /* 15px — Desk chrome / table text */
+  --t-small-lh: 1.5;
+  --t-caption: 0.8125rem;                       /* 13px */
+  --t-caption-lh: 1.45;
+  --t-mono: 0.6875rem;                          /* 11px labels, as-of, stamps */
+  --t-mono-ls: 0.08em;
+  --t-stat: clamp(3.5rem, 8vw, 6.5rem);         /* 104px / 56–84px */
+  --t-stat-lh: 0.9;
+  --t-stat-ls: -0.06em;
+  --t-stat-sm: 1.5rem;                          /* 24px mono stats */
+  --t-kicker: 0.78125rem;                       /* 12.5px */
+  --lh: 1.6;
+
+  /* Shape */
+  --radius: 20px;           /* landing and prose cards */
+  --r-card: 20px;
+  --r-card-dense: 12px;     /* Desk and chart cards */
+  --r-chip: 999px;
+  --r-pill: 999px;
+  --r-btn: 999px;
+  --r-input: 12px;
+  --r-chart-zone: 6px;
+  --r-toggle: 999px;
+
+  /* Space */
+  --wrap: 1120px;
+  --wrap-desk: 1320px;
+  --gut: 32px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 96px;
+
+  /* Borders / rows */
+  --bw: 1px;
+  --bw-strong: 1.5px;       /* N/A outline only — not a masthead rule */
+  --bw-focus: 2px;
+  --row-comfortable: 44px;
+  --row-compact: 32px;
+
+  /* Extreme glow (theme cards only). Thresholds stay 25 / 90. */
+  --sc-glow-soft-max: 24;
+  --sc-glow-crowded-min: 90;
+  --sc-glow-blur: 18px;
+  --sc-glow-spread: 2px;
+  --sc-shadow-y: 10px;
+  --sc-shadow-blur: 28px;
+
+  /* Soft-box / Nasdaq rails — values, not colors */
+  --pct-rails: 20, 40, 60, 80;     /* mirrors PCT_RAILS in src/breadth.js */
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gut: 20px;
+    --t-h3: 1.125rem;       /* 18px */
+    --t-lede: 1.125rem;     /* 18px */
+    /* body stays 17px at 390 — readability first */
+  }
+}
+
+/* Tabular figures: mono is tabular by construction; also force on any number in Figtree. */
+.num,
+.mono,
+[data-num],
+td.num,
+th.num,
+.stats dd,
+.ticks,
+.bw-axis,
+.asof,
+.tag,
+.stamp {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "kern" 1;
+}
+.font-mono,
+.asof,
+.tag,
+.stamp,
+.ticks,
+.bw-axis,
+td.num,
+th.num {
+  font-family: var(--font-mono);
+}
+
+/* Focus — 2px ink ring */
+:focus-visible {
+  outline: var(--bw-focus) solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Weights, small radii and hairlines shared by the page stylesheets. */
+:root {
+  --font-sans: var(--font-body);
+  --w-head: 700;
+  --w-title: 650;
+  --w-ui: 600;
+  --r-xs: 6px;
+  --r-md: 14px;
+  --b-hair: var(--bw) solid var(--p-line);
+  --b-strong: var(--bw) solid var(--p-line-strong);
+}
+
+/* ── Component recipes ── */
+
+/* Extreme glow — theme cards only, never Soft-box cells. Glow = level only. */
+.sc-card[data-extreme="crowded"] {
+  box-shadow:
+    0 0 var(--sc-glow-blur) var(--sc-glow-spread) rgba(var(--sc-glow-crowded-rgb), var(--sc-glow-alpha)),
+    0 var(--sc-shadow-y) var(--sc-shadow-blur) rgba(var(--sc-glow-crowded-rgb), 0.22),
+    var(--shadow);
+}
+.sc-card[data-extreme="soft"] {
+  box-shadow:
+    0 0 var(--sc-glow-blur) var(--sc-glow-spread) rgba(var(--sc-glow-soft-rgb), var(--sc-glow-alpha)),
+    0 var(--sc-shadow-y) var(--sc-shadow-blur) rgba(var(--sc-glow-soft-rgb), 0.22),
+    var(--shadow);
+}
+
+.chip-soft { background: var(--sc-soft); color: var(--sc-soft-on); }
+.chip-crowded { background: var(--sc-crowded); color: var(--sc-crowd-on); }
+.chip-mid {
+  background: var(--sc-mid-tint);
+  color: var(--sc-mid-ink);
+  box-shadow: inset 0 0 0 1px var(--p-line-strong);
+}
+.chip-stretch {
+  background: var(--dir-stretch-fill);
+  color: var(--dir-stretch-ink);
+  box-shadow: inset 0 0 0 1px var(--dir-stretch-edge);
+}
+.chip-unwind {
+  background: var(--dir-unwind-fill);
+  color: var(--dir-unwind-ink);
+  box-shadow: inset 0 0 0 1px var(--dir-unwind-edge);
+}
+.stamp-example,
+.stamp-stale {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  letter-spacing: var(--t-mono-ls);
+  text-transform: uppercase;
+  color: var(--p-stale-ink);
+  background: var(--p-stale-fill);
+  border: 1px dashed var(--p-stale-edge);
+  border-radius: 2px;
+  padding: 3px 6px;
+}
+
+.sec-bar[data-state="na"],
+.na-cell {
+  background: var(--sec-na-fill);
+  box-shadow: inset 0 0 0 var(--bw-strong) var(--sec-na-outline);
+}
+.sec-bar[data-state="na"] .sec-bar-value,
+.na-cell,
+.na-label {
+  color: var(--sec-na-label);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

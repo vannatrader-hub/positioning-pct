@@ -8,8 +8,10 @@
       name="description"
       content="A weekly tip-sheet on market positioning: sectors, credit, volatility and breadth on one Soft ↔ Crowded scale, in plain English. The whole Desk is open."
     />
-    <meta name="theme-color" content="#f3f1ec" />
+    <meta name="theme-color" content="#f6f7f7" />
     <link rel="icon" href="%BASE_URL%favicon.svg" />
+    <link rel="preload" href="/src/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin />
     <script>(function(){var h=location.hash.slice(1);if(!h)return;var own=" main mast mast-live hero-h this-week week-meta week-h week-note week-cta new-today nt-h nt-rows on-the-desk desk-h how-to-read rd-h straight-talk pair-h cta-h ";if(own.indexOf(" "+h+" ")<0)location.replace("%BASE_URL%desk/"+location.hash)})();</script>
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/public.css" />
@@ -20,7 +22,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="pub-top">
       <div class="pub-top-in">
-        <a class="lockup" href="./" aria-current="page">Positioning<span class="mark">%.</span></a>
+        <a class="lockup" href="./" aria-current="page">Positioning<span class="mark">%</span></a>
         <nav class="pub-nav" aria-label="Main">
           <a href="desk/">The Desk</a>
           <a href="desk/#wall">Desk wall</a>
@@ -41,7 +43,6 @@
 
         <section class="hero" aria-labelledby="hero-h">
           <div>
-            <p class="kicker hero-kicker">The weekly positioning tip-sheet</p>
             <h1 id="hero-h">See what's <span class="sig-soft">soft</span>. Know what's <span class="sig-crowded">crowded</span>.</h1>
             <p class="lede">Positioning % shows <strong>where the big money already sits</strong> — sectors, credit, volatility and market breadth — scored on one Soft ↔ Crowded scale and written in plain English. Not where prices go next. Where the crowd is standing right now.</p>
             <div class="cta-row">
@@ -88,7 +89,7 @@
           <div class="sec-head">
             <p class="kicker"><span class="n">02</span>New Today</p>
             <div>
-              <h2 id="nt-h">What’s landed on the Desk.</h2>
+              <h2 id="nt-h">What's landed on the Desk.</h2>
               <p class="sec-sub">The latest arrivals on the public Desk, newest first. Each row keeps the day it landed.</p>
             </div>
           </div>
@@ -127,7 +128,7 @@
                   <p class="open-live">Open on the Desk <span class="arr" aria-hidden="true">→</span></p>
                 </article>
               </a>
-              <p class="cap"><span class="kicker">Soft ↔ Crowded card · filed print</span>A real print with its own as-of date. Very crowded cards glow magenta and very soft ones glow green; this one sits mid, so it doesn't glow.</p>
+              <p class="cap"><span class="kicker">Soft ↔ Crowded card · filed print</span>A real print with its own as-of date. Very crowded cards glow red and very soft ones glow green; this one sits mid, so it doesn't glow.</p>
             </div>
             <div>
               <a class="scard-link" href="desk/#market-health" aria-label="Open the Market Health board on the Desk">
@@ -227,7 +228,7 @@
     <footer class="pub-foot">
       <div class="wrap">
         <div>
-          <a class="lockup" href="./">Positioning<span class="mark">%.</span></a>
+          <a class="lockup" href="./">Positioning<span class="mark">%</span></a>
           <p class="disc">Desk read — not a forecast / not investment advice.</p>
           <p>Positioning % summarizes bank research and the Desk's own boards to show where money is already positioned. It does not predict prices and is not a recommendation to buy or sell anything. Do your own work; size for your own account. Example cards and How to read figures use made-up data and are not live readings.</p>
         </div>

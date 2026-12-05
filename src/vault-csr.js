@@ -3,7 +3,7 @@
  * after the Vault gate opens the page and reads the committed FRED series in
  * public/data/vault/credit-spread-regime/csr.json.
  */
-import { CSR_COLORS, csrPanel, csrSeries, panelText, panelTones, zColor } from "./csr.js";
+import { csrPanel, csrSeries, panelText, panelTones, themeColors, zColor } from "./csr.js";
 import { createCsrChart } from "./csr-chart.js";
 import { onDeskReady } from "./when-mounted.js";
 
@@ -41,16 +41,17 @@ function dayLabel(iso) {
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
 
-function toneColor(tone) {
-  if (tone === "bear") return rgb(CSR_COLORS.bear);
-  if (tone === "bear-soft") return rgb(CSR_COLORS.bear, 0.6);
-  if (tone === "bull") return rgb(CSR_COLORS.bull);
-  return rgb(CSR_COLORS.neutral);
+/** Panel/legend tones use full Soft/Crowded/mid-ink — never an alpha fade that drops AA. */
+function toneColor(tone, colors = themeColors()) {
+  if (tone === "bear" || tone === "bear-soft") return rgb(colors.bear);
+  if (tone === "bull") return rgb(colors.bull);
+  return rgb(colors.neutral);
 }
 
 function renderPanel(table, panel) {
   const text = panelText(panel);
   const tones = panelTones(panel);
+  const colors = themeColors();
   const head = el("tr", "csr-panel-head");
   head.append(el("th", "", "Credit Spread Regime"), el("th", ""));
   head.firstChild.scope = "col";
@@ -61,7 +62,7 @@ function renderPanel(table, panel) {
     name.scope = "row";
     const value = el("td", "", text[key]);
     value.dataset.key = key;
-    value.style.color = key === "z" ? rgb(zColor(panel.z)) : toneColor(tones[key]);
+    value.style.color = key === "z" ? rgb(zColor(panel.z, undefined, colors)) : toneColor(tones[key], colors);
     row.append(name, value);
     body.append(row);
   }
@@ -73,11 +74,12 @@ function renderPanel(table, panel) {
 function renderLegend(legend, series, at, hovering) {
   const panel = csrPanel(series, at);
   const text = panelText(panel);
+  const colors = themeColors();
   const name = el("span", "csr-legend-name", "CSR");
   const value = el("span", "csr-legend-val", text.z);
-  value.style.color = rgb(zColor(panel.z));
+  value.style.color = rgb(zColor(panel.z, undefined, colors));
   const regime = el("span", "csr-legend-regime", panel.regime ?? "");
-  regime.style.color = toneColor(panelTones(panel).regime);
+  regime.style.color = toneColor(panelTones(panel).regime, colors);
   const parts = [name, value, regime];
   if (hovering) {
     parts.push(el("span", "csr-legend-meta", `${dayLabel(panel.date)} · HY ${text.hy} · IG ${text.ig} · excess ${text.excess}`));
@@ -102,16 +104,18 @@ function mountCsr(card, doc) {
   const asof = card.querySelector("#csr-asof");
   const live = card.querySelector("#csr-live");
   let series = csrSeries(doc);
+  let hoverAt = null;
 
   const chart = createCsrChart(frame, {
     onHover(at) {
+      hoverAt = at;
       renderLegend(legend, series, at ?? series.t.length - 1, at !== null);
     },
   });
 
   function paint() {
     renderPanel(table, csrPanel(series));
-    renderLegend(legend, series, series.t.length - 1, false);
+    renderLegend(legend, series, hoverAt ?? series.t.length - 1, hoverAt !== null);
     const label = summary(series, doc);
     frame.querySelector("canvas").setAttribute("aria-label", label);
     live.textContent = label;
@@ -119,6 +123,7 @@ function mountCsr(card, doc) {
 
   chart.setSeries(series);
   paint();
+  document.addEventListener("p-theme", paint);
 
   /* The panel floats in the pane's right margin, so the last session stays clear of it. */
   const stage = card.querySelector(".csr-stage");

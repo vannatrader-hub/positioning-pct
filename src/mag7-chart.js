@@ -9,19 +9,22 @@ import { niceTicks } from "./flow-chart.js";
 import { COLORS, fmtAxis } from "./mag7-osc.js";
 
 export const PANE = {
-  bg: "#050608",
-  axis: "#b2b5be",
-  axisLine: "rgba(255, 255, 255, 0.12)",
-  grid: "rgba(255, 255, 255, 0.035)",
-  zero: "rgba(120, 123, 134, 0.7)",
-  cross: "#9598a1",
-  caution: "#ffb74d",
-  stretched: "#26c6da",
+  bg: "var(--chart-plot, #ffffff)",
+  axis: "var(--chart-axis, #6a7178)",
+  axisLine: "var(--p-line, #e4e7ea)",
+  grid: "var(--chart-grid, rgba(24, 28, 31, 0.08))",
+  zero: "var(--chart-mid, #8a97a3)",
+  cross: "var(--chart-crosshair, rgba(24, 28, 31, 0.28))",
+  caution: "var(--gold, #6e5340)",
+  stretched: "var(--chart-cat-3, #8a97a3)",
   band: {
-    bull: "rgba(76, 175, 80, 0.15)",
-    bear: "rgba(255, 82, 82, 0.15)",
-    neutral: "rgba(33, 150, 243, 0.1)",
+    bull: "var(--sc-soft-tint, #e9f4ee)",
+    bear: "var(--sc-crowd-tint, #fbebeb)",
+    neutral: "var(--sc-mid-tint, #f1f2f3)",
   },
+  tag: "var(--p-card, #ffffff)",
+  tagInk: "var(--p-ink, #181c1f)",
+  onInk: "var(--p-on-ink, #ffffff)",
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -38,7 +41,7 @@ function monthTicks(dates, from, to) {
   return ticks;
 }
 
-function axisTag(root, { x, y, text, fill, ink = "#fff", width }) {
+function axisTag(root, { x, y, text, fill, ink = PANE.tagInk, width }) {
   const h = 18;
   root.append(
     svg("rect", { x, y: y - h / 2, width, height: h, rx: 2, fill }),
@@ -161,8 +164,8 @@ export function drawOscillator(root, spec, width, height) {
 
   const lastValue = result.values[to];
   const tagW = axisW - 4;
-  const tags = [...pivotLines.map((line) => ({ ...line, ink: "#0b0d12" }))];
-  if (lastValue !== null) tags.push({ y: y(lastValue), text: fmtAxis(lastValue), color: colorAt(to), ink: "#fff", last: true });
+  const tags = [...pivotLines.map((line) => ({ ...line, ink: PANE.tagInk }))];
+  if (lastValue !== null) tags.push({ y: y(lastValue), text: fmtAxis(lastValue), color: colorAt(to), ink: PANE.onInk, last: true });
   tags.sort((a, b) => a.y - b.y);
   for (let index = 1; index < tags.length; index += 1) {
     if (tags[index].y - tags[index - 1].y < 19) {
@@ -176,10 +179,10 @@ export function drawOscillator(root, spec, width, height) {
   const vLine = svg("line", { y1: pad.top, y2: bottom, stroke: PANE.cross, "stroke-dasharray": "4 4", "stroke-width": 1 });
   const hLine = svg("line", { x1: pad.left, x2: right, stroke: PANE.cross, "stroke-dasharray": "4 4", "stroke-width": 1 });
   const dot = svg("circle", { r: 3.5, stroke: PANE.bg, "stroke-width": 1.5 });
-  const dateBox = svg("rect", { height: 20, rx: 2, fill: "#2a2e39" });
-  const dateText = svg("text", { class: "mo-tag", fill: "#fff", "text-anchor": "middle" });
-  const valBox = svg("rect", { x: right + 2, width: tagW, height: 18, rx: 2, fill: "#2a2e39" });
-  const valText = svg("text", { x: right + 8, class: "mo-tag", fill: "#fff" });
+  const dateBox = svg("rect", { height: 20, rx: 2, fill: PANE.tag });
+  const dateText = svg("text", { class: "mo-tag", fill: PANE.tagInk, "text-anchor": "middle" });
+  const valBox = svg("rect", { x: right + 2, width: tagW, height: 18, rx: 2, fill: PANE.tag });
+  const valText = svg("text", { x: right + 8, class: "mo-tag", fill: PANE.tagInk });
   cross.append(vLine, hLine, dot, dateBox, dateText, valBox, valText);
   root.append(cross);
 

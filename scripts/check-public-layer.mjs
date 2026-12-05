@@ -172,8 +172,8 @@ export function checkPublicLayer(assert) {
     assert(!hit, `${file} chrome says "${hit?.[0]}"`);
     assert(!stripTags(chrome).includes("$"), `${file} chrome shows no $`);
     assert(html.includes('if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}'), `${file} opens light and keeps a stored dark choice`);
-    const didone = [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/g)].map((m) => stripTags(m[1]));
-    assert(didone.every((text) => !text.includes("—")), `${file} Didone headings carry no em dash`);
+    const headings = [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/g)].map((m) => stripTags(m[1]));
+    assert(headings.every((text) => !text.includes("—")), `${file} headings carry no em dash`);
   }
   for (const file of ["src/landing.js", "src/landing-week.js", "src/rails-pane.js", "src/how-to-read.js", "src/public.css", "src/public-top.css"]) {
     const text = read(file);

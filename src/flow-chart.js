@@ -16,18 +16,18 @@ const DAY = 86400000;
 const EXPIRY_REACH_DAYS = 80;
 
 const COLORS = {
-  grid: "rgba(255, 255, 255, 0.055)",
-  axis: "#6b7280",
-  price: "#22c55e",
-  strike: "#f59e0b",
-  short: "#fdba74",
-  breakeven: "#4ade80",
-  expiry: "rgba(226, 232, 240, 0.42)",
-  spot: "#e5e7eb",
-  stop: "#f87171",
-  target: "#7dd3fc",
-  marker: "rgba(245, 196, 81, 0.7)",
-  hover: "rgba(226, 232, 240, 0.5)",
+  grid: "var(--chart-grid, rgba(24, 28, 31, 0.08))",
+  axis: "var(--chart-axis, #6a7178)",
+  price: "var(--sc-soft, #25794a)",
+  strike: "var(--gold, #6e5340)",
+  short: "var(--gold, #6e5340)",
+  breakeven: "var(--sc-soft, #25794a)",
+  expiry: "var(--chart-label, #6a7178)",
+  spot: "var(--chart-series, #2c3a47)",
+  stop: "var(--sc-crowded, #c13b3b)",
+  target: "var(--chart-cat-3, #8a97a3)",
+  marker: "var(--gold, #6e5340)",
+  hover: "var(--chart-crosshair, rgba(24, 28, 31, 0.28))",
 };
 
 function iso(date) {
