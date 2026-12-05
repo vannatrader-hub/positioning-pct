@@ -22,6 +22,8 @@ export function signedBn(value, digits) {
   const zero = Number(text) === 0;
   return `${zero ? "" : value > 0 ? "+" : "−"}$${text}bn`;
 }
+/** A 0–10 Fear ↔ Confidence gauge keeps its own words: never the Soft ↔ Crowded bands. */
+export const pulseThird = (pct) => (pct < 100 / 3 ? "Low" : pct < 200 / 3 ? "Middle" : "High");
 const marketLabel = (label) => label.replace(/^(GBP|JPY|EUR)Currency$/, "$1");
 
 export const CTA_PRINT = "jpm-cta-positioning-2026-11-30";
@@ -124,7 +126,7 @@ function flowsRead() {
     const change = changeBetween(older, newer, "four_wk_avg_bn", { row: row.id });
     if (change) changes.push(change);
     const digits = Math.max(...[older, newer].map((p) => decimals(entryOf(p, "four_wk_avg_bn", row.id).printed)));
-    const delta = change ? { text: signedBn(change.delta, digits), approx: false, blank: false } : { text: "", approx: false, blank: true };
+    const delta = change ? { derived: "change", row: row.id, text: signedBn(change.delta, digits), approx: false, blank: false } : { text: "", approx: false, blank: true };
     return { label: row.label, section: row.section, cells: [then, now, delta] };
   });
   const label = changes[0]?.label ?? "";
@@ -160,7 +162,6 @@ function citadelRead() {
   const pctile = cell(p, "one_year_percentile", (value) => ordinal(value));
   const low = cell(p, "one_year_range_low", fixed(1));
   const high = cell(p, "one_year_range_high", fixed(1));
-  const level = levelOf(v("one_year_percentile"));
   return {
     id: "citadel-pulse",
     after: "desk-st-composite",
@@ -172,8 +173,8 @@ function citadelRead() {
     value: latest.text,
     unit: "of 10",
     approx: latest.approx,
-    pill: level,
-    tone: toneOf(level),
+    pill: `${pulseThird(v("one_year_percentile"))} · ${pctile.text} %ile (1-yr)`,
+    tone: "neutral",
     basis: p.sourceLabel,
     print: stamp(p),
     printIds: [p.id],
@@ -186,15 +187,17 @@ function citadelRead() {
       max: 10,
       label: `Pulse ${latest.text} of 10, 1-year range ${low.text} to ${high.text}.`,
       ends: [v("scale_min_label"), v("scale_max_label")],
-      zones: [{ from: v("one_year_range_low"), to: v("one_year_range_high"), tone: "mid" }],
-      pin: { value: v("latest"), label: asOfText(p), text: latest.text, approx: latest.approx },
+      zones: [{ from: v("one_year_range_low"), to: v("one_year_range_high"), tone: "range" }],
+      pin: { ...latest, value: v("latest"), label: asOfText(p) },
       marks: [
-        { value: v("one_year_range_low"), label: "1-year low", text: low.text, approx: low.approx },
-        { value: v("one_year_range_high"), label: "1-year high", text: high.text, approx: high.approx },
+        { ...low, value: v("one_year_range_low"), label: "1-year low" },
+        { ...high, value: v("one_year_range_high"), label: "1-year high" },
       ],
     },
     moreRows: [{ kind: "text", items: [{ label: "1-year percentile", ...pctile }] }],
-    notes: [`The pill is the pack band of the printed 1-year percentile, the ${pctile.text}.`],
+    notes: [
+      `An ${v("scale_min_label")} ↔ ${v("scale_max_label")} gauge in its own words. The pill places the printed 1-year percentile, the ${pctile.text}, in the bottom (Low), middle (Middle), or top (High) third of the past year.`,
+    ],
   };
 }
 

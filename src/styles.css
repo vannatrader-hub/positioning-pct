@@ -1066,6 +1066,7 @@ input[type="range"]::-moz-range-thumb {
 .status.lv-soft { background: var(--soft-tint); color: var(--soft-ink); }
 .status.lv-mid { background: var(--p-fill); color: var(--p-body); }
 .status.lv-crowded { background: var(--crowded); color: #fff; }
+.status.lv-neutral { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); }
 
 /* Soft ↔ Crowded bar */
 .sc { margin-top: 18px; }
@@ -1889,6 +1890,7 @@ input[type="range"]::-moz-range-thumb {
 .scale-zone { position: absolute; top: 0; bottom: 0; }
 .scale-zone.is-soft { background: var(--soft); opacity: 0.35; border-radius: 999px 0 0 999px; }
 .scale-zone.is-mid { background: var(--mid); }
+.scale-zone.is-range { background: color-mix(in srgb, var(--muted) 28%, transparent); }
 .scale-zone.is-crowded { background: var(--crowded-zone); opacity: 0.6; border-radius: 0 999px 999px 0; }
 .scale-mark {
   position: absolute;

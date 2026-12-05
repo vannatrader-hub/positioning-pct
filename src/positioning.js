@@ -505,7 +505,9 @@ function monitorCard(read, top) {
 
 function indicatorCard(read) {
   const top = el("div", "icard-top");
-  top.append(el("span", `house h-${read.house}`, HOUSES[read.house] ?? read.houseLabel), el("span", "basis", read.basis));
+  const house = HOUSES[read.house] ?? read.houseLabel;
+  top.append(el("span", `house h-${read.house}`, house));
+  if (read.basis !== house) top.append(el("span", "basis", read.basis));
   if (read.assets) return monitorCard(read, top);
 
   const card = themeCard(read, read.print ? "icard is-print" : "icard");
