@@ -131,6 +131,7 @@ async function checkDom(assert, root) {
     const charts = await page("/positioning-pct/positioning/charts/");
     assert(await charts.waitFor(`document.querySelector('#broad-equity .pchart-stamp')`), "charts page renders the broad equity stamp");
     assert((await charts.evaluate(TEXT("#broad-equity .pchart-figure .status"))) === "mid" && (await charts.evaluate(TEXT("#broad-equity .pchart-stamp"))) === "As of Nov 3, 2026 · J.P. Morgan Flows & Liquidity", "DOM charts broad equity reads the Nov 3 print, Mid");
+    assert((await charts.evaluate(TEXT("#broad-equity .basis"))) === "J.P. Morgan Flows & Liquidity · as of Nov 3", "DOM charts broad equity header names the Nov 3 print, not the Oct 6 ref chart");
     const chartsText = await charts.evaluate("['#broad-equity', '#fund-managers', '#risk-appetite'].map((id) => document.querySelector(id)?.innerText ?? '').join(' ')");
     const staleCharts = chartsText.match(/crowded → unwinding|4% line|Cash level|US equity sentiment indicator/g);
     assert(!staleCharts, `DOM charts page drops the weekly crowded read, the illustrative cash view, and the weekly GS sentiment: ${staleCharts}`);

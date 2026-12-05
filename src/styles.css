@@ -1700,6 +1700,9 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .rows-text .row { grid-template-columns: minmax(0, 1fr) auto; }
+.icard.is-print .rows-text .row { align-items: start; }
+.icard.is-print .rows-text .row-label { white-space: normal; }
+.icard.is-print .rows-text .row-value { max-width: 16em; white-space: normal; text-align: right; overflow-wrap: anywhere; }
 
 .row-label {
   color: var(--ink-2);

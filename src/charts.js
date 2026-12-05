@@ -425,7 +425,8 @@ function buildSectors() {
 
 /* 03 · Broad equity positioning */
 function buildBroad() {
-  const { chart, body } = shell("broad-equity");
+  const { chart, body, basis } = shell("broad-equity");
+  const weeklyBasis = basis?.textContent ?? "";
   const first = broadEquityChart(state.week);
   const overlays = el("div", "chips is-sm");
   overlays.setAttribute("role", "group");
@@ -460,6 +461,7 @@ function buildBroad() {
     const { read } = data;
     top.replaceChildren(figure(read.value, "", read.pill, read.tone), scBar({ pct: read.pct, caption: read.caption }));
     if (data.stamp) top.append(el("p", "pchart-stamp", data.stamp));
+    if (basis) basis.textContent = data.stamp ? read.basis : weeklyBasis;
     const colorOf = (label) => OVERLAY_COLORS[state.broad.overlays.indexOf(label) % OVERLAY_COLORS.length];
     for (const { button, label } of overlayButtons) {
       const on = state.broad.overlays.includes(label);
