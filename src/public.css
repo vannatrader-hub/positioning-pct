@@ -276,6 +276,7 @@ img,svg{display:block;max-width:100%}
 .week h2{font-family:var(--font-display);font-weight:500;font-size:clamp(2rem,3.4vw,3.15rem);line-height:1.08;letter-spacing:-.02em;color:var(--p-ink);margin:0 0 18px;max-width:18em}
 .week h2 .sig-soft{color:var(--sc-soft);font-style:italic}
 .week h2 .sig-crowded{color:var(--p-pct);font-style:italic}
+.week h2.week-deck{display:inline-block;font:600 .8rem/1.4 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--p-ink);border:1px solid var(--p-line);border-radius:2px;background:var(--p-card-mute);padding:9px 12px;margin:0 0 16px;max-width:none}
 .week .lede{margin:0 0 0;max-width:36em}
 .week-aside{align-self:end}
 

@@ -56,6 +56,34 @@ export function weeklyHeadline({ index, prints = null, today }) {
   };
 }
 
+export const NO_READ_DECK = "No new Desk read yet this week.";
+
+/**
+ * What This week paints. A fresh read is the Didone headline; without one the section
+ * shows a mono deck line instead, so the hero line is never repeated on the page.
+ */
+export function weekView(read) {
+  if (read.fresh) {
+    const carried = read.latest?.carryForward ? ` Sector columns are carried from the ${longDate(read.latest.carryForward)} Desk freeze.` : "";
+    return {
+      fresh: true,
+      headline: read.headline,
+      meta: `Desk read · ${read.week} · week of ${read.latest.weekLabel}`,
+      note: `This week's one-line Desk read of where the crowd sits.${carried} Open the Desk for every card, the Market Health board, and the wall behind it.`,
+      cta: "Open this week’s read ",
+    };
+  }
+  return {
+    fresh: false,
+    deck: NO_READ_DECK,
+    meta: `${read.week} · week of ${longDate(read.weekStart)}`,
+    note: read.latest
+      ? `The latest Desk read is from the week of ${read.latest.weekLabel}. A new one-line read lands here each week.`
+      : "A new one-line Desk read lands here each week.",
+    cta: "Open the latest read ",
+  };
+}
+
 /** Split a line into plain, soft, and crowded runs so signal words take their color. */
 export function signalParts(text) {
   const parts = [];

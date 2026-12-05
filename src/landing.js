@@ -1,10 +1,10 @@
 /**
  * Landing: wires the weekly headline, the New Today strip, and the sample breadth pane.
- * The static HTML already shows the standing thesis, so a failed fetch leaves an honest page.
+ * The static HTML already shows the no-read deck, so a failed fetch leaves an honest page.
  */
 import "./theme.js";
 import { mountRailsPanes } from "./rails-pane.js";
-import { NEW_TODAY_FEED, PACK_INDEX, PACK_PRINTS, landingRows, longDate, mastParts, signalParts, todayOf, weeklyHeadline } from "./landing-week.js";
+import { NEW_TODAY_FEED, PACK_INDEX, PACK_PRINTS, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "./landing-week.js";
 import { resolveHref } from "./new-today-window.js";
 
 const BASE = import.meta.env.BASE_URL;
@@ -46,21 +46,14 @@ function paintWeek(read) {
   const note = document.getElementById("week-note");
   const cta = document.getElementById("week-cta");
   if (!heading || !meta || !note) return;
-  document.getElementById("this-week")?.setAttribute("data-fresh", String(read.fresh));
-  if (read.fresh) {
-    paintSignal(heading, read.headline);
-    meta.textContent = `Desk read · ${read.week} · week of ${read.latest.weekLabel}`;
-    const carried = read.latest.carryForward ? ` Sector columns are carried from the ${longDate(read.latest.carryForward)} Desk freeze.` : "";
-    note.textContent = `This week's one-line Desk read of where the crowd sits.${carried} Open the Desk for every card, the Market Health board, and the wall behind it.`;
-    if (cta) cta.firstChild.textContent = "Open this week’s read ";
-    return;
-  }
-  paintSignal(heading, read.headline);
-  meta.textContent = `Standing thesis · no Desk read filed for ${read.week} yet`;
-  note.textContent = read.latest
-    ? `A new one-line Desk read lands here each week. The latest is from the week of ${read.latest.weekLabel}; until this week's is filed, the standing thesis holds.`
-    : "A new one-line Desk read lands here each week. Until this week's is filed, the standing thesis holds.";
-  if (cta) cta.firstChild.textContent = "Open the latest read ";
+  const view = weekView(read);
+  document.getElementById("this-week")?.setAttribute("data-fresh", String(view.fresh));
+  heading.classList.toggle("week-deck", !view.fresh);
+  if (view.fresh) paintSignal(heading, view.headline);
+  else heading.textContent = view.deck;
+  meta.textContent = view.meta;
+  note.textContent = view.note;
+  if (cta) cta.firstChild.textContent = view.cta;
 }
 
 function paintNewToday(rows) {

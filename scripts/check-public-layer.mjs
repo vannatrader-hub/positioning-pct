@@ -5,13 +5,13 @@
  * public HTML or JS, and the weekly-headline fallback.
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { PCT_RAILS } from "../src/breadth.js";
-import { LANDING_ROWS, THESIS, landingRows, mastParts, signalParts, todayOf, weeklyHeadline } from "../src/landing-week.js";
+import { LANDING_ROWS, NO_READ_DECK, THESIS, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "../src/landing-week.js";
 import { SAMPLE_GUIDE, SAMPLE_LANDING, railsPaneSvg } from "../src/rails-pane.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,8 +26,36 @@ export const HERO = "See what's soft. Know what's crowded.";
 /* Visible copy only. Asset paths such as data/vault/... are not copy. */
 const BLOCKED_COPY = /\b(vault|pricing|price plans?|checkout|subscri\w*|sign[\s-]?(in|up)|log[\s-]?in|members?(hip)?s?|paywall\w*|premium|upgrad\w*|unlock\w*|seats?|join (now|us|today))\b/i;
 const MONETIZATION = /\b(free|paid|premium|subscri\w*|paywall\w*|upgrad\w*|trials?|pric(e|es|ed|ing)|members?hips?|unlock\w*)\b/i;
-const BANNED = [/\bwsj\b/i, /wall street journal/i, /discord/i, /fuzion/i, /\bfzn\b/i, /wallstjesus/i, /darkroom/i, /hartnett/i, /stockcharts/i, /tradingview/i, /hawk/i, /volland/i, /m4c8q/i];
+const BANNED = [/\bflow\s+show\b/i, /\bwsj\b/i, /wall street journal/i, /discord/i, /fuzion/i, /\bfzn\b/i, /wallstjesus/i, /darkroom/i, /hartnett/i, /stockcharts/i, /tradingview/i, /hawk/i, /volland/i, /m4c8q/i];
 const PRIVATE_LINK = /href="[^"]*(m4c8q|family|\bhub\b)[^"]*"/i;
+
+/** Times the hero line reads on the page body, inline markup removed. */
+function heroCount(html) {
+  const body = (html.match(/<body[\s\S]*<\/body>/)?.[0] ?? html)
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<\/?(span|b|i|em|strong|a)\b[^>]*>/gi, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
+  return body.split(HERO).length - 1;
+}
+
+/** The landing as it reads once This week is painted from a weekView. */
+function paintedLanding(html, view) {
+  const heading = view.fresh ? view.headline : view.deck;
+  return html
+    .replace(/(<p class="asof week-meta" id="week-meta">)[\s\S]*?(<\/p>)/, `$1${view.meta}$2`)
+    .replace(/(<h2 id="week-h"[^>]*>)[\s\S]*?(<\/h2>)/, `$1${heading}$2`)
+    .replace(/(<p class="lede" id="week-note">)[\s\S]*?(<\/p>)/, `$1${view.note}$2`);
+}
+
+function textFiles(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) textFiles(path, out);
+    else if (/\.(html|js|css|json|svg|txt|xml|webmanifest)$/.test(name)) out.push(path);
+  }
+  return out;
+}
 
 function stripTags(html) {
   return html
@@ -101,8 +129,9 @@ export function checkPublicLayer(assert) {
   assert(hero.replace(/<[^>]+>/g, "") === HERO, `hero reads "${hero.replace(/<[^>]+>/g, "")}"`);
   assert(hero.includes('<span class="sig-soft">soft</span>') && hero.includes('<span class="sig-crowded">crowded</span>'), "hero colors soft and crowded");
   assert(THESIS === HERO, "the standing thesis is the hero line");
-  const weekStatic = landing.match(/<h2 id="week-h">([\s\S]*?)<\/h2>/)?.[1] ?? "";
-  assert(weekStatic === hero, "before any data loads, This week shows the standing thesis, not a read");
+  const weekStatic = landing.match(/<h2 id="week-h" class="week-deck">([\s\S]*?)<\/h2>/)?.[1] ?? "";
+  assert(weekStatic === NO_READ_DECK, `before any data loads, This week shows the no-read deck, got "${weekStatic}"`);
+  assert(heroCount(landing) === 1, `the hero line appears once on the static landing, got ${heroCount(landing)}`);
 
   /* No Vault, pricing, checkout, or sign-in copy; no private entry; no banned names. */
   for (const file of PUBLIC_LAYER) {
@@ -183,6 +212,16 @@ export function checkPublicLayer(assert) {
   assert(repoFresh.fresh && repoFresh.headline === repoLatest.headline && repoFresh.latest.carryForward === (repoLatest.carryForward ?? null), "repo pack: its own week shows its own headline");
   const repoNow = weeklyHeadline({ index: repoIndex, today: "2026-12-05" });
   assert(!repoNow.fresh && repoNow.headline === THESIS, "repo pack on Dec 5, 2026 (no W49 read): thesis");
+
+  /* This week never repeats the hero: no fresh read means a mono deck line, not a second headline. */
+  const staleView = weekView(repoNow);
+  assert(!staleView.fresh && staleView.deck === NO_READ_DECK && !("headline" in staleView), "fallback paints the no-read deck, not the thesis");
+  assert(staleView.note.includes(`week of ${repoLatest.weekLabel}`) && staleView.cta.trim() === "Open the latest read", `fallback names the latest read's week and keeps its button, got "${staleView.note}"`);
+  assert(heroCount(paintedLanding(landing, staleView)) === 1, "fallback: the hero line appears once on the painted landing");
+  assert(!weekView(stale).note.includes(THESIS) && weekView({ ...stale, latest: null }).deck === NO_READ_DECK, "fallback copy never restates the thesis");
+  const freshView = weekView(fresh);
+  assert(freshView.fresh && freshView.headline === fresh.headline && !freshView.deck, "a fresh read is the This week headline");
+  assert(heroCount(paintedLanding(landing, freshView)) === 1, "fresh week: the hero line appears once");
   assert(todayOf(new Date("2026-12-07T03:00:00Z")) === "2026-12-06", "the week is read on the Chicago calendar");
   assert(
     JSON.stringify(signalParts("Breadth went soft while tech stayed crowded.")) ===
@@ -225,6 +264,10 @@ export function checkPublicLayer(assert) {
         for (const pattern of BANNED) assert(!pattern.test(text), `built ${file} → ${where} names ${pattern}`);
       }
       assert(!PRIVATE_LINK.test(html), `built ${file} links no private entry`);
+    }
+    for (const path of textFiles(outDir)) {
+      const text = readFileSync(path, "utf8");
+      assert(!/\bflow\s+show\b/i.test(text), `built ${path.slice(outDir.length + 1)} names a report brand`);
     }
     const builtLanding = existsSync(join(outDir, LANDING)) ? readFileSync(join(outDir, LANDING), "utf8") : "";
     assert(builtLanding.includes('location.replace("/positioning-pct/desk/"+location.hash)'), "built landing forwards old hashes under the Pages base");
