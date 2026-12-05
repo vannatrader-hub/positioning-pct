@@ -13,6 +13,7 @@ import vm from "node:vm";
 import { PCT_RAILS } from "../src/breadth.js";
 import { FILED_LINE, LANDING_ROWS, NO_READ_DECK, PACK_PRINTS, THESIS, bandOf, filedLine, landingRows, mastParts, ordinal, signalParts, todayOf, weekView, weeklyHeadline } from "../src/landing-week.js";
 import { levelOf } from "../src/readings.js";
+import { PUBLIC_BANNED_PATTERNS } from "./banned-names.mjs";
 import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX } from "../src/desk.js";
 import { EXAMPLE_GUIDE, EXAMPLE_LANDING, railsPaneSvg } from "../src/rails-pane.js";
 
@@ -28,7 +29,7 @@ export const HERO = "See what's soft. Know what's crowded.";
 /* Visible copy only. Asset paths such as data/vault/... are not copy. */
 const BLOCKED_COPY = /\b(vault|pricing|price plans?|checkout|subscri\w*|sign[\s-]?(in|up)|log[\s-]?in|members?(hip)?s?|paywall\w*|premium|upgrad\w*|unlock\w*|seats?|join (now|us|today))\b/i;
 const MONETIZATION = /\b(free|paid|premium|subscri\w*|paywall\w*|upgrad\w*|trials?|pric(e|es|ed|ing)|members?hips?|unlock\w*)\b/i;
-const BANNED = [/\bflow\s+show\b/i, /3\s?peaks/i, /kunkle/i, /unusual\s?whales/i, /theta\s?trades/i, /\bwsj\b/i, /wall street journal/i, /discord/i, /fuzion/i, /\bfzn\b/i, /wallstjesus/i, /darkroom/i, /hartnett/i, /stockcharts/i, /tradingview/i, /hawk/i, /volland/i, /m4c8q/i];
+const BANNED = PUBLIC_BANNED_PATTERNS;
 /* Report brands and outside services, scanned across every built file, data included. */
 const REPORT_BRANDS = [/\bflow\s+show\b/i, /3\s?peaks/i, /kunkle/i, /unusual\s?whales/i, /theta\s?trades/i];
 const PRIVATE_LINK = /href="[^"]*(m4c8q|family|\bhub\b)[^"]*"/i;
@@ -203,7 +204,7 @@ export function checkPublicLayer(assert) {
   const filedMatch = deskPrints.prints.find((print) => filedLine({ ...deskPrints, prints: [print] }, print.asOf)?.asOfLabel === staticAsOf);
   assert(filedMatch && (filedMatch.crossAsset[FILED_LINE]).toFixed(2) === staticValue, `static filed card (${staticValue}, ${staticAsOf}) is a filed ${FILED_LINE} print`);
   const nov = filedLine(deskPrints, "2026-12-05");
-  assert(nov.asOf === "2026-11-03" && nov.display === "0.66" && nov.level === "mid" && nov.delta === 0 && nov.priorLabel === "Oct 6", `filed line reads the Nov 3 print, got ${JSON.stringify(nov)}`);
+  assert(nov.asOf === "2026-11-03" && nov.display === "0.66" && nov.level === "mid" && nov.delta === 0 && nov.priorLabel === "Oct 6, 2026", `filed line reads the Nov 3 print, got ${JSON.stringify(nov)}`);
   assert(filedLine(deskPrints, "2026-10-20").asOf === "2026-10-06" && filedLine(deskPrints, "2026-10-20").delta === null, "a print is not shown before its own date");
   assert(filedLine(deskPrints, "2026-09-01") === null && filedLine(null, "2026-12-05") === null, "no filed print, no card update");
   for (let points = 0; points <= 100; points += 1) {
