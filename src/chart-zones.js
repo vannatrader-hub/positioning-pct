@@ -1,11 +1,15 @@
 /**
  * Desk wall buy / sell zone bands for breadth and oscillator panes.
- * Locked edges come from existing constants; proposed outer edges are marked
- * PROPOSED, pending CEO, and are easy to retune.
  *
- * Method for every proposed outer edge: 10th percentile of closes beyond the
- * locked edge (90th percentile above a sell lock), rounded to a clean step
- * (nearest 25 for summation, nearest 1 for MAG7).
+ * Painted today: %-above-MA Soft/Crowded bands only (CEO-locked 10–20 / 80–90).
+ * NYSI/NASI and MAG7 stay on their locked lines (−1000, −5 / +9) with no zone
+ * fill until the CEO locks outer bounds.
+ *
+ * Proposed outers (OFF by default — do not paint, label, or widen the y-domain):
+ * Method: 10th percentile of closes beyond the locked edge (90th percentile
+ * above a sell lock), rounded to nearest 25 for summation and nearest 1 for MAG7.
+ *   NYSI −1225, NASI −1250, MAG7 −11 / +15
+ * Sample: NYSI/NASI 2,788 bars 2015-10-29→2026-12-01; MAG7 707 bars 2024-01-02→2026-10-30.
  */
 
 import { BUY_LINE, CROWDED_PCTILE, SOFT_PCTILE } from "./breadth.js";
@@ -20,21 +24,27 @@ export const PCT_SELL_ZONE_LO = CROWDED_PCTILE;
 /** %-above-MA stretched band outer edge (CEO-locked). */
 export const PCT_SELL_ZONE_HI = 90;
 
-/** NYSI buy-band outer (deep) edge. PROPOSED, pending CEO. */
-export const NYSI_BUY_ZONE_OUTER = -1225; // PROPOSED, pending CEO
-/** NASI buy-band outer (deep) edge. PROPOSED, pending CEO. */
-export const NASI_BUY_ZONE_OUTER = -1250; // PROPOSED, pending CEO
-/** Locked top edge of the NYSI/NASI buy band. */
-export const SUMMATION_BUY_ZONE_INNER = BUY_LINE;
+/** Locked NYSI/NASI buy line. */
+export const SUMMATION_BUY_LINE = BUY_LINE;
 
-/** MAG7 buy-band outer (deep) edge. PROPOSED, pending CEO. */
-export const MAG7_BUY_ZONE_OUTER = -11; // PROPOSED, pending CEO
-/** Locked top edge of the MAG7 stretched band (−5). */
-export const MAG7_BUY_ZONE_INNER = MAG7_DEFAULTS.stretched;
-/** Locked bottom edge of the MAG7 caution band (+9). */
-export const MAG7_SELL_ZONE_INNER = MAG7_DEFAULTS.caution;
-/** MAG7 caution-band outer (high) edge. PROPOSED, pending CEO. */
-export const MAG7_SELL_ZONE_OUTER = 15; // PROPOSED, pending CEO
+/** Locked MAG7 stretched pivot (−5, long-index). */
+export const MAG7_STRETCHED = MAG7_DEFAULTS.stretched;
+/** Locked MAG7 caution pivot (+9). */
+export const MAG7_CAUTION = MAG7_DEFAULTS.caution;
+
+/**
+ * PROPOSED outer edges — pending CEO. Never paint, label, or fold into the
+ * y-domain while PAINT_PROPOSED_ZONE_OUTERS is false.
+ */
+export const PAINT_PROPOSED_ZONE_OUTERS = false;
+/** NYSI buy-band outer. PROPOSED, pending CEO. */
+export const NYSI_BUY_ZONE_OUTER = -1225; // PROPOSED, pending CEO
+/** NASI buy-band outer. PROPOSED, pending CEO. */
+export const NASI_BUY_ZONE_OUTER = -1250; // PROPOSED, pending CEO
+/** MAG7 stretched-band outer. PROPOSED, pending CEO. */
+export const MAG7_STRETCHED_ZONE_OUTER = -11; // PROPOSED, pending CEO
+/** MAG7 caution-band outer. PROPOSED, pending CEO. */
+export const MAG7_CAUTION_ZONE_OUTER = 15; // PROPOSED, pending CEO
 
 export const ZONE_EDGE_DASH = "3 3";
 export const ZONE_LABEL_MIN_BAND_PX = 14;
@@ -120,10 +130,14 @@ export function pctAboveMaZones() {
   ];
 }
 
-/** NYSI / NASI buy band: locked −1000 down to the proposed outer. */
+/**
+ * NYSI / NASI: no painted band while proposed outers are off (line-only at −1000).
+ * Kept for docs / future CEO lock; returns [] unless PAINT_PROPOSED_ZONE_OUTERS.
+ */
 export function summationZones(chartId) {
+  if (!PAINT_PROPOSED_ZONE_OUTERS) return [];
   const outer = chartId === "nasi" ? NASI_BUY_ZONE_OUTER : NYSI_BUY_ZONE_OUTER;
-  const inner = SUMMATION_BUY_ZONE_INNER;
+  const inner = SUMMATION_BUY_LINE;
   const lo = Math.min(outer, inner);
   const hi = Math.max(outer, inner);
   const range = formatZoneRange(lo, hi);
@@ -141,14 +155,15 @@ export function summationZones(chartId) {
 }
 
 /**
- * MAG7 Momentum bands. Desk Chief lock 2026-10-30: −5 is stretched (long-index),
- * +9 is caution. Band labels keep those locked names with both bounds.
+ * MAG7: no painted bands (P2 — plaid over regime washes). Locked pivots only.
+ * Returns [] unless PAINT_PROPOSED_ZONE_OUTERS. Desk Chief 2026-10-30: −5 Stretched, +9 Caution.
  */
 export function mag7Zones() {
-  const buyLo = Math.min(MAG7_BUY_ZONE_OUTER, MAG7_BUY_ZONE_INNER);
-  const buyHi = Math.max(MAG7_BUY_ZONE_OUTER, MAG7_BUY_ZONE_INNER);
-  const sellLo = Math.min(MAG7_SELL_ZONE_INNER, MAG7_SELL_ZONE_OUTER);
-  const sellHi = Math.max(MAG7_SELL_ZONE_INNER, MAG7_SELL_ZONE_OUTER);
+  if (!PAINT_PROPOSED_ZONE_OUTERS) return [];
+  const buyLo = Math.min(MAG7_STRETCHED_ZONE_OUTER, MAG7_STRETCHED);
+  const buyHi = Math.max(MAG7_STRETCHED_ZONE_OUTER, MAG7_STRETCHED);
+  const sellLo = Math.min(MAG7_CAUTION, MAG7_CAUTION_ZONE_OUTER);
+  const sellHi = Math.max(MAG7_CAUTION, MAG7_CAUTION_ZONE_OUTER);
   const buyRange = formatZoneRange(buyLo, buyHi);
   const sellRange = formatZoneRange(sellLo, sellHi, { plus: true });
   return [
@@ -159,7 +174,7 @@ export function mag7Zones() {
       hi: buyHi,
       label: `STRETCHED ${buyRange}`,
       tip: `In stretched zone (${buyRange})`,
-      reuseEdges: [MAG7_BUY_ZONE_INNER],
+      reuseEdges: [MAG7_STRETCHED],
     },
     {
       id: "sell",
@@ -168,13 +183,13 @@ export function mag7Zones() {
       hi: sellHi,
       label: `CAUTION ${sellRange}`,
       tip: `In caution zone (${sellRange})`,
-      reuseEdges: [MAG7_SELL_ZONE_INNER],
+      reuseEdges: [MAG7_CAUTION],
     },
   ];
 }
 
 export function zoneAtValue(zones, value) {
-  if (value == null || Number.isNaN(value)) return null;
+  if (value == null || Number.isNaN(value) || !zones.length) return null;
   return zones.find((zone) => value >= zone.lo && value <= zone.hi) ?? null;
 }
 
@@ -184,6 +199,7 @@ export function zoneAtValue(zones, value) {
  */
 export function paintZoneFills(svg, { zones, y, left, width, colors, svgNode }) {
   const reused = new Set();
+  if (!zones.length) return reused;
   const layer = svgNode("g", { class: "bw-zones", "data-zone-layer": "fills" });
   for (const zone of zones) {
     const top = Math.min(y(zone.hi), y(zone.lo));
@@ -209,6 +225,7 @@ export function paintZoneFills(svg, { zones, y, left, width, colors, svgNode }) 
 
 /** Dashed edges on both bounds; skip levels that already have a rail / pivot. */
 export function paintZoneEdges(svg, { zones, y, left, right, colors, svgNode, skip = new Set() }) {
+  if (!zones.length) return;
   const layer = svgNode("g", { class: "bw-zone-edges", "data-zone-layer": "edges" });
   for (const zone of zones) {
     const stroke = zone.side === "buy" ? colors.buyEdge : colors.sellEdge;
@@ -239,7 +256,7 @@ export function paintZoneEdges(svg, { zones, y, left, right, colors, svgNode, sk
  * At ~390 width, 9px type and the numbers drop if the label would crowd the axis.
  */
 export function paintZoneLabels(svg, { zones, y, left, plotH, colors, svgNode, width }) {
-  if (plotH < ZONE_LABEL_MIN_PLOT_PX) return;
+  if (!zones.length || plotH < ZONE_LABEL_MIN_PLOT_PX) return;
   const narrow = width < 420;
   const layer = svgNode("g", { class: "bw-zone-labels", "data-zone-layer": "labels" });
   for (const zone of zones) {

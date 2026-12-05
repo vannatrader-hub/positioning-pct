@@ -42,7 +42,6 @@ import {
   paintZoneLabels,
   pctAboveMaZones,
   railEdgeColor,
-  summationZones,
   zoneAtValue,
   zoneColors,
   ZONE_EDGE_DASH,
@@ -152,7 +151,6 @@ function cumulativeHead(doc) {
 
 function frameHead(doc) {
   if (doc.kind === "cumulative") return cumulativeHead(doc);
-  const zones = doc.id === "nysi" || doc.id === "nasi" ? summationZones(doc.id) : [];
   const head = el("div", "bw-head");
   const name = el("p", "bw-name");
   name.append(el("strong", "bw-sym", `$${doc.symbol}`), document.createTextNode(` ${doc.title} (EOD) INDX`));
@@ -166,7 +164,6 @@ function frameHead(doc) {
     values.replaceChildren();
     for (const label of ["Open", "High", "Low", "Close"]) values.append(el("b", "", label), document.createTextNode(` ${close} `));
     values.append(el("b", "", "Chg"), document.createTextNode(" "), el("span", chg >= 0 ? "bw-up" : "bw-down", `${signed(chg)} (${signed(pct)}%)`));
-    appendZoneTip(values, zoneAtValue(zones, bar.c)?.tip);
     date.textContent = longDate(bar.t);
   };
   return { head, show };
@@ -340,14 +337,11 @@ function drawChart(host, doc, spx, state, head) {
 
     const marks = monthMarks(bars[0].t, last.t, (plotW - 6) / ((t1 - t0) / DAY));
     const panes = [];
-    const zones = doc.id === "nysi" || doc.id === "nasi" ? summationZones(doc.id) : [];
-    const colors = zones.length ? zoneColors() : null;
 
-    const pane = (top, h, values, mark, { afterBg, extraMarks = [] } = {}) => {
-      const { lo, hi } = paneDomain([...values, ...extraMarks], mark);
+    const pane = (top, h, values, mark) => {
+      const { lo, hi } = paneDomain(values, mark);
       const y = (value) => top + (1 - (value - lo) / (hi - lo)) * h;
       svg.append(svgNode("rect", { x: left, y: top, width: plotW, height: h, fill: `url(#${gradientId})` }));
-      afterBg?.({ y, top, h });
       const grid = svgNode("g", { class: "bw-grid" });
       for (const tick of ticks(lo, hi, Math.max(3, Math.round(h / 22)))) {
         const ty = y(tick);
@@ -396,33 +390,12 @@ function drawChart(host, doc, spx, state, head) {
       for (const tag of spxTags) axisTag(svg, { x: right, ...tag });
     }
 
-    const y = pane(mainTop, mainH, [...closes, ...avg], buy, {
-      extraMarks: zones.flatMap((zone) => [zone.lo, zone.hi]),
-      afterBg: zones.length
-        ? ({ y: yScale }) => {
-            paintZoneFills(svg, { zones, y: yScale, left, width: plotW, colors, svgNode });
-          }
-        : undefined,
-    });
-
-    if (zones.length) {
-      paintZoneEdges(svg, { zones, y, left, right, colors, svgNode, skip: new Set([buy]) });
-    }
+    const y = pane(mainTop, mainH, [...closes, ...avg], buy);
 
     const by = y(buy);
-    const buyStroke = colors?.buyEdge ?? INK.buy;
     svg.append(
-      svgNode("line", {
-        x1: left,
-        x2: right,
-        y1: by,
-        y2: by,
-        stroke: buyStroke,
-        "stroke-width": zones.length ? 1 : 1.6,
-        "stroke-dasharray": zones.length ? ZONE_EDGE_DASH : "7 4",
-        class: "bw-buy",
-      }),
-      svgNode("text", { x: right - 6, y: by - 5, "text-anchor": "end", fill: buyStroke, class: "bw-buy-label" }, `BUY ${minus(String(buy))}`),
+      svgNode("line", { x1: left, x2: right, y1: by, y2: by, stroke: INK.buy, "stroke-width": 1.6, "stroke-dasharray": "7 4", class: "bw-buy" }),
+      svgNode("text", { x: right - 6, y: by - 5, "text-anchor": "end", fill: INK.buy, class: "bw-buy-label" }, `BUY ${minus(String(buy))}`),
     );
 
     const maPts = [];
@@ -441,12 +414,8 @@ function drawChart(host, doc, spx, state, head) {
           "stroke-width": 1.9,
           "stroke-linejoin": "round",
           "stroke-linecap": "round",
-          "data-series": "summation",
         }),
       );
-    }
-    if (zones.length) {
-      paintZoneLabels(svg, { zones, y, left, plotH: mainH, colors, svgNode, width });
     }
     finishPane(mainTop, mainH);
 
