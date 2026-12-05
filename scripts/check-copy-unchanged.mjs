@@ -2,7 +2,8 @@
  * Copy and data guard for visual-only changes: `npm run check:copy [base]` (default
  * origin/main). Compares every page's visible text and user-facing attributes, the
  * user-facing strings in src/*.js, and public/data against the base ref. Exits 1 on any
- * difference. Not part of `npm run check`, so a deliberate copy change can still land.
+ * difference other than the edits listed in INTENDED. Not part of `npm run check`, so a
+ * deliberate copy change can still land.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -12,6 +13,13 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = process.argv[2] ?? "origin/main";
 const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+/* The only intended copy edits: the very crowded glow is red, no longer the retired hue. */
+const INTENDED = [
+  ["index.html", "Very crowded cards glow magenta and", "Very crowded cards glow red and"],
+  ["how-to-read/index.html", "very crowded glows magenta.", "very crowded glows red."],
+  ["how-to-read/index.html", "Magenta glow = <b>very crowded</b>", "Red glow = <b>very crowded</b>"],
+  ["how-to-read/index.html", "A glowing magenta card is", "A glowing red card is"],
+];
 const atBase = (file) => {
   const out = git("show", `${base}:${file}`);
   return out.status === 0 ? out.stdout : null;
@@ -59,10 +67,13 @@ const fail = (message) => {
 
 const pages = files("", (f) => f.endsWith(".html"));
 for (const file of pages) {
-  const before = atBase(file);
+  let before = atBase(file);
   if (before === null) {
     fail(`${file} is new against ${base}`);
     continue;
+  }
+  for (const [path, from, to] of INTENDED) {
+    if (path === file && before.includes(from)) before = before.replace(from, to);
   }
   const a = visible(before);
   const b = visible(readFileSync(join(root, file), "utf8"));
@@ -92,4 +103,4 @@ if (failed) {
   console.error(`${failed} copy or data difference(s) against ${base}`);
   process.exit(1);
 }
-console.log(`copy and data unchanged against ${base}: ${pages.length} pages, src strings, public/data`);
+console.log(`copy and data unchanged against ${base} apart from ${INTENDED.length} listed glow edits: ${pages.length} pages, src strings, public/data`);
