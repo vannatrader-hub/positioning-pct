@@ -1,9 +1,9 @@
-import { CANON, SOURCES, WEEKS, buildReading, ordinal } from "./readings.js";
+import { CANON, SECTORS, SOURCES, WEEKS, buildReading, ordinal } from "./readings.js";
 import softVolSeries from "../public/data/vault/soft-vol/series.json" with { type: "json" };
 import softVolLatest from "../public/data/vault/soft-vol/latest.json" with { type: "json" };
 import { formatSigned, liveRead } from "./soft-vol.js";
 import { renderStudy } from "./study.js";
-import { latestSectorPrint } from "./desk-sector-print.js";
+import { latestSectorPrint, sectorLists } from "./desk-sector-print.js";
 import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readFiled, readMonitorLine, readMonitorPrint } from "./desk.js";
 import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
 import { crossAssetPrint } from "./basis-prints.js";
@@ -133,7 +133,37 @@ function bar({ pct, caption, ends = ["Soft", "Crowded"], crowded = false, label 
 }
 
 function isCrowdedSector(sector) {
-  return sector.regime === "Crowded" || sector.points >= 75;
+  return sector.level === "crowded";
+}
+
+const SECTOR_PRINT = latestSectorPrint();
+/* Only J.P. Morgan files a US sector print; All reads that house by default. */
+const SECTOR_PRINT_SOURCES = new Set(["all", "jpm"]);
+
+/** Sector cards from the latest filed sector print: its values and its as-of, nothing from the weekly series. */
+function sectorReading(sourceId) {
+  const filed = SECTOR_PRINT_SOURCES.has(sourceId);
+  const onPrint = new Map(SECTOR_PRINT.sectors.map((sector) => [sector.ticker, sector]));
+  const sectors = {};
+  for (const meta of SECTORS) {
+    const print = filed ? onPrint.get(meta.ticker) : null;
+    if (!print) {
+      sectors[meta.ticker] = { ...meta, available: false, points: null, display: "—", unavailable: "Not on the print" };
+      continue;
+    }
+    const ile = `${ordinal(print.points)} %ile`;
+    sectors[meta.ticker] = {
+      ...meta,
+      available: true,
+      points: print.points,
+      display: print.display,
+      level: print.level,
+      tone: print.level === "extreme soft" ? "soft" : print.level,
+      ile,
+      caption: `${ile} · ${print.level}`,
+    };
+  }
+  return { filed, asOf: SECTOR_PRINT.asOf, asOfLabel: SECTOR_PRINT.asOfLabel, sourceLabel: SECTOR_PRINT.sourceLabel, sectors };
 }
 
 function statusPill(text, tone) {
@@ -142,25 +172,6 @@ function statusPill(text, tone) {
   dot.setAttribute("aria-hidden", "true");
   status.append(dot, document.createTextNode(text));
   return status;
-}
-
-function weeksSelect() {
-  const label = el("label", "weeks-label");
-  label.append(el("span", "", "Timeframe"));
-  const select = el("select", "weeks");
-  for (const weeks of [4, 8]) {
-    const option = el("option", "", `${weeks} Weeks`);
-    option.value = String(weeks);
-    option.selected = state.windowWeeks === weeks;
-    select.append(option);
-  }
-  select.addEventListener("change", () => {
-    state.windowWeeks = Number(select.value) === 8 ? 8 : 4;
-    remember();
-    paint();
-  });
-  label.append(select);
-  return label;
 }
 
 /** Four columns on the Soft ↔ Crowded scale, keyed to the level each card's status pill names. */
@@ -174,14 +185,10 @@ export const BUCKETS = [
 function missingRow(sector) {
   const row = el("div", "bucket-miss");
   row.dataset.ticker = sector.ticker;
-  row.setAttribute("aria-label", `${sector.ticker} has no reading: ${sector.short} is not in the ${sector.unavailable.replace(/^Not in /, "")}.`);
+  row.setAttribute("aria-label", `${sector.ticker} has no reading: ${sector.short} is not on the ${SECTOR_PRINT.asOfLabel} print.`);
   const id = el("span", "map-id");
   id.append(el("strong", "", sector.ticker), el("span", "", sector.short));
-  row.append(
-    id,
-    statusPill(sector.unavailable, "none"),
-    el("span", "hint", "Switch the source to MS, GS, or BoA for a read."),
-  );
+  row.append(id, statusPill(sector.unavailable, "none"));
   return row;
 }
 
@@ -199,7 +206,7 @@ function sectorCard(sector, selected) {
   ident.setAttribute("aria-pressed", selected ? "true" : "false");
   ident.setAttribute(
     "aria-label",
-    `${sector.ticker}, ${sector.name}, ${sector.display} positioning percentile, ${sector.pill}. ${sector.caption}`,
+    `${sector.ticker}, ${sector.name}, ${sector.display} positioning percentile, ${sector.level}, as of ${SECTOR_PRINT.asOfLabel}.`,
   );
   const names = el("span");
   names.append(el("span", "ticker", sector.ticker), el("span", "fund", sector.short));
@@ -212,7 +219,7 @@ function sectorCard(sector, selected) {
   figure.append(
     el("p", "pct", sector.display),
     el("p", "pct-kicker", "positioning percentile"),
-    statusPill(sector.pill, sector.regime.toLowerCase()),
+    statusPill(sector.level, sector.tone),
   );
   body.append(
     figure,
@@ -265,14 +272,12 @@ function mapRow(sector) {
 
   const stat = el("span", "map-stat");
   stat.append(el("strong", "", sector.ile));
-  if (sector.note) stat.append(el("span", "note", sector.note));
-  const arrow = sector.wowPts > 0 ? "▲" : sector.wowPts < 0 ? "▼" : "·";
-  stat.append(el("span", "wow", sector.wowText), el("span", "regime", `${arrow} ${sector.regime}`));
+  stat.append(el("span", "regime", sector.level));
 
   button.append(id, barCell, stat);
   button.setAttribute(
     "aria-label",
-    `${sector.ticker} ${sector.short}, ${sector.ile}, ${sector.wowText}, ${sector.regime}`,
+    `${sector.ticker} ${sector.short}, ${sector.ile}, ${sector.level}, as of ${SECTOR_PRINT.asOfLabel}`,
   );
   return button;
 }
@@ -707,73 +712,73 @@ function sectionCount(reads, extra = 0) {
 }
 
 function featuredTicker(reading) {
-  return reading.sectors[state.sector].available ? state.sector : "XLF";
+  return reading.sectors[state.sector]?.available ? state.sector : "XLF";
 }
 
 function renderSectors(body, reading, reads, count) {
-  const lead = featuredTicker(reading);
-  const printed = CANON.filter((ticker) => reading.sectors[ticker].available);
-  const missing = CANON.filter((ticker) => !reading.sectors[ticker].available);
-  const cards = el("div", "bucket-grid");
-  cards.id = "cards";
-  for (const bucket of BUCKETS) {
-    const inBucket = printed
-      .map((ticker) => reading.sectors[ticker])
-      .filter((sector) => sector.level === bucket.level)
-      .sort((a, b) => a.points - b.points || a.ticker.localeCompare(b.ticker));
-    cards.append(bucketColumn(bucket, inBucket, lead));
-  }
-  const unprinted = el("div", "bucket-missing");
-  unprinted.append(el("span", "bucket-missing-label", "No print"), ...missing.map((ticker) => missingRow(reading.sectors[ticker])));
-
   const bar = el("div", "sector-bar");
+  const stamp = el("p", "mon-asof sector-asof", `As of ${reading.asOfLabel}`);
+  stamp.id = "sector-asof";
+  stamp.dataset.asof = reading.asOf;
+  const label = SOURCES.find((source) => source.id === state.source)?.label ?? state.source;
   const note = el(
     "p",
     "hint sector-source",
-    `Sector cards read from ${reading.sectorSource}, grouped by where each sits on the Soft ↔ Crowded scale. The large number is the positioning percentile for the week you pick.`,
+    reading.filed
+      ? `Sector cards read the latest filed ${reading.sourceLabel} US sector print, grouped by where each sits on the Soft ↔ Crowded scale. The large number is the positioning percentile on that print.`
+      : `No ${label} US sector print is filed. Sector cards read the ${reading.sourceLabel} print; pick All or JPM to see them.`,
   );
   note.id = "cards-blurb";
-  bar.append(note, weeksSelect());
+  bar.append(stamp, note);
+  body.replaceChildren(bar);
 
-  const mapWrap = el("div", "subblock");
-  const mapHead = el("div", "subhead");
-  mapHead.append(
-    el("h3", "", "Ranked, softest first"),
-    el("p", "hint", "Every sector on one scale. The triangle marks this week’s percentile."),
-    chartLink("sectors", "Open the sector chart"),
-  );
-  const map = el("div", "map");
-  const header = el("div", "map-head");
-  header.setAttribute("aria-hidden", "true");
-  const scale = el("span", "map-scale");
-  scale.append(el("span", "", "Soft"), el("span", "", "Crowded"));
-  header.append(el("span", "", "Sector"), scale, el("span", "", "This week"));
-  const rows = el("div");
-  rows.id = "map";
-  const ranked = [...printed].sort((a, b) => {
-    const delta = reading.sectors[a].points - reading.sectors[b].points;
-    return delta || a.localeCompare(b);
-  });
-  rows.append(...ranked.map((ticker) => mapRow(reading.sectors[ticker])));
-  for (const ticker of missing) {
-    const sector = reading.sectors[ticker];
-    const row = el("div", "map-row is-missing");
-    const id = el("span", "map-id");
-    id.append(el("strong", "", sector.ticker), el("span", "", sector.short));
-    row.append(id, el("span", "map-missing", `${sector.unavailable}. No reading is shown.`));
-    rows.append(row);
+  const printed = CANON.filter((ticker) => reading.sectors[ticker].available);
+  if (reading.filed) {
+    const lead = featuredTicker(reading);
+    const missing = CANON.filter((ticker) => !reading.sectors[ticker].available);
+    const cards = el("div", "bucket-grid");
+    cards.id = "cards";
+    for (const bucket of BUCKETS) {
+      const inBucket = printed
+        .map((ticker) => reading.sectors[ticker])
+        .filter((sector) => sector.level === bucket.level)
+        .sort((a, b) => a.points - b.points || a.ticker.localeCompare(b.ticker));
+      cards.append(bucketColumn(bucket, inBucket, lead));
+    }
+    body.append(cards);
+    if (missing.length) {
+      const unprinted = el("div", "bucket-missing");
+      unprinted.append(el("span", "bucket-missing-label", "No print"), ...missing.map((ticker) => missingRow(reading.sectors[ticker])));
+      body.append(unprinted);
+    }
   }
-  map.append(header, rows);
-  mapWrap.append(mapHead, map);
-
-  body.replaceChildren(bar, cards);
-  if (missing.length) body.append(unprinted);
   if (reads.length) {
     const extras = el("div", "icard-grid subblock");
     extras.append(...reads.map(indicatorCard));
     body.append(extras);
   }
-  body.append(mapWrap);
+  if (reading.filed) {
+    const mapWrap = el("div", "subblock");
+    const mapHead = el("div", "subhead");
+    mapHead.append(
+      el("h3", "", "Ranked, softest first"),
+      el("p", "hint", `Every sector on one scale. The triangle marks its percentile on the ${reading.asOfLabel} print.`),
+      chartLink("sectors", "Open the sector chart"),
+    );
+    const map = el("div", "map");
+    const header = el("div", "map-head");
+    header.setAttribute("aria-hidden", "true");
+    const scale = el("span", "map-scale");
+    scale.append(el("span", "", "Soft"), el("span", "", "Crowded"));
+    header.append(el("span", "", "Sector"), scale, el("span", "", reading.asOfLabel));
+    const rows = el("div");
+    rows.id = "map";
+    const ranked = [...printed].sort((a, b) => reading.sectors[a].points - reading.sectors[b].points || a.localeCompare(b));
+    rows.append(...ranked.map((ticker) => mapRow(reading.sectors[ticker])));
+    map.append(header, rows);
+    mapWrap.append(mapHead, map);
+    body.append(mapWrap);
+  }
   count.textContent = sectionCount(reads, printed.length);
 }
 
@@ -865,7 +870,7 @@ function paint() {
   const gaugeVisible = showAll || state.source === "desk";
 
   document.getElementById("asof-line").textContent =
-    `Week of ${reading.weekLabel} · ${showAll ? "All sources" : reading.sourceLabel}`;
+    `Sectors as of ${SECTOR_PRINT.asOfLabel} · Vol gauge week of ${reading.weekLabel} · ${showAll ? "All sources" : reading.sourceLabel}`;
   document.getElementById("history-date").textContent = reading.weekLabel;
 
   const range = document.getElementById("week");
@@ -879,8 +884,9 @@ function paint() {
     button.tabIndex = on ? 0 : -1;
   }
 
-  const printedSectors = CANON.filter((ticker) => reading.sectors[ticker].available);
-  const sectorPcts = printedSectors.map((ticker) => reading.sectors[ticker].points);
+  const sectorPrint = sectorReading(state.source);
+  const printedSectors = CANON.filter((ticker) => sectorPrint.sectors[ticker].available);
+  const sectorPcts = printedSectors.map((ticker) => sectorPrint.sectors[ticker].points);
   const tiles = [];
   const leans = { soft: 0, mid: 0, crowded: 0 };
 
@@ -889,7 +895,7 @@ function paint() {
     const sectionReads = reads.filter((read) => read.section === section.id);
 
     if (section.id === "sectors") {
-      renderSectors(body, reading, sectionReads, count);
+      renderSectors(body, sectorPrint, sectionReads, count);
     } else {
       const children = [];
       if (section.id === "vol" && gaugeVisible) children.push(gaugePanel(reading));
@@ -908,10 +914,16 @@ function paint() {
     if (pcts.length) leans[leanOf(median(pcts)).tone] += 1;
     const extras =
       section.id === "sectors"
-        ? printedSectors.map((ticker) => ({ name: ticker, pct: reading.sectors[ticker].points }))
+        ? printedSectors.map((ticker) => ({ name: ticker, pct: sectorPrint.sectors[ticker].points }))
         : sectionReads.flatMap((read) => (read.assets ?? []).map((asset) => ({ name: asset.label, pct: asset.pct })));
     const total = section.id === "sectors" ? printedSectors.length + sectionReads.length : sectionReads.length;
-    tiles.push(overviewTile(section, index, pcts, sectionReads, state.source, extras, total));
+    const tile = overviewTile(section, index, pcts, sectionReads, state.source, extras, total);
+    if (section.id === "sectors" && printedSectors.length) {
+      const asof = el("p", "ov-asof", `Sectors as of ${sectorPrint.asOfLabel}`);
+      asof.dataset.asof = sectorPrint.asOf;
+      tile.append(asof);
+    }
+    tiles.push(tile);
   }
 
   document.getElementById("overview-grid").replaceChildren(...tiles);
@@ -939,9 +951,8 @@ function landOnHash() {
 }
 
 function startStudy() {
-  const print = latestSectorPrint();
-  const soft = print.sectors.filter((sector) => sector.points < 25).sort((a, b) => a.points - b.points);
-  const crowded = print.sectors.filter((sector) => sector.points >= 75).sort((a, b) => b.points - a.points);
+  const print = SECTOR_PRINT;
+  const { soft, crowded } = sectorLists(print);
   const selected = (new URLSearchParams(location.search).get("study") || "").toUpperCase();
   renderStudy(document.getElementById("study"), { soft, crowded, selected, asOfLabel: print.asOfLabel });
 }

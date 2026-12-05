@@ -140,7 +140,7 @@ async function checkDom(assert, root) {
     assert(await desk.waitFor(`document.querySelector('#study-summary')?.textContent.includes('Crowded:') && !document.querySelector('#study-body .hint')`), "desk study block renders from the latest sector print");
     const study = await desk.evaluate(`({ count: document.querySelector('#study-count').textContent, summary: document.querySelector('#study-summary').textContent, text: document.querySelector('#study').innerText })`);
     assert(study.count === "JPM · as of Nov 3, 2026", `DOM study count names the Nov 3, 2026 print: ${study.count}`);
-    assert(study.summary.startsWith("Latest JPM sector print, as of Nov 3, 2026. ") && study.summary.includes("Crowded: XLE 0.77."), `DOM study summary reads the Nov 3, 2026 print: ${study.summary}`);
+    assert(study.summary.startsWith("Latest JPM sector print, as of Nov 3, 2026. ") && study.summary.includes("Crowded: XLE 0.77 · XLY 0.73."), `DOM study summary reads the Nov 3, 2026 print: ${study.summary}`);
     assert(!/this week|Oct 6/i.test(study.text), "DOM study block never says this week and never reads the Oct 6 print");
 
     const charts = await page("/positioning-pct/positioning/charts/");

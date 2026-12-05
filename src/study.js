@@ -83,7 +83,7 @@ const COPY = {
     stripTitle: "Put chain strip",
     stripKicker: "bull put strikes",
     lead: (sector) =>
-      `${sector.ticker} (${sector.short}) reads ${sector.display} on the JPM monitor, inside the soft quartile under 0.25. Structures that line up with a soft read.`,
+      `${sector.ticker} (${sector.short}) reads ${sector.display} on the JPM monitor, in the extreme soft band under 0.25. Structures that line up with a soft read.`,
   },
   crowded: {
     spreadTitle: "Bear call",
@@ -97,7 +97,7 @@ const COPY = {
     stripTitle: "Call chain strip",
     stripKicker: "bear call strikes",
     lead: (sector) =>
-      `${sector.ticker} (${sector.short}) reads ${sector.display} on the JPM monitor, at the 0.75 line where the crowded quartile starts. Structures that line up with a crowded read.`,
+      `${sector.ticker} (${sector.short}) reads ${sector.display} on the JPM monitor, in the crowded band, 0.67 and up. Structures that line up with a crowded read.`,
   },
 };
 
@@ -347,7 +347,7 @@ function tabGroup(label, side) {
   return group;
 }
 
-/** soft: sectors under 0.25 on the latest JPM sector print; crowded: 0.75 and up. */
+/** soft: sectors under 0.25 on the latest JPM sector print; crowded: 0.67 and up (`sectorLists`). */
 export async function renderStudy(root, { soft, crowded, selected, asOfLabel }) {
   const tabs = root.querySelector("#study-tabs");
   const body = root.querySelector("#study-body");
