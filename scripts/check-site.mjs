@@ -276,7 +276,7 @@ assert(ndx.value === "−11.8k", `NDX hedgers ${ndx.value}`);
 const cor = readIndicator(INDICATORS.find((indicator) => indicator.id === "desk-cor1m"), 7);
 assert(cor.value === "7.41" && cor.tone === "crowded", `COR1M ${cor.value} ${cor.tone}`);
 
-/* Soft ↔ Crowded extreme glow (CEO 2026-10-31): level only, Stretching / Unwinding chips. */
+/* Soft ↔ Crowded extreme glow (chip lock 2026-10-31): level only, Stretching / Unwinding chips. */
 assert(drift(97, 78) === "stretching" && drift(63, 69) === "unwinding", "crowded side: up stretches, down unwinds");
 assert(drift(16, 32) === "stretching" && drift(30, 18) === "unwinding", "soft side: down stretches, up unwinds");
 assert(drift(77, 79) === "steady" && drift(50, 60) === "unwinding", "small moves are steady; landing on mid unwinds");
@@ -290,7 +290,7 @@ assert(readById("jpm-smh-retail").extreme === "crowded", "SMH retail at the 98th
 assert(readById("gs-semis-software").extreme === null && readById("gs-semis-software").pill === "mid → unwinding", `Semis vs software at the 63rd is mid on the pack bands: ${readById("gs-semis-software").pill}`);
 assert(readById("gs-global-ai").extreme === null, "Global AI at the 77th stays quiet");
 
-/* Custom-scale chips (CEO 2026-10-31): scale-native level word only, never Stretching / Unwinding drift. */
+/* Custom-scale chips (chip lock 2026-10-31): scale-native level word only, never Stretching / Unwinding drift. */
 const customReads = latestReads.filter((read) => !isSoftCrowded(read.ends));
 assert(customReads.length >= 6, `expected at least 6 custom-scale cards, got ${customReads.length}`);
 assert(readById("desk-ai-pair").pill === "unwinding" && readById("desk-ai-pair").extreme === null, `AI enablers vs hyperscalers chip "${readById("desk-ai-pair").pill}"`);

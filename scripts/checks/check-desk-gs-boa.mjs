@@ -10,8 +10,10 @@
  *   - desk cards show the filed print only: no week-window change, no drift
  *   - the built site, read in Chrome, puts Equities 0.66 at Mid everywhere
  */
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { BAND_RELABEL, bandRelabelNote } from "../../src/pulse-pack.js";
 import { CROSS_ASSET_LINES, bandOf, publicCrossAssetDoc } from "../../src/basis-prints.js";
 import { GLOW_SOFT_MAX, INDICATORS, extremeOf, leanOf, readFiled } from "../../src/desk.js";
 import { levelOf } from "../../src/readings.js";
@@ -61,6 +63,8 @@ function checkCards(assert) {
   assert(prime.print.stamp === "As of Nov 18, 2026" && prime.value === "~−5.2%" && prime.approx, `prime flow ${prime.value} ${prime.print.stamp}`);
   assert(JSON.stringify(shown(prime)) === '["~−5.2%","~−2.3%",""]', `prime flow cells ${shown(prime)}`);
   assert(!/leverage|levered/i.test(JSON.stringify(prime)), "the prime flow card is flow, never leverage");
+  assert(prime.notes[0] === "Selling was driven by long-and-short sales (~3 to 1), as printed.", `prime flow note keeps the printed phrase: "${prime.notes[0]}"`);
+  assert(!/Long sales ran|long sales (ran|outpaced|led)|against short sales/i.test(JSON.stringify(BANK_READS)), "the prime flow note gives no direction the print does not");
 
   for (const id of ["gs-sentiment", "boa-fms-cash", "desk-cta"]) {
     assert(!INDICATORS.some((indicator) => indicator.id === id && !indicator.bankCard), `${id} renders from its bank print, not the weekly series`);
@@ -119,6 +123,10 @@ async function checkDom(assert, root) {
     assert((await desk.evaluate(TEXT('[data-id="jpm-broad"] .icard-change'))) === "Unchanged, Nov 3 vs Oct 6 print", "DOM broad equity change is between the two prints");
     const tile = await desk.evaluate(`(() => { const t = document.querySelector('.ov-tile[href="#broad"]'); return t && { cls: t.className, lean: t.querySelector('.ov-lean').className + '|' + t.querySelector('.ov-lean').textContent, meta: t.querySelector('.ov-meta').textContent }; })()`);
     assert(tile && tile.lean === "ov-lean lv-mid|Mid" && !tile.cls.includes("is-crowded") && tile.meta.startsWith("Median 66th"), `DOM broad tile ${JSON.stringify(tile)}`);
+    const futures = await desk.evaluate(TEXT('.ov-tile[href="#futures"] .ov-meta'));
+    const used = (futures ?? "").match(/^Median \d+(?:st|nd|rd|th) \((\d+) of (\d+) reads\) · /);
+    assert(used && Number(used[1]) < Number(used[2]), `DOM futures tile names the reads its median uses: ${futures}`);
+    assert(/^Median 66th \(\d+ of \d+ reads\) · /.test(tile.meta), `DOM broad tile names the reads its median uses: ${tile.meta}`);
     const deskText = await desk.evaluate("document.querySelector('main')?.innerText ?? document.body.innerText");
     const stale = deskText.match(/Crowded\s*·?\s*Median 66th|Trend followers \(CTAs\)|wks ago|very crowded|very soft|→ (stretching|unwinding|steady)/g);
     assert(!stale, `DOM desk drops the 0.60 tile, the CTA label, drift chips, and week-window changes: ${stale}`);
@@ -130,7 +138,8 @@ async function checkDom(assert, root) {
 
     const charts = await page("/positioning-pct/positioning/charts/");
     assert(await charts.waitFor(`document.querySelector('#broad-equity .pchart-stamp')`), "charts page renders the broad equity stamp");
-    assert((await charts.evaluate(TEXT("#broad-equity .pchart-figure .status"))) === "mid" && (await charts.evaluate(TEXT("#broad-equity .pchart-stamp"))) === "As of Nov 3, 2026 · J.P. Morgan Flows & Liquidity", "DOM charts broad equity reads the Nov 3 print, Mid");
+    assert((await charts.evaluate(TEXT("#broad-equity .pchart-figure .status"))) === "mid" && (await charts.evaluate(TEXT("#broad-equity .pchart-stamp"))) === "Value 0.66 as of Nov 3, 2026 · J.P. Morgan Flows & Liquidity", "DOM charts broad equity: the Nov 3 stamp names only the Nov 3 value, Mid");
+    assert((await charts.evaluate(TEXT("#broad-equity .pchart-line-end"))) === "Weekly line ends Oct 23, 2026; the Nov 3, 2026 print is not on the line.", "DOM charts broad equity labels the line's own last date");
     assert((await charts.evaluate(TEXT("#broad-equity .basis"))) === "J.P. Morgan Flows & Liquidity · as of Nov 3", "DOM charts broad equity header names the Nov 3 print, not the Oct 6 ref chart");
     const chartsText = await charts.evaluate("['#broad-equity', '#fund-managers', '#risk-appetite'].map((id) => document.querySelector(id)?.innerText ?? '').join(' ')");
     const staleCharts = chartsText.match(/crowded → unwinding|4% line|Cash level|US equity sentiment indicator/g);
@@ -147,13 +156,31 @@ async function checkDom(assert, root) {
     assert(homeLine === "Financials are at the 18th on the Oct 6 sector print, extreme soft.", `DOM dashboard Financials label: ${homeLine}`);
 
     const brief = await page("/positioning-pct/insight/vol/");
-    if (await brief.waitFor(`[...document.querySelectorAll('.pulse-card .pulse-lbl')].some((node) => node.textContent === 'Broad equity')`, 8000)) {
-      const layer = await brief.evaluate(`(() => { const c = [...document.querySelectorAll('.pulse-card')].find((node) => node.querySelector('.pulse-lbl')?.textContent === 'Broad equity'); return c.querySelector('.pulse-pctl').textContent + '|' + c.querySelector('.pulse-chip').textContent; })()`);
-      assert(layer === "66th|mid", `DOM desk brief Broad equity theme ${layer}`);
+    assert(await brief.waitFor(`document.readyState === 'complete' && document.querySelector('template#vault-content')`), "desk brief page loads");
+    await brief.evaluate(`(() => { const t = document.querySelector('template#vault-content'); t.after(t.content.cloneNode(true)); document.dispatchEvent(new CustomEvent('vault-open')); return true; })()`);
+    assert(await brief.waitFor(`[...document.querySelectorAll('.pulse-card .pulse-lbl')].some((node) => node.textContent === 'Broad equity')`), "the desk brief renders its Broad equity card");
+    const layer = await brief.evaluate(`(() => { const c = [...document.querySelectorAll('.pulse-card')].find((node) => node.querySelector('.pulse-lbl')?.textContent === 'Broad equity'); return c ? c.querySelector('.pulse-pctl').textContent + '|' + c.querySelector('.pulse-chip').textContent : null; })()`);
+    assert(layer === "66th|mid", `DOM desk brief Broad equity theme ${layer}`);
+
+    assert((await ideas.evaluate(TEXT(".page-head .pack-relabel"))) === BAND_RELABEL.note, "trade ideas W44 shows the re-label note");
+
+    for (const width of [390, 1280]) {
+      const narrow = await page("/positioning-pct/positioning/desk/", { width });
+      assert(await narrow.waitFor(`document.querySelector('[data-id="boa-client-net-buying"] .row-zero')`), `desk renders client buying at ${width}`);
+      const zeros = await narrow.evaluate(`[...document.querySelectorAll('[data-id="boa-client-net-buying"] .rows-pairs .row-track .row-zero')].map((node) => Math.round(node.getBoundingClientRect().left * 10) / 10)`);
+      assert(zeros.length === 8 && Math.max(...zeros) - Math.min(...zeros) <= 1, `client buying zero lines line up at ${width}px: ${zeros}`);
+      await narrow.close();
+    }
+
+    for (const week of BAND_RELABEL.weeks) {
+      const filed = await page(`/positioning-pct/positioning/ideas/?week=${week}`);
+      assert(await filed.waitFor(`document.querySelector('.page-head .pack-relabel')`), `filed pack ${week} shows the re-label note`);
+      assert((await filed.evaluate(TEXT(".page-head .pack-relabel"))) === BAND_RELABEL.note, `filed pack ${week} re-label note text`);
+      await filed.close();
     }
 
     const vault = await page("/positioning-pct/vault/soft-crowded/?week=2026-10-30");
-    assert(await vault.waitFor(`document.querySelector('template#vault-content')`), "vault W44 page loads");
+    assert(await vault.waitFor(`document.readyState === 'complete' && document.querySelector('template#vault-content')`), "vault W44 page loads");
     await vault.evaluate(`(() => { const t = document.querySelector('template#vault-content'); t.after(t.content.cloneNode(true)); document.dispatchEvent(new CustomEvent('vault-open')); return true; })()`);
     assert(await vault.waitFor(`[...document.querySelectorAll('li')].some((node) => node.textContent.startsWith('Financials are at'))`), "vault W44 renders the bull case");
     const filedLine = await vault.evaluate(`[...document.querySelectorAll('li')].find((node) => node.textContent.startsWith('Financials are at')).textContent`);
@@ -161,8 +188,38 @@ async function checkDom(assert, root) {
   });
 }
 
+/* Values and dates of the filed W42–W44 packs, locked when their band words were re-labelled. */
+const FILED_DIGESTS = {
+  "2026-10-16": "bbf4d9536bc31bb9",
+  "2026-10-23": "82b7c257b261f991",
+  "2026-10-30": "5fe54f612fedf1fc",
+};
+
+/** Every number token in a filed pack, in order: values and dates, not band words. */
+export function filedValues(doc) {
+  return JSON.stringify(doc).match(/-?\d+(?:\.\d+)?/g) ?? [];
+}
+
+export const filedDigest = (doc) => createHash("sha256").update(filedValues(doc).join(" ")).digest("hex").slice(0, 16);
+
+function checkFiledPacks(assert, root) {
+  const read = (week) => JSON.parse(readFileSync(join(root, `public/data/vault/soft-crowded/${week}.json`), "utf8"));
+  for (const [week, digest] of Object.entries(FILED_DIGESTS)) {
+    assert(filedDigest(read(week)) === digest, `filed pack ${week} values or dates changed: ${filedDigest(read(week))} !== ${digest}`);
+  }
+  assert(JSON.stringify(Object.keys(FILED_DIGESTS)) === JSON.stringify(BAND_RELABEL.weeks), "the value lock covers exactly the re-labelled packs");
+  const planted = read("2026-10-16");
+  const text = JSON.stringify(planted).replace('"fact":"Desk · CDX 340 bp', '"fact":"Desk · CDX 341 bp');
+  assert(text !== JSON.stringify(planted) && filedDigest(JSON.parse(text)) !== FILED_DIGESTS["2026-10-16"], "a planted CDX 340 → 341 in W42 fails the value lock");
+  const relabelled = JSON.parse(JSON.stringify(planted).replaceAll('"extreme soft"', '"very soft"'));
+  assert(filedDigest(relabelled) === FILED_DIGESTS["2026-10-16"], "band words alone do not move the value lock");
+  for (const week of BAND_RELABEL.weeks) assert(bandRelabelNote({ week }) === "Band words re-labelled Dec 5, 2026 to the pack bands (<25 / 25–39 / 40–66 / ≥67); values and dates as filed.", `${week} carries the re-label note`);
+  assert(bandRelabelNote({ week: "2026-11-06" }) === "", "a pack filed on the pack bands carries no re-label note");
+}
+
 export async function run({ assert, root }) {
   checkCards(assert);
   checkBands(assert, root);
+  checkFiledPacks(assert, root);
   await checkDom(assert, root);
 }
