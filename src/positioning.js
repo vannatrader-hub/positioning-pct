@@ -101,7 +101,7 @@ function pinLeft(points) {
 function chartIcon() {
   const wrap = el("span", "chart-icon");
   wrap.innerHTML =
-    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="17" width="5.5" height="10" rx="1.4" fill="#5b8def"/><rect x="13.2" y="11" width="5.5" height="16" rx="1.4" fill="#3d6fe0"/><rect x="21.4" y="5" width="5.5" height="22" rx="1.4" fill="#2f5fd6"/></svg>';
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="17" width="5.5" height="10" rx="1.4" fill="var(--chart-cat-3, #8a97a3)"/><rect x="13.2" y="11" width="5.5" height="16" rx="1.4" fill="var(--chart-cat-2, #5a6f80)"/><rect x="21.4" y="5" width="5.5" height="22" rx="1.4" fill="var(--chart-cat-1, #2c3a47)"/></svg>';
   return wrap;
 }
 

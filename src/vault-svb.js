@@ -15,10 +15,10 @@ const DATA = `${import.meta.env?.BASE_URL ?? "/"}data/vault/spot-vol-beta/`;
 export const SIGNAL = 2;
 export const DIAL_MIN = 0;
 export const DIAL_MAX = 4;
-const DIAL_GOLD = "#f5c451";
-const DIAL_TRACK = "rgba(255, 255, 255, 0.16)";
-const DIAL_NEEDLE = "#e7eaef";
-const DIAL_HUB = "#161b23";
+const DIAL_GOLD = "var(--gold, #6e5340)";
+const DIAL_TRACK = "rgba(var(--p-shade, 24, 28, 31), 0.12)";
+const DIAL_NEEDLE = "var(--p-ink, #181c1f)";
+const DIAL_HUB = "var(--p-card, #fff)";
 export const DESK_BETA = -0.7;
 export const FORMULA = "UV_Δ − (−0.70 × SPX%)";
 export const FORMULA_LABEL = "desk estimate";
@@ -88,7 +88,7 @@ function svbDial(value, level) {
         y1: y1.toFixed(2),
         x2: x2.toFixed(2),
         y2: y2.toFixed(2),
-        stroke: major ? "rgba(255, 255, 255, 0.55)" : "rgba(255, 255, 255, 0.28)",
+        stroke: major ? "rgba(var(--p-shade, 24, 28, 31), 0.55)" : "rgba(var(--p-shade, 24, 28, 31), 0.28)",
         "stroke-width": major ? 1.6 : 1,
       }),
     );
@@ -112,8 +112,8 @@ function svbDial(value, level) {
       d: `M ${(cx + px * base).toFixed(2)} ${(cy + py * base).toFixed(2)} L ${(cx + nx * tip).toFixed(2)} ${(cy + ny * tip).toFixed(2)} L ${(cx - px * base).toFixed(2)} ${(cy - py * base).toFixed(2)} Z`,
       fill: on ? DIAL_GOLD : DIAL_NEEDLE,
     }),
-    svg("circle", { cx, cy, r: 9, fill: DIAL_HUB, stroke: on ? DIAL_GOLD : "rgba(255, 255, 255, 0.4)", "stroke-width": 2 }),
-    svg("circle", { cx, cy, r: 3.2, fill: on ? DIAL_GOLD : "#f3f4f6" }),
+    svg("circle", { cx, cy, r: 9, fill: DIAL_HUB, stroke: on ? DIAL_GOLD : "rgba(var(--p-shade, 24, 28, 31), 0.4)", "stroke-width": 2 }),
+    svg("circle", { cx, cy, r: 3.2, fill: on ? DIAL_GOLD : "var(--p-ink, #181c1f)" }),
   );
   return root;
 }
@@ -473,11 +473,11 @@ function chartSpec(series) {
     signal: level,
     signalLabel: "≥ 2",
     primaryColor: TONE.ink,
-    signalColor: "#9a6b12",
-    overlayColor: "#4a6cf7",
-    overlayFill: "rgba(74, 108, 247, 0.14)",
-    bandFill: "rgba(245, 196, 81, 0.36)",
-    markFill: "rgba(245, 196, 81, 0.5)",
+    signalColor: "var(--warn-ink, #6e5340)",
+    overlayColor: "var(--chart-cat-2, #5a6f80)",
+    overlayFill: "rgba(var(--p-shade, 24, 28, 31), 0.06)",
+    bandFill: "rgba(var(--gold-rgb, 110, 83, 64), 0.22)",
+    markFill: "rgba(var(--gold-rgb, 110, 83, 64), 0.4)",
     grid: TONE.grid,
     tip: (index) => spotVolTip(series.points[index], level),
   };

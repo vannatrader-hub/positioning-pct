@@ -453,7 +453,7 @@
   --row-compact: 32px;
 
   /* Extreme glow (theme cards only). Thresholds stay 25 / 90. */
-  --sc-glow-soft-max: 25;
+  --sc-glow-soft-max: 24;
   --sc-glow-crowded-min: 90;
   --sc-glow-blur: 18px;
   --sc-glow-spread: 2px;

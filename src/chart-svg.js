@@ -11,27 +11,34 @@ import { levelOf } from "./readings.js";
 const NS = "http://www.w3.org/2000/svg";
 
 export const TONE = {
-  xsoft: "#1f6e43",
-  soft: "#2f8a55",
-  softLight: "#7cb995",
-  mid: "var(--chart-mid, #aeb3bc)",
-  crowded: "#e91e8c",
-  ink: "var(--ink, #0b0d12)",
-  ink2: "var(--ink-2, #2c313a)",
-  muted: "var(--muted, #5f6672)",
-  faint: "var(--faint, #8b919c)",
-  grid: "rgba(var(--p-shade, 15, 20, 30), 0.07)",
-  bandSoft: "rgba(47, 138, 85, 0.08)",
-  bandXsoft: "rgba(47, 138, 85, 0.14)",
-  bandMid: "rgba(var(--p-shade, 15, 20, 30), 0.025)",
-  bandCrowded: "rgba(233, 30, 140, 0.07)",
-  paper: "var(--surface, #fff)",
-  onInk: "var(--p-on-ink, #fff)",
-  softInk: "var(--soft-ink, #1f7a45)",
-  softInk2: "var(--soft-ink-2, #155f35)",
+  xsoft: "var(--sec-soft-x, #1c6038)",
+  soft: "var(--sc-soft, #25794a)",
+  softLight: "var(--pct-line-lo-2, #5a9a70)",
+  mid: "var(--chart-mid, #8a97a3)",
+  crowded: "var(--sc-crowded, #c13b3b)",
+  ink: "var(--chart-series, #2c3a47)",
+  ink2: "var(--ink-2, #2c3338)",
+  muted: "var(--chart-axis, #6a7178)",
+  faint: "var(--chart-label, #6a7178)",
+  grid: "var(--chart-grid, rgba(24, 28, 31, 0.08))",
+  bandSoft: "var(--sc-soft-tint, #e9f4ee)",
+  bandXsoft: "var(--soft-tint-2, #d5eadc)",
+  bandMid: "rgba(var(--p-shade, 24, 28, 31), 0.025)",
+  bandCrowded: "var(--sc-crowd-tint, #fbebeb)",
+  paper: "var(--chart-plot, #fff)",
+  onInk: "var(--p-on-ink, #f6f7f7)",
+  softInk: "var(--soft-ink, #1c6038)",
+  softInk2: "var(--soft-ink-2, #164e2e)",
 };
 
-export const OVERLAY_COLORS = ["#4a6cf7", "#d97706", "#0e9384", "#7c3aed", "#64748b"];
+/** Multi-series slots after the lead series; each bank has its own fixed --house-* slot. */
+export const OVERLAY_COLORS = [
+  "var(--chart-cat-2, #5a6f80)",
+  "var(--chart-cat-3, #8a97a3)",
+  "var(--chart-cat-4, #3f5a66)",
+  "var(--chart-cat-5, #6e7c89)",
+  "var(--chart-cat-6, #4a524e)",
+];
 
 export function svg(tag, attrs = {}, text) {
   const node = document.createElementNS(NS, tag);
@@ -181,7 +188,7 @@ export function drawLines(root, spec, width, height) {
   if (Number.isInteger(week)) {
     const from = Math.max(pad.left, x(week) - 14);
     const to = Math.min(right, x(week) + 14);
-    root.append(svg("rect", { x: from, y: pad.top, width: to - from, height: plotH, rx: 6, fill: "rgba(74, 108, 247, 0.08)" }));
+    root.append(svg("rect", { x: from, y: pad.top, width: to - from, height: plotH, rx: 6, fill: "rgba(var(--p-shade, 24, 28, 31), 0.06)" }));
   }
 
   weekAxis(root, labels, x, height - 8, plotW);
@@ -286,7 +293,7 @@ export function drawDualLine(root, spec, width, height) {
   const right = pad.left + plotW;
   const bottom = pad.top + plotH;
   const primaryColor = spec.primaryColor ?? TONE.ink;
-  const signalColor = spec.signalColor ?? "#9a6b12";
+  const signalColor = spec.signalColor ?? "var(--warn-ink, #6e5340)";
   const overlayColor = spec.overlayColor ?? OVERLAY_COLORS[0];
   const hatchId = `svb-hatch-${Math.round(width)}-${Math.round(height)}`;
 
@@ -442,8 +449,8 @@ export function drawDualLine(root, spec, width, height) {
     root.append(
       svg("polygon", {
         points: diamond(x(index), y(value)),
-        fill: "#f5c451",
-        stroke: "#3d2e08",
+        fill: "var(--gold, #6e5340)",
+        stroke: "var(--p-card, #fff)",
         "stroke-width": 1.2,
       }),
     );
@@ -509,7 +516,7 @@ export function drawDualLine(root, spec, width, height) {
       const on = primary[index] >= signal;
       marker.setAttribute("cx", x(index));
       marker.setAttribute("cy", y(primary[index]));
-      marker.setAttribute("fill", on ? "#f5c451" : TONE.paper);
+      marker.setAttribute("fill", on ? "var(--gold, #6e5340)" : TONE.paper);
       marker.setAttribute("stroke", on ? signalColor : primaryColor);
       marker.setAttribute("visibility", "visible");
       tip.show(x(index), spec.tip ? spec.tip(index) : [labels[index]]);
@@ -619,12 +626,12 @@ export function drawResidual(root, spec, width, height) {
   };
 }
 
-/** Soft↔Crowded column fills. Mid is #9e978c in light, separate from the N/A stub. */
+/** Soft↔Crowded column fills. Mid is a filled grey; N/A is an outlined pale well, never Mid. */
 const SECTOR_FILL = {
-  xsoft: "var(--sec-soft-x, #1f5a36)",
-  soft: "var(--sec-soft, #2d7d46)",
-  mid: "var(--sec-mid, #9e978c)",
-  crowded: "var(--sec-crowded, #e91e63)",
+  xsoft: "var(--sec-soft-x, #1c6038)",
+  soft: "var(--sec-soft, #25794a)",
+  mid: "var(--sec-mid, #c5c9ce)",
+  crowded: "var(--sec-crowded, #c13b3b)",
 };
 
 const NA_STUB = 72;
@@ -847,9 +854,9 @@ export function miniColumns(bars) {
         width: slot * 0.6,
         height: stub,
         rx: 2,
-        fill: "var(--sec-na-fill, #e8e4dc)",
-        stroke: "var(--sec-na-outline, #8a857c)",
-        "stroke-width": 1,
+        fill: "var(--sec-na-fill, #f3f4f5)",
+        stroke: "var(--sec-na-outline, #7a8087)",
+        "stroke-width": 1.5,
       }));
       return;
     }
@@ -886,7 +893,7 @@ export function miniBars(items, max) {
     const yy = rowH * index + rowH * 0.28;
     const h = rowH * 0.44;
     root.append(
-      svg("rect", { x: 0, y: yy, width: 240, height: h, rx: h / 2, fill: "var(--p-fill, #eef0f3)" }),
+      svg("rect", { x: 0, y: yy, width: 240, height: h, rx: h / 2, fill: "var(--p-fill, #eef0f1)" }),
       svg("rect", { x: 0, y: yy, width: Math.max(h, (item.value / max) * 240), height: h, rx: h / 2, fill: index ? TONE.mid : TONE.crowded }),
     );
   });
@@ -902,7 +909,7 @@ export function miniTracks(pcts) {
     const mid = (240 - 6) * 0.27;
     root.append(
       svg("rect", { x: 0, y: yy, width: soft, height: 6, rx: 3, fill: TONE.soft }),
-      svg("rect", { x: soft + 3, y: yy, width: mid, height: 6, rx: 1.5, fill: "var(--mid, #cdd1d8)" }),
+      svg("rect", { x: soft + 3, y: yy, width: mid, height: 6, rx: 1.5, fill: "var(--mid, #d4d8dc)" }),
       svg("rect", { x: soft + mid + 6, y: yy, width: 240 - soft - mid - 6, height: 6, rx: 3, fill: TONE.crowded }),
     );
     const px = Math.min(234, Math.max(6, (pct / 100) * 240));
