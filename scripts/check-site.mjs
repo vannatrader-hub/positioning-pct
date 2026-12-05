@@ -23,7 +23,7 @@ import { NT_SECTIONS, PUBLIC_NT_SECTIONS, SOURCE_LABELS, catchUpChip, catchUpCou
 import { itemFromSoftCrowded, itemFromVolStress, planNewToday, runSelfTest, scrubCopy } from "./new-today-pack.mjs";
 import { BUY_LINE, CROWDED_PCTILE, DEFAULT_MONTHS, MAX_MONTHS, PCT_RAILS, RANGES, SOFT_PCTILE, averageCrosses, averageOf, breadthRead, bucketPctile, dayChange, dualAveragePeriods, dualAverageRead, dualAverageStatus, isPublicChipSurface, monthsBack, percentileRank, pctileOrdinal, pctileRead, sma as breadthSma, summationChip, summationDetail, summationStatusLine, windowStart as breadthWindowStart } from "../src/breadth.js";
 import { CSR_PARAMS, biasOf, csrPanel, csrSeries, cycleOf, panelText, regimeOf as csrRegimeOf, zColor } from "../src/csr.js";
-import { buildPulse, creditChip, cushionOf, runwayMarker } from "../src/pulse-pack.js";
+import { buildPulse, creditChip, cushionOf, filedFinancialsLabel, runwayMarker } from "../src/pulse-pack.js";
 import { DEFAULTS as MAG7_DEFAULTS, MAG7, TYPES as MAG7_TYPES, buildOscillator, fmtPct, momentum, panelAt, rangeStart, regimeOf, sma } from "../src/mag7-osc.js";
 import {
   CHARTS,
@@ -158,7 +158,7 @@ for (const indicator of INDICATORS) {
     const read = readIndicator(indicator, week);
     assert(typeof read.value === "string" && read.value.length > 0, `${indicator.id} week ${week} value`);
     if (isSoftCrowded(read.ends)) {
-      assert(/^(very )?(soft|crowded) → (stretching|unwinding|steady)$|^mid → (stretching|unwinding|steady)$/.test(read.pill), `${indicator.id} pill "${read.pill}"`);
+      assert(/^(extreme soft|soft|mid|crowded) → (stretching|unwinding|steady)$/.test(read.pill) && read.pill.startsWith(levelOf(read.pct)), `${indicator.id} pill "${read.pill}" is its pack band`);
     } else {
       const scale = [read.ends[0].toLowerCase(), "mid", read.ends[1].toLowerCase()];
       assert(scale.includes(read.pill), `${indicator.id} week ${week} custom-scale chip "${read.pill}" must be a ${read.ends.join(" ↔ ")} level word`);
@@ -170,9 +170,18 @@ for (const indicator of INDICATORS) {
   const early = readIndicator(indicator, 0);
   assert(early.latestNote === "", `${indicator.id} shows its latest-print note on an earlier week`);
 }
+const bankReadsAll = [];
+for (const name of readdirSync(join(root, "src")).filter((file) => /^bank-reads-.+\.js$/.test(file)).sort()) {
+  bankReadsAll.push(...(await import(pathToFileURL(join(root, "src", name)).href)).BANK_READS);
+}
+const deskCardIds = [...INDICATORS.filter((indicator) => !indicator.bankCard).map((indicator) => indicator.id), ...bankReadsAll.map((read) => read.id)];
+assert(new Set(deskCardIds).size === deskCardIds.length, "desk card ids are unique once the bank cards replace their reads");
+for (const indicator of INDICATORS.filter((item) => item.bankCard)) {
+  assert(bankReadsAll.some((read) => read.id === indicator.bankCard), `${indicator.id} names a bank card ${indicator.bankCard} that does not exist`);
+}
 for (const section of SECTIONS) {
   if (section.id === "sectors") continue;
-  const count = INDICATORS.filter((indicator) => indicator.section === section.id).length;
+  const count = INDICATORS.filter((indicator) => indicator.section === section.id && !indicator.bankCard).length + bankReadsAll.filter((read) => read.section === section.id).length;
   assert(count >= 3, `${section.id} has only ${count} reads`);
 }
 for (const house of houses) {
@@ -276,25 +285,24 @@ assert(extremeOf(GLOW_CROWDED_MIN) === "crowded" && extremeOf(GLOW_CROWDED_MIN -
 assert(extremeOf(16, ["Unwinding", "Extending"]) === null, "glow is for Soft ↔ Crowded scale cards only");
 const latestReads = INDICATORS.map((indicator) => readIndicator(indicator, WEEKS.length - 1));
 const readById = (id) => latestReads.find((read) => read.id === id);
-assert(readById("gs-mag7").extreme === "crowded" && readById("gs-mag7").pill === "very crowded → stretching", `Mag 7 ${readById("gs-mag7").pill}`);
+assert(readById("gs-mag7").extreme === "crowded" && readById("gs-mag7").pill === "crowded → stretching", `Mag 7 ${readById("gs-mag7").pill}`);
 assert(readById("jpm-smh-retail").extreme === "crowded", "SMH retail at the 98th glows crowded");
-assert(readById("gs-semis-software").extreme === null && readById("gs-semis-software").pill === "crowded → unwinding", "Semis vs software stays quiet");
+assert(readById("gs-semis-software").extreme === null && readById("gs-semis-software").pill === "mid → unwinding", `Semis vs software at the 63rd is mid on the pack bands: ${readById("gs-semis-software").pill}`);
 assert(readById("gs-global-ai").extreme === null, "Global AI at the 77th stays quiet");
 
 /* Custom-scale chips (CEO 2026-10-31): scale-native level word only, never Stretching / Unwinding drift. */
 const customReads = latestReads.filter((read) => !isSoftCrowded(read.ends));
-assert(customReads.length >= 7, `expected at least 7 custom-scale cards, got ${customReads.length}`);
+assert(customReads.length >= 6, `expected at least 6 custom-scale cards, got ${customReads.length}`);
 assert(readById("desk-ai-pair").pill === "unwinding" && readById("desk-ai-pair").extreme === null, `AI enablers vs hyperscalers chip "${readById("desk-ai-pair").pill}"`);
 assert(readById("ms-momentum").pill === "unwinding" && readById("ms-momentum").extreme === null, `Momentum chip "${readById("ms-momentum").pill}"`);
 assert(readById("gs-region-flow").pill === "net sold", `Prime region flow chip "${readById("gs-region-flow").pill}"`);
-assert(readById("desk-cta").pill === "de-risking", `CTA chip "${readById("desk-cta").pill}"`);
 assert(readById("desk-cb-tightening").pill === "tightening", `CB tightening chip "${readById("desk-cb-tightening").pill}"`);
 assert(readById("desk-breadth").pill === "mid" && readById("boa-hikes-cuts").pill === "mid", "Narrow ↔ Broad and Easing ↔ Tightening mid chips");
 for (const read of customReads) {
   assert(!/stretching|unwinding → |→ unwinding|steady/.test(read.pill), `${read.id} custom-scale chip "${read.pill}" is Stretching / Unwinding doublespeak`);
 }
-assert(readById("jpm-retail-impulse").pill === "very soft → stretching", `Soft ↔ Crowded soft side keeps its direction: ${readById("jpm-retail-impulse").pill}`);
-assert(readById("jpm-broad").pill === "crowded → unwinding", `Soft ↔ Crowded unwinding stays: ${readById("jpm-broad").pill}`);
+assert(readById("jpm-retail-impulse").pill === "extreme soft → stretching", `Soft ↔ Crowded soft side keeps its direction: ${readById("jpm-retail-impulse").pill}`);
+assert(readById("jpm-broad").pill === "mid → unwinding", `the weekly broad equity path reads 0.66 as mid: ${readById("jpm-broad").pill}`);
 const glowing = latestReads.filter((read) => read.extreme);
 assert(glowing.length > 0 && glowing.length <= latestReads.length / 3, `${glowing.length} of ${latestReads.length} cards glow; tighten the thresholds`);
 const glowCss = readFileSync(join(root, "src/styles.css"), "utf8");
@@ -317,7 +325,16 @@ assert(pulse.runway.cushion === 0 && pulse.runway.pills.map((pill) => pill.text)
 assert(pulse.runway.callout.includes("NEAR TRIGGER") && pulse.runway.callout.includes("326 bp"), `credit callout ${pulse.runway.callout}`);
 assert(JSON.stringify(pulse.credit.legs.map((leg) => leg.id)) === '["hy","ig","excess"]', "credit trio is HY, IG, and the excess — csr.json has no BBB or AA column");
 assert(pulse.credit.legs[0].bp === 326 && pulse.credit.legs[0].chip === "Widening fast" && pulse.credit.legs[1].bp === 89 && pulse.credit.legs[2].bp === 237, "credit cards use the committed Oct 29 prints");
-assert(pulse.dials[0].extreme === "crowded" && pulse.dials[1].extreme === null && pulse.dials[1].pill === "crowded → unwinding" && pulse.dials[3].extreme === "soft", "dials glow only at the Soft and Crowded extremes");
+assert(pulse.dials[0].extreme === "crowded" && pulse.dials[1].extreme === null && pulse.dials[1].pill === "mid → unwinding" && pulse.dials[3].extreme === "soft", "dials glow only at the Soft and Crowded extremes");
+{
+  const broadLayer = pulse.layers.find((layer) => layer.id === "jpm-broad");
+  assert(broadLayer?.name === "Broad equity" && broadLayer.pct === 66 && broadLayer.pill === "mid" && broadLayer.tone === "mid" && broadLayer.extreme === null, `the Broad equity theme reads the Nov 3 print, 0.66 Mid: ${JSON.stringify(broadLayer)}`);
+  assert(!/crowded → unwinding/.test(JSON.stringify(broadLayer)), "the Broad equity theme drops the weekly 'crowded → unwinding' read");
+  const magPcts = INDICATORS.find((item) => item.id === "gs-mag7").pcts;
+  const zoneWant = (pct) => (levelOf(pct) === "extreme soft" ? "soft" : levelOf(pct));
+  assert(pulse.runway.phases.every((phase, index) => phase.zone === zoneWant(magPcts[index])), "the runway phases sit on the pack bands");
+  assert(zoneWant(66) === "mid" && zoneWant(60) === "mid" && zoneWant(67) === "crowded", "a 60 to 66 week is mid, not crowded");
+}
 assert(pulse.dials.every((dial) => /→ (stretching|unwinding|steady)$/.test(dial.pill)) && pulse.layers.length === 6, "layer cards stay on the Soft ↔ Crowded scale");
 assert(pulse.cases.bull.length >= 3 && pulse.cases.bull.length <= 5 && pulse.cases.bear.length >= 3 && pulse.cases.bear.length <= 5, "bull and bear each close with 3 to 5 bullets");
 assert(pulse.cases.bear.some((line) => line.includes("2.98")) && pulse.brief.paragraphs.map((paragraph) => paragraph.kw).join("") === "Soft↔Crowded.Credit.What changes the current picture.Note.", "the brief and the bear case use the W44 vol print");
@@ -330,7 +347,7 @@ assert(!/bbb|aa\b/i.test(pulse.credit.legs.map((leg) => leg.label).join(" ")), "
   const vaultPulse = buildPulse({ csr: pulseCsr, vol: pulseSvb.gauge, asOf: pulseSvb.session, financials: vaultXlf, weeks: pulseIndex.weeks });
   const vaultLine = vaultPulse.cases.bull.find((line) => line.startsWith("Financials"));
   assert(vaultLine === "Financials are at the 31st on the Nov 3 sector print, soft.", `Vault bull case Financials line: ${vaultLine}`);
-  assert(!/18th|extreme soft|carried forward/.test(vaultPulse.cases.bull.join(" ")), "the Vault bull case drops the W44 carry-forward Financials read");
+  assert(!/18th|extreme soft|carried forward/.test(vaultLine), "the Vault bull case drops the W44 carry-forward Financials read");
   const publicLine = pulse.cases.bull.find((line) => line.startsWith("Financials"));
   assert(publicLine === "Financials are at the 18th on the Oct 6 sector print, extreme soft.", `public bull case Financials line: ${publicLine}`);
   const pulsePackJs = readFileSync(join(root, "src/pulse-pack.js"), "utf8");
@@ -340,15 +357,15 @@ assert(!/bbb|aa\b/i.test(pulse.credit.legs.map((leg) => leg.label).join(" ")), "
   const vaultPackJs = readFileSync(join(root, "src/vault-pack.js"), "utf8");
   assert(/classList\.contains\("is-vault"\)\) setFinancialsSource\(\(\) => packFinancials\)/.test(vaultPackJs) && vaultPackJs.includes("settleFinancials(wanted ? filedFinancials(week) : loadPrints().then(financialsOf))"), "the Vault page feeds the bull case from the current print, or the filed week on screen");
   assert((vaultPackJs.match(/\}prints\.json/g) ?? []).length === 1 && /prints \?\?= fetch\(/.test(vaultPackJs) && vaultPackJs.includes("await loadPrints()"), "the Vault page fetches prints.json once and shares it");
-  const filedWant = { "2026-10-16": "Financials are at the 22nd on the Oct 16 filed pack, extreme soft.", "2026-10-23": "Financials are at the 18th on the Oct 23 filed pack, extreme soft.", "2026-10-30": "Financials are at the 18th on the Oct 30 filed pack, extreme soft." };
+  const filedWant = { "2026-10-16": "Financials are at the 22nd on the Oct 16 filed pack, extreme soft.", "2026-10-23": "Financials are at the 18th on the Oct 23 filed pack, extreme soft.", "2026-10-30": "Financials are at the 18th in the W44 pack (carried forward from Oct 23), extreme soft." };
   for (const [day, want] of Object.entries(filedWant)) {
     const filed = JSON.parse(readFileSync(join(root, `public/data/vault/soft-crowded/${day}.json`), "utf8"));
     const xlf = filed.buckets.flatMap((bucket) => bucket.sectors ?? []).find((sector) => sector.ticker === "XLF");
-    const filedPulse = buildPulse({ csr: pulseCsr, vol: pulseSvb.gauge, asOf: pulseSvb.session, financials: { points: xlf.points, label: `the ${shortDay(day)} filed pack` }, weeks: pulseIndex.weeks });
+    const filedPulse = buildPulse({ csr: pulseCsr, vol: pulseSvb.gauge, asOf: pulseSvb.session, financials: { points: xlf.points, label: filedFinancialsLabel(filed) }, weeks: pulseIndex.weeks });
     const line = filedPulse.cases.bull.find((text) => text.startsWith("Financials"));
     assert(line === want && !line.includes("Nov 3"), `filed ${day} bull case Financials line: ${line}`);
   }
-  assert(vaultPackJs.includes("label: `the ${shortDate(week.week)} filed pack`") && pulsePackJs.includes("financials.label ??"), "a filed week's bull case names its own pack date");
+  assert(vaultPackJs.includes("label: filedFinancialsLabel(week)") && pulsePackJs.includes("financials.label ??"), "a filed week's bull case names its own pack date, or the freeze it carries");
 }
 const pulseCss = readFileSync(join(root, "src/styles.css"), "utf8");
 assert(pulseCss.includes("--p-armed: #c43c3c") && pulseCss.includes("--p-near-trigger: #c4784a") && pulseCss.includes("--p-brief-kw: var(--p-pct)") && !pulseCss.includes("sparkline"), "pick-3 tokens use the brand red and the stylesheet has no sparkline treatment");
