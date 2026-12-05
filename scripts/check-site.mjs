@@ -18,6 +18,7 @@ import { VAULT_ALLOWLIST, isAllowlisted } from "../src/vault-allowlist.js";
 import { FAMILY_ALLOWLIST, FAMILY_ENTRY } from "../src/family-allowlist.js";
 import { PRODUCT_FEEDS } from "../src/product-feeds.js";
 import { PUBLIC_DESK, checkPublicLayer } from "./check-public-layer.mjs";
+import { checkTheme } from "./check-theme.mjs";
 import { errorCopy, nextStep } from "../src/vault-signin.js";
 import { NT_SECTIONS, PUBLIC_NT_SECTIONS, SOURCE_LABELS, catchUpChip, catchUpCountText, catchUpDays, catchUpRange, catchUpSummary, catchUpWindowLabel, dayRelation, deskDay, deskDayStart, deskStateUrl, deskWindow, earlierState, emptyDeskMessage, feedLine, isMondayCatchUp, itemsForDay, laterState, priorWindowWord, publicDeskItems, readDeskState, rowDayLabel, usesSinceFriday, visibleDeskItems, windowLabel, yesterdayNote } from "../src/new-today-window.js";
 import { itemFromSoftCrowded, itemFromVolStress, planNewToday, runSelfTest, scrubCopy } from "./new-today-pack.mjs";
@@ -3274,6 +3275,7 @@ assert(readFileSync(join(root, "src/study.js"), "utf8").includes("Call chain str
 assert(readFileSync(join(root, "src/analyzer-marks.js"), "utf8").includes("LIVE_FLOW_DATA") || readFileSync(join(root, "src/hub-analyzer.js"), "utf8").includes("LIVE_FLOW_DATA") || readFileSync(join(root, "src/analyzer-marks.js"), "utf8").includes("paid-data"), "analyzer marks skip the paid snapshot on Live");
 
 checkPublicLayer(assert);
+checkTheme(assert);
 
 /* Check modules in scripts/checks/ (check-*.mjs), run in name order. */
 for (const name of readdirSync(join(root, "scripts/checks")).filter((file) => /^check-.+\.mjs$/.test(file)).sort()) {
