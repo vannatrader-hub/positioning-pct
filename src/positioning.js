@@ -770,7 +770,7 @@ function renderSectors(body, reading, reads, count) {
   count.textContent = sectionCount(reads, printed.length);
 }
 
-function overviewTile(section, index, pcts, reads, sourceId, extras = []) {
+function overviewTile(section, index, pcts, reads, sourceId, extras = [], total = pcts.length) {
   const tile = el("a", "ov-tile");
   tile.href = `#${section.id}`;
 
@@ -803,9 +803,10 @@ function overviewTile(section, index, pcts, reads, sourceId, extras = []) {
   ];
   const highest = candidates.reduce((best, item) => (!best || item.pct > best.pct ? item : best), null);
   const meta = el("p", "ov-meta");
-  meta.textContent = `Median ${ordinal(mid)} · highest: ${highest.name}, ${ordinal(highest.pct)}`;
+  const of = pcts.length < total ? ` (${pcts.length} of ${total} reads)` : "";
+  meta.textContent = `Median ${ordinal(mid)}${of} · highest: ${highest.name}, ${ordinal(highest.pct)}`;
 
-  tile.setAttribute("aria-label", `${section.title}: leans ${lean.word.toLowerCase()}, median ${mid}th percentile`);
+  tile.setAttribute("aria-label", `${section.title}: leans ${lean.word.toLowerCase()}, median ${ordinal(mid)} percentile${of}`);
   tile.append(top, el("h3", "", section.title), mini, meta);
   return tile;
 }
@@ -902,7 +903,8 @@ function paint() {
       section.id === "sectors"
         ? printedSectors.map((ticker) => ({ name: ticker, pct: reading.sectors[ticker].points }))
         : sectionReads.flatMap((read) => (read.assets ?? []).map((asset) => ({ name: asset.label, pct: asset.pct })));
-    tiles.push(overviewTile(section, index, pcts, sectionReads, state.source, extras));
+    const total = section.id === "sectors" ? printedSectors.length + sectionReads.length : sectionReads.length;
+    tiles.push(overviewTile(section, index, pcts, sectionReads, state.source, extras, total));
   }
 
   document.getElementById("overview-grid").replaceChildren(...tiles);

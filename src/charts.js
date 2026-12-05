@@ -460,7 +460,7 @@ function buildBroad() {
     const data = broadEquityLive(state.week, CROSS_ASSET_PRINT);
     const { read } = data;
     top.replaceChildren(figure(read.value, "", read.pill, read.tone), scBar({ pct: read.pct, caption: read.caption }));
-    if (data.stamp) top.append(el("p", "pchart-stamp", data.stamp));
+    if (data.stamp) top.append(el("p", "pchart-stamp", data.stamp), el("p", "pchart-stamp pchart-line-end", data.lineEnd));
     if (basis) basis.textContent = data.stamp ? read.basis : weeklyBasis;
     const colorOf = (label) => OVERLAY_COLORS[state.broad.overlays.indexOf(label) % OVERLAY_COLORS.length];
     for (const { button, label } of overlayButtons) {

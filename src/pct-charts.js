@@ -240,7 +240,12 @@ export function broadEquityLive(week, crossAsset) {
   if (clampWeek(week) !== WEEKS.length - 1) return data;
   const print = readMonitorLine(indicator("jpm-broad"), crossAsset);
   if (!print) return data;
-  return { ...data, read: { ...data.read, ...print }, stamp: `As of ${crossAsset.asOfLabel} · ${crossAsset.sourceLabel}` };
+  return {
+    ...data,
+    read: { ...data.read, ...print },
+    stamp: `Value ${print.value} as of ${crossAsset.asOfLabel} · ${crossAsset.sourceLabel}`,
+    lineEnd: `Weekly line ends ${formatWeek(WEEKS[WEEKS.length - 1])}; the ${crossAsset.asOfLabel} print is not on the line.`,
+  };
 }
 
 /* 4 · Credit stress */

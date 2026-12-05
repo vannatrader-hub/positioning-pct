@@ -178,7 +178,7 @@
   --crowded-zone: var(--crowded);
   --crowded-line: rgba(233, 30, 140, 0.28);
   --radius: 22px;
-  /* Soft ↔ Crowded extreme card glow (CEO 2026-10-31). Thresholds mirror GLOW_* in src/desk.js.
+  /* Soft ↔ Crowded extreme card glow (chip lock 2026-10-31). Thresholds mirror GLOW_* in src/desk.js.
      --sc-glow-alpha lives in the theme blocks: dark cards need the stronger 0.55. */
   --sc-glow-soft-max: 24;
   --sc-glow-crowded-min: 90;
@@ -1905,7 +1905,8 @@ input[type="range"]::-moz-range-thumb {
   color: var(--faint);
 }
 .scale-legend { padding-top: 8px; }
-.rows-pairs .row { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) auto; align-items: start; }
+.rows-pairs .row { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) 6.75rem; align-items: start; }
+.rows-pairs .row-pair-values { justify-items: end; }
 .row-pairs, .row-pair-values { display: grid; gap: 6px; }
 .row-pairs { padding-top: 3px; }
 .row-pair-values .row-value { line-height: 14px; font-size: 12px; }
