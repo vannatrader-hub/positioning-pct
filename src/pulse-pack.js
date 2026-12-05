@@ -183,7 +183,7 @@ function excessBlurb(chip) {
 }
 
 /**
- * @param {{ csr: object, vol?: number, asOf?: string, financials?: { points: number, asOfLabel?: string }, weeks?: object[] }} input
+ * @param {{ csr: object, vol?: number, asOf?: string, financials?: { points: number, asOfLabel?: string, label?: string }, weeks?: object[] }} input
  */
 export function buildPulse({ csr, vol = null, asOf = null, financials = null, weeks = [] }) {
   const series = csrSeries(csr);
@@ -231,7 +231,7 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
     `Investment grade is ${ig.bp} bp. The 20-day change is ${signedBp(ig.month)}, drifting rather than breaking.`,
   ];
   if (financials && Number.isFinite(financials.points)) {
-    const print = financials.asOfLabel ? `the ${financials.asOfLabel} sector print` : "the latest sector print";
+    const print = financials.label ?? (financials.asOfLabel ? `the ${financials.asOfLabel} sector print` : "the latest sector print");
     bull.push(`Financials are at the ${ordinal(financials.points)} on ${print}, ${bandOf(financials.points).level}.`);
   }
 

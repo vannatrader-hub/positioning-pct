@@ -3,7 +3,7 @@ import softVolSeries from "../public/data/vault/soft-vol/series.json" with { typ
 import softVolLatest from "../public/data/vault/soft-vol/latest.json" with { type: "json" };
 import { formatSigned, liveRead } from "./soft-vol.js";
 import { renderStudy } from "./study.js";
-import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readIndicator, readMonitorPrint } from "./desk.js";
+import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readIndicator, readMonitorLine, readMonitorPrint } from "./desk.js";
 import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
 import { crossAssetPrint } from "./basis-prints.js";
 
@@ -295,17 +295,18 @@ function themeCard(read, className) {
   return card;
 }
 
+function printStamp(print) {
+  const stamp = el("p", "mon-asof");
+  stamp.append(el("strong", "", `As of ${print.asOfLabel}`));
+  return stamp;
+}
+
 function monitorCard(read, top) {
   const card = themeCard(read, read.print ? "icard is-monitor is-print" : "icard is-monitor");
 
   const head = el("div", "icard-head");
   head.append(el("h3", "icard-title", read.title), el("p", "icard-sub", read.sub));
-  if (read.print) {
-    const stamp = el("p", "mon-asof");
-    stamp.append(el("strong", "", `As of ${read.print.asOfLabel}`));
-    stamp.append(document.createTextNode(` · Latest print. It stays put when the desk week moves; the desk is on the week of ${read.deskWeekLabel}.`));
-    head.append(stamp);
-  }
+  if (read.print) head.append(printStamp(read.print));
 
   const scale = el("div", "mon-row mon-scale");
   scale.setAttribute("aria-hidden", "true");
@@ -369,10 +370,11 @@ function indicatorCard(read) {
   top.append(el("span", `house h-${read.house}`, HOUSES[read.house]), el("span", "basis", read.basis));
   if (read.assets) return monitorCard(read, top);
 
-  const card = themeCard(read, "icard");
+  const card = themeCard(read, read.print ? "icard is-print" : "icard");
 
   const head = el("div", "icard-head");
   head.append(el("h3", "icard-title", read.title), el("p", "icard-sub", read.sub));
+  if (read.print) head.append(printStamp(read.print));
 
   const figure = el("div", "icard-figure");
   const value = el("p", "ivalue", read.value);
@@ -701,8 +703,10 @@ function paint() {
   const showAll = state.source === "all";
   const reads = INDICATORS.map((indicator) =>
     indicator.id === "jpm-cross-asset"
-      ? { ...readMonitorPrint(indicator, CROSS_ASSET_PRINT), deskWeekLabel: reading.weekLabel }
-      : readIndicator(indicator, reading.weekIndex),
+      ? readMonitorPrint(indicator, CROSS_ASSET_PRINT)
+      : indicator.printLine
+        ? readMonitorLine(indicator, CROSS_ASSET_PRINT) ?? readIndicator(indicator, reading.weekIndex)
+        : readIndicator(indicator, reading.weekIndex),
   ).filter(
     (read) => showAll || read.house === state.source,
   );

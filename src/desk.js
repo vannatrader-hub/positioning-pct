@@ -173,6 +173,7 @@ export const INDICATORS = [
     house: "jpm",
     title: "Broad equity positioning",
     sub: "The Equities line of the cross-asset positioning monitor, as a percentile since 2016.",
+    printLine: "Equities",
     unit: "percentile",
     show: (value) => (value / 100).toFixed(2),
     values: [72, 79, 78, 70, 63, 68, 67, 66],
@@ -834,6 +835,31 @@ export function readMonitorPrint(indicator, print) {
     latestNote: print.note,
     basis: `${print.sourceLabel} · as of ${print.asOfShort}`,
     print: { asOf: print.asOf, asOfShort: print.asOfShort, asOfLabel: print.asOfLabel, changeLabel: print.changeLabel },
+  };
+}
+
+/** One line of the monitor print as a single-figure card (`printLine` on the indicator), on the same pack bands. */
+export function readMonitorLine(indicator, print) {
+  const monitor = readMonitorPrint(indicator, print);
+  const row = monitor.assets.find((asset) => asset.label === indicator.printLine);
+  if (!row) return null;
+  const change =
+    row.delta === null || !print.changeLabel
+      ? ""
+      : row.delta === 0
+        ? `Unchanged, ${print.changeLabel}`
+        : `${row.delta > 0 ? "▲" : "▼"} ${Math.abs(row.delta)} pts, ${print.changeLabel}`;
+  return {
+    ...monitor,
+    assets: undefined,
+    pct: row.pct,
+    value: indicator.show(row.pct),
+    tone: row.tone,
+    extreme: extremeOf(row.pct, monitor.ends),
+    pill: row.level,
+    caption: `${ordinal(row.pct)} %ile`,
+    change,
+    latestNote: `${row.label} at ${row.display} on the ${print.asOfShort} print, ${row.level} on the pack bands.`,
   };
 }
 
