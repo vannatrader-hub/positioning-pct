@@ -46,11 +46,11 @@ function sentimentRead() {
         { from: -2, to: entryOf(newer, "light_threshold").value, tone: "soft" },
         { from: entryOf(newer, "stretched_threshold").value, to: 2, tone: "crowded" },
       ],
-      pin: { value: entryOf(newer, "sentiment_z").value, label: `${asOfText(newer)}`, text: now.text, approx: now.approx },
+      pin: { ...now, value: entryOf(newer, "sentiment_z").value, label: `${asOfText(newer)}` },
       marks: [
-        { value: entryOf(older, "sentiment_z").value, label: `${asOfText(older)}`, text: then.text, approx: then.approx },
-        { value: entryOf(newer, "light_threshold").value, label: "Light line", text: light.text, approx: light.approx },
-        { value: entryOf(newer, "stretched_threshold").value, label: "Stretched line", text: stretched.text, approx: stretched.approx },
+        { ...then, value: entryOf(older, "sentiment_z").value, label: `${asOfText(older)}` },
+        { ...light, value: entryOf(newer, "light_threshold").value, label: "Light line" },
+        { ...stretched, value: entryOf(newer, "stretched_threshold").value, label: "Stretched line" },
       ],
     },
   };
@@ -121,11 +121,11 @@ function ssiRead() {
         { from: 50, to: v("buy_threshold"), tone: "soft" },
         { from: v("sell_threshold"), to: 60, tone: "crowded" },
       ],
-      pin: { value: v("latest"), label: asOfText(p), text: latest.text, approx: latest.approx },
+      pin: { ...latest, value: v("latest"), label: asOfText(p) },
       marks: [
-        { value: v("buy_threshold"), label: "Buy line", text: buy.text, approx: buy.approx },
-        { value: v("fifteen_year_average"), label: "15-year average", text: avg.text, approx: avg.approx },
-        { value: v("sell_threshold"), label: "Sell line", text: sell.text, approx: sell.approx },
+        { ...buy, value: v("buy_threshold"), label: "Buy line" },
+        { ...avg, value: v("fifteen_year_average"), label: "15-year average" },
+        { ...sell, value: v("sell_threshold"), label: "Sell line" },
       ],
     },
   };
@@ -210,10 +210,10 @@ function systematicMacroRead() {
       label: `Length ${now.text} of 10, trough ${trough.text} this week, ${after.text} after the baseline buying.`,
       ends: ["Short", "Max long"],
       zones: [],
-      pin: { value: v("length_now"), label: "Now", text: now.text, approx: now.approx },
+      pin: { ...now, value: v("length_now"), label: "Now" },
       marks: [
-        { value: v("length_trough_this_week"), label: "Trough this week", text: trough.text, approx: trough.approx },
-        { value: v("length_after_baseline"), label: `After ${baseline.text} of baseline buying over a month`, text: after.text, approx: after.approx },
+        { ...trough, value: v("length_trough_this_week"), label: "Trough this week" },
+        { ...after, value: v("length_after_baseline"), label: `After ${baseline.text} of baseline buying over a month` },
       ],
     },
     moreRows: [

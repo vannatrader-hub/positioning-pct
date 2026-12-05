@@ -89,10 +89,14 @@ function figures(read) {
   return out;
 }
 
+/** The headline is a signed cell, or a signed cell split into its number and the start of the card's unit ("3.6" + "% of AUM"). */
+const headlineCell = (read) =>
+  read.cells.find((shown) => !shown.blank && shown.text !== "" && Boolean(shown.approx) === Boolean(read.approx) && (shown.text === read.value || (shown.text.startsWith(read.value) && String(read.unit ?? "").startsWith(shown.text.slice(read.value.length)))));
+
 /** Every displayed figure that does not trace back to a signed value. */
 export function untracedFigures(read) {
   const bad = figures(read).filter(({ figure }) => !traced(read, figure)).map(({ where, figure }) => `${where} "${figure.text}"`);
-  if (read.value && !read.cells.some((shown) => shown.text === read.value)) bad.push(`headline "${read.value}"`);
+  if (read.value && !headlineCell(read)) bad.push(`headline "${read.value}"`);
   for (const asset of read.assets ?? []) {
     if (!read.cells.some((shown) => shown.row === asset.id && shown.text === asset.display)) bad.push(`monitor ${asset.label} "${asset.display}"`);
   }
@@ -122,7 +126,7 @@ export function freeText(read) {
       if (name === "cells" && value === read) continue;
       if (name === "changes" && value === read) continue;
       if (name === "change" && value === read && (read.changes ?? []).length > 0) continue;
-      if (name === "value" && value === read && read.cells.some((shown) => shown.text === read.value)) continue;
+      if (name === "value" && value === read && headlineCell(read)) continue;
       walk(inner, name);
     }
   };
