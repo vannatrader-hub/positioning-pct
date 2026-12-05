@@ -3695,6 +3695,12 @@ assert(PRODUCT_FEEDS.some((feed) => feed.id === "hub-analyzer-marks" && feed.sur
 
 checkPublicLayer(assert);
 
+/* Check modules in scripts/checks/ (check-*.mjs), run in name order. */
+for (const name of readdirSync(join(root, "scripts/checks")).filter((file) => /^check-.+\.mjs$/.test(file)).sort()) {
+  const mod = await import(pathToFileURL(join(root, "scripts/checks", name)).href);
+  await mod.run({ assert, root });
+}
+
 if (failed) {
   console.error(`${failed} check(s) failed`);
   process.exit(1);
