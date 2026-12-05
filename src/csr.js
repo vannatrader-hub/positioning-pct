@@ -15,17 +15,40 @@ export const CSR_PARAMS = Object.freeze({
   momentumBars: 5,
 });
 
+/** Light Soft / Crowded / mid-ink fallbacks when no document is present (Node checks). */
 export const CSR_COLORS = Object.freeze({
-  /* Soft / Crowded / Mid light tokens; the canvas re-reads live ink for chrome. */
-  bull: [37, 121, 74],
-  bear: [193, 59, 59],
-  neutral: [138, 151, 163],
+  bull: [37, 121, 74],       /* --sc-soft light #25794a */
+  bear: [193, 59, 59],       /* --sc-crowded light #c13b3b */
+  neutral: [61, 68, 75],     /* --sc-mid-ink light #3d444b — clears 4.5:1 on white */
   text: [24, 28, 31],
   table: [255, 255, 255],
   header: [243, 244, 245],
 });
 
 export const CSR_REGIMES = ["LOW", "NORMAL", "ELEVATED", "STRESS"];
+
+function parseHex(value, fallback) {
+  const hex = (value || "").trim().replace(/^#/, "");
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return fallback;
+  return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+}
+
+/**
+ * Soft / Crowded / mid-ink for the active theme. Canvas, panel, and legend all
+ * read these so Z ink clears AA small-text contrast on the card/plot plate.
+ */
+export function themeColors(root = typeof document !== "undefined" ? document.documentElement : null) {
+  if (!root || typeof getComputedStyle === "undefined") {
+    return { bull: CSR_COLORS.bull, bear: CSR_COLORS.bear, neutral: CSR_COLORS.neutral };
+  }
+  const style = getComputedStyle(root);
+  const read = (name, fallback) => parseHex(style.getPropertyValue(name), fallback);
+  return {
+    bull: read("--sc-soft", CSR_COLORS.bull),
+    bear: read("--sc-crowded", CSR_COLORS.bear),
+    neutral: read("--sc-mid-ink", CSR_COLORS.neutral),
+  };
+}
 
 export function ema(values, length) {
   const alpha = 2 / (length + 1);
@@ -81,9 +104,9 @@ function mix(a, b, t) {
   return a.map((value, index) => Math.round(value + (b[index] - value) * k));
 }
 
-/** Line color for a Z value: green below Low, grey through Normal, red at Stress. */
-export function zColor(z, params = CSR_PARAMS) {
-  const { bull, bear, neutral } = CSR_COLORS;
+/** Line / panel color for a Z value: Soft below Low, mid-ink through Normal, Crowded at Stress. */
+export function zColor(z, params = CSR_PARAMS, colors = themeColors()) {
+  const { bull, bear, neutral } = colors;
   if (z === null || Number.isNaN(z)) return bull;
   if (z >= params.stress) return bear;
   if (z >= params.elevated) return mix(neutral, bear, (z - params.elevated) / (params.stress - params.elevated));

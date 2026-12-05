@@ -4,7 +4,7 @@
  * Canvas, so a few hundred per-session colors stay cheap to redraw on hover.
  * The line and the stats panel stay sharp: no glow, blur, or frost.
  */
-import { CSR_COLORS, bgAlpha, zColor } from "./csr.js";
+import { bgAlpha, themeColors, zColor } from "./csr.js";
 
 const FONT = '"DM Mono", ui-monospace, monospace';
 const AXIS_RIGHT = 66;
@@ -195,7 +195,7 @@ export function createCsrChart(frame, { onHover } = {}) {
 
   function drawZones(g) {
     const p = series.params;
-    const { bull, bear, neutral } = CSR_COLORS;
+    const { bull, bear, neutral } = themeColors();
     const [x0, x1] = zoneSpan(g);
     if (x1 <= x0) return;
     const band = (hi, lo, color) => {
@@ -225,7 +225,7 @@ export function createCsrChart(frame, { onHover } = {}) {
 
   function drawLevels(g) {
     const p = series.params;
-    const { bull, bear, neutral } = CSR_COLORS;
+    const { bull, bear, neutral } = themeColors();
     hLine(g, 0, rgba(neutral, 0.5), [4, 4]);
     hLine(g, p.stress, rgba(bear, 0.5));
     hLine(g, p.elevated, rgba(bear, 0.3));
@@ -296,7 +296,7 @@ export function createCsrChart(frame, { onHover } = {}) {
   }
 
   function drawMarkers(g) {
-    const { bull, bear } = CSR_COLORS;
+    const { bull, bear } = themeColors();
     const yy = g.top + MARKER_Y;
     const r = Math.max(2.5, Math.min(4, g.bw * 0.45));
     for (let i = g.lo; i <= g.hi; i += 1) {

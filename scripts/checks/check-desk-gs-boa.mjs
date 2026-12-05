@@ -168,7 +168,8 @@ async function checkDomOnce(assert, root) {
       const staleCharts = chartsText.match(/crowded → unwinding|4% line|Cash level|US equity sentiment indicator/g);
       assert(!staleCharts, `DOM charts page drops the weekly crowded read, the illustrative cash view, and the weekly GS sentiment: ${staleCharts}`);
 
-      const ideas = await openPage("/positioning-pct/positioning/ideas/");
+      /* Pin W44 by week query so this assert does not drift when a newer pack becomes latest. */
+      const ideas = await openPage("/positioning-pct/positioning/ideas/?week=2026-10-30");
       const ideasReady = await ideas.waitFor(`[...document.querySelectorAll('.pack-figure')].some((node) => node.textContent.includes('Equities percentile') && node.querySelector('.status'))`);
       if (!ideasReady) {
         assert(false, `trade ideas renders the W44 pack: ${await ideas.state()}`);

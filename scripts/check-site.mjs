@@ -2296,7 +2296,12 @@ assert(csrRead.t[peak] >= "2025-04-01" && csrRead.t[peak] <= "2025-04-30" && csr
 const octDots = csrRead.t.filter((day, i) => csrRead.sell[i] && day >= "2026-10-01");
 assert(JSON.stringify(octDots) === '["2026-10-21","2026-10-26","2026-10-27"]', `October 2026 stress roll-over dots ${octDots}`);
 assert(csrRegimeOf(2) === "STRESS" && csrRegimeOf(1.99) === "ELEVATED" && csrRegimeOf(1) === "ELEVATED" && csrRegimeOf(-1) === "NORMAL" && csrRegimeOf(-1.01) === "LOW", "regime thresholds");
-assert(JSON.stringify(zColor(2.5)) === "[193,59,59]" && JSON.stringify(zColor(-1.5)) === "[37,121,74]" && JSON.stringify(zColor(1)) === "[138,151,163]", "Z line runs Soft green, Mid grey, Crowded red");
+assert(JSON.stringify(zColor(2.5)) === "[193,59,59]" && JSON.stringify(zColor(-1.5)) === "[37,121,74]" && JSON.stringify(zColor(1)) === "[61,68,75]", "Z line runs Soft green, mid-ink, Crowded red (light fallbacks)");
+assert(
+  readFileSync(join(root, "src/csr.js"), "utf8").includes("export function themeColors") &&
+    readFileSync(join(root, "src/vault-csr.js"), "utf8").includes('addEventListener("p-theme"'),
+  "CSR Z ink follows Soft/Crowded/mid-ink tokens and redraws on a theme change",
+);
 assert(cycleOf(1.5, -1) === "RECOVERING" && cycleOf(1.5, 1) === "DETERIORATING" && cycleOf(-1.5, -1) === "TIGHTENING" && cycleOf(0, 1) === "STABLE", "credit cycle phases");
 assert(biasOf(1) === "RISK-OFF" && biasOf(-1.01) === "RISK-ON" && biasOf(0) === "NEUTRAL", "bias");
 const csrJs = readFileSync(join(root, "src/vault-csr.js"), "utf8");
