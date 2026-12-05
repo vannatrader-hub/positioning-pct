@@ -4,9 +4,9 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, sta
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX, HOUSES, INDICATORS, SECTIONS, drift, extremeOf, isSoftCrowded, readIndicator } from "../src/desk.js";
+import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX, HOUSES, INDICATORS, SECTIONS, drift, extremeOf, isSoftCrowded, readIndicator, readMonitorPrint } from "../src/desk.js";
 import { CANON, JPM_MONITOR_REF, WEEKS, buildReading, formatWeek, levelOf, ordinal } from "../src/readings.js";
-import { CROSS_ASSET_LINES, basisBuckets, changeLabel, crossAssetRows, currentPrint, priorPrint, sectorRows, sortedPrints } from "../src/vault-basis.js";
+import { CROSS_ASSET_LINES, PRINTS, crossAssetPrint, basisBuckets, changeLabel, crossAssetRows, currentPrint, priorPrint, sectorRows, sortedPrints } from "../src/vault-basis.js";
 import { STRUCTURES, creditSpreadMath, leapMath, price } from "../src/study.js";
 import { calendarDays, callValue, expirationPnL, markPnL, pickStrikes, spreadStats } from "../src/analyzer-math.js";
 import { breakeven, chartLevels, resolveExpiry } from "../src/flow-chart.js";
@@ -176,28 +176,53 @@ for (const section of SECTIONS) {
 for (const house of houses) {
   assert(INDICATORS.some((indicator) => indicator.house === house), `no reads from ${house}`);
 }
-const cross = readIndicator(INDICATORS.find((indicator) => indicator.id === "jpm-cross-asset"), 7);
+/* Desk cross-asset card lock: the J.P. Morgan print as of 2026-11-03, read from prints.json through src/vault-basis.js. */
+const basisFile = JSON.parse(readFileSync(join(root, "public/data/vault/soft-crowded/prints.json"), "utf8"));
+assert(JSON.stringify(PRINTS) === JSON.stringify(basisFile), "vault-basis.js imports the committed prints.json");
+const crossIndicator = INDICATORS.find((indicator) => indicator.id === "jpm-cross-asset");
+const crossPrint = crossAssetPrint();
+const cross = readMonitorPrint(crossIndicator, crossPrint);
 const crossWant = {
-  Equities: "0.66",
-  "Govt Bonds": "0.60",
-  Credit: "0.24",
-  Dollar: "0.81",
-  "Commodities ex Gold": "0.78",
-  Gold: "0.38",
-  Bitcoin: "0.87",
-  "EM Equities": "0.84",
-  "EM Bonds/FX": "0.15",
-  "Japan Equities": "0.67",
-  "Europe Equities": "0.26",
+  Equities: ["0.66", 0],
+  "Govt Bonds": ["0.64", 4],
+  Credit: ["0.07", -17],
+  Dollar: ["0.85", 4],
+  "Commodities ex Gold": ["0.73", -5],
+  Gold: ["0.29", -9],
+  Bitcoin: ["0.76", -11],
+  "EM Equities": ["0.68", -16],
+  "EM Bonds/FX": ["0.06", -9],
+  "Japan Equities": ["0.51", -16],
+  "Europe Equities": ["0.49", 23],
 };
 assert(cross.assets.length === 11, "cross-asset monitor has 11 lines");
-for (const [label, display] of Object.entries(crossWant)) {
+for (const [label, [display, delta]] of Object.entries(crossWant)) {
   const asset = cross.assets.find((item) => item.label === label);
   assert(asset?.display === display, `cross-asset ${label} ${asset?.display} !== ${display}`);
+  assert(asset?.delta === delta, `cross-asset ${label} Nov 3 vs Oct 6 change ${asset?.delta} !== ${delta}`);
 }
-assert(cross.basis === "Ref chart 06-Oct-26 (JPM)", `cross-asset basis ${cross.basis}`);
+assert(cross.print.asOf === "2026-11-03" && cross.print.asOfLabel === "Nov 3, 2026", `cross-asset card as of ${cross.print.asOf}`);
+assert(cross.basis === "J.P. Morgan Flows & Liquidity · as of Nov 3", `cross-asset basis ${cross.basis}`);
+assert(cross.print.changeLabel === "Nov 3 vs Oct 6 print", `cross-asset change label ${cross.print.changeLabel}`);
+assert(cross.change === "" && !/wks ago|WoW/.test(JSON.stringify(cross)), "cross-asset card shows no week-window change");
+assert(cross.latestNote === "Dollar, Bitcoin, and Commodities ex Gold are the most crowded lines. EM Bonds/FX and Credit are the softest.", `cross-asset note ${cross.latestNote}`);
+assert(!WEEKS.includes(cross.print.asOf) && cross.print.asOfLabel !== formatWeek(WEEKS.at(-1)), "the card's as-of is its own date, not a desk week");
+const crossGap = readMonitorPrint(crossIndicator, crossAssetPrint({ ...basisFile, prints: basisFile.prints.map((print) => (print.asOf === "2026-10-06" ? { ...print, crossAsset: Object.fromEntries(Object.entries(print.crossAsset).filter(([label]) => label !== "Gold")) } : print)) }));
+assert(crossGap.assets.find((asset) => asset.label === "Gold").delta === null && crossGap.assets.find((asset) => asset.label === "Dollar").delta === 4, "a line missing from the prior print shows no change");
+const crossSolo = readMonitorPrint(crossIndicator, crossAssetPrint({ ...basisFile, prints: basisFile.prints.filter((print) => print.asOf === "2026-11-03") }));
+assert(crossSolo.print.changeLabel === null && crossSolo.assets.every((asset) => asset.delta === null), "one print on file shows no change");
+const crossDeskJs = readFileSync(join(root, "src/positioning.js"), "utf8");
+assert(crossDeskJs.includes('indicator.id === "jpm-cross-asset"') && crossDeskJs.includes("readMonitorPrint(indicator, CROSS_ASSET_PRINT)"), "the desk renders the cross-asset card from the print");
+assert(crossDeskJs.includes("It stays put when the desk week moves") && crossDeskJs.includes("read.print.asOfLabel") && crossDeskJs.includes("read.deskWeekLabel"), "the card names its own as-of apart from the desk week");
+assert(crossDeskJs.includes("read.print.changeLabel"), "the card heads its change column with both print dates");
+for (const name of readdirSync(join(root, "src"))) {
+  if (extname(name) !== ".js") continue;
+  const text = readFileSync(join(root, "src", name), "utf8");
+  if (/prints\.json/.test(text)) assert(["vault-basis.js", "vault-pack.js"].includes(name), `src/${name} reads prints.json directly; go through src/vault-basis.js`);
+}
+assert(/import PRINTS from "\.\.\/public\/data\/vault\/soft-crowded\/prints\.json"/.test(readFileSync(join(root, "src/vault-basis.js"), "utf8")), "vault-basis.js is the one import of prints.json");
 const broad = readIndicator(INDICATORS.find((indicator) => indicator.id === "jpm-broad"), 7);
-assert(broad.value === "0.66" && broad.basis === cross.basis, `JPM broad equity ${broad.value} ${broad.basis}`);
+assert(broad.value === "0.66" && broad.basis === "Ref chart 06-Oct-26 (JPM)", `JPM broad equity ${broad.value} ${broad.basis}`);
 
 const fms = readIndicator(INDICATORS.find((indicator) => indicator.id === "boa-fms-crowded"), 7);
 assert(fms.value === "53" && fms.unit === "%", "FMS crowded trade reads 53%");

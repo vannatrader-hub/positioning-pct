@@ -37,7 +37,9 @@ Vault packs on disk:
 
 W42, W43, and W44 share one JPM basis, 06-Oct-26. W44 copies the Oct 23 Desk freeze. It is not a new sector print. There is no pack for any Friday before 2026-10-16.
 
-The Vault basis is now the J.P. Morgan print as of 2026-11-03 (`public/data/vault/soft-crowded/prints.json`), which ends the carry-forward on the live Vault page. The 06-Oct-26 print stays in that file as the prior row. Real Estate is not on the Nov 3 print and is left out. Changes on the page are Nov 3 vs Oct 6 only. No print between those dates is on file; a backfilled print (for example 10/22) is appended as its own row. The filed W42–W44 packs, `src/series.js`, and the Desk cross-asset card were not edited.
+The Vault basis is now the J.P. Morgan print as of 2026-11-03 (`public/data/vault/soft-crowded/prints.json`), which ends the carry-forward on the live Vault page. The 06-Oct-26 print stays in that file as the prior row. Real Estate is not on the Nov 3 print and is left out. Changes on the page are Nov 3 vs Oct 6 only. No print between those dates is on file; a backfilled print (for example 10/22) is appended as its own row. The filed W42–W44 packs and `src/series.js` were not edited.
+
+The public desk's Cross Asset Positioning Monitor card reads the same file through `src/vault-basis.js`. It shows the current print with its own as-of date (Nov 3, 2026) and does not move with the desk week slider, which still ends on the week of Oct 23. Its change column is Nov 3 vs Oct 6 print. The eight-week paths in `src/desk.js` stay as they are for the Positioning charts overlay and the Broad equity card.
 
 A search of this repo, its git history, and the 2026-11-01 research note found no digitized JPM sector percentile table for Jul–Sep 2026 (W29–W41). The earliest authentic sector basis on file is that 06-Oct-26 monitor. Extending `WEEKS` or the JPM arrays would invent week-over-week prints. Those files were not edited.
 

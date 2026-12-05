@@ -1,7 +1,8 @@
 /**
- * Vault Soft ↔ Crowded basis: the dated J.P. Morgan prints in
- * public/data/vault/soft-crowded/prints.json. Pure data, shared by the pack
- * page and `npm run check`.
+ * Soft ↔ Crowded basis: the dated J.P. Morgan prints in
+ * public/data/vault/soft-crowded/prints.json. Pure data, shared by the Vault
+ * pack page, the public desk cross-asset card, and `npm run check`. This is
+ * the only module that imports the prints file, so there is one copy.
  *
  * Prints are an append-only history keyed by `asOf`. The current basis is the
  * latest `asOf`; the comparison print is the one just before it. A change is
@@ -9,8 +10,11 @@
  * either print shows no change.
  */
 
+import PRINTS from "../public/data/vault/soft-crowded/prints.json" with { type: "json" };
 import { SECTOR_BUCKETS } from "./pct-charts.js";
 import { SECTORS, levelOf, ordinal, regimeOf } from "./readings.js";
+
+export { PRINTS };
 
 export const CROSS_ASSET_LINES = [
   "Equities",
@@ -106,6 +110,27 @@ export function crossAssetRows(doc) {
   const prior = priorPrint(doc);
   if (!current) return [];
   return CROSS_ASSET_LINES.map((label) => lineRead(label, current.crossAsset?.[label], prior?.crossAsset?.[label], current, prior));
+}
+
+/** The desk cross-asset card's print: its own as-of, never a desk week. */
+export function crossAssetPrint(doc = PRINTS) {
+  const current = currentPrint(doc);
+  const prior = priorPrint(doc);
+  const rows = crossAssetRows(doc);
+  const printed = rows.filter((row) => row.points !== null);
+  const crowded = [...printed].sort((a, b) => b.points - a.points).slice(0, 3).map((row) => row.label);
+  const softest = [...printed].sort((a, b) => a.points - b.points).slice(0, 2).map((row) => row.label);
+  const join = (names) => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`);
+  return {
+    asOf: current.asOf,
+    asOfShort: shortDay(current.asOf),
+    asOfLabel: longDay(current.asOf),
+    priorAsOf: prior?.asOf ?? null,
+    sourceLabel: doc.sourceLabel,
+    changeLabel: prior ? changeLabel(current, prior) : null,
+    rows,
+    note: printed.length ? `${join(crowded)} are the most crowded lines. ${join(softest)} are the softest.` : "",
+  };
 }
 
 /** Sector columns on the current print, softest first inside each column, same bands as the weekly packs. */

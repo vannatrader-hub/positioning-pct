@@ -804,6 +804,35 @@ export function readIndicator(indicator, weekIndex, lookback = 4) {
   };
 }
 
+/**
+ * A monitor card read off one dated print (`crossAssetPrint` in vault-basis.js)
+ * instead of a desk week. `delta` is the change between two filed prints, or
+ * null when either print lacks the line.
+ */
+export function readMonitorPrint(indicator, print) {
+  const ends = indicator.ends ?? ["Soft", "Crowded"];
+  const assets = print.rows
+    .filter((row) => row.points !== null)
+    .map((row) => ({ label: row.label, pct: row.points, display: row.display, tone: zoneWord(row.points, ends).tone, delta: row.change }));
+  const pct = median(assets.map((asset) => asset.pct));
+  const zone = zoneWord(pct, ends);
+  return {
+    ...indicator,
+    assets,
+    ends,
+    pct,
+    value: indicator.show(pct),
+    tone: zone.tone,
+    extreme: extremeOf(pct, ends),
+    pill: zone.word,
+    caption: `${ordinal(pct)} %ile`,
+    change: "",
+    latestNote: print.note,
+    basis: `${print.sourceLabel} · as of ${print.asOfShort}`,
+    print: { asOf: print.asOf, asOfShort: print.asOfShort, asOfLabel: print.asOfLabel, changeLabel: print.changeLabel },
+  };
+}
+
 export function median(values) {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
