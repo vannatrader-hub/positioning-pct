@@ -647,10 +647,11 @@ async function load(root) {
   const indexRes = await fetch(`${DATA}index.json`);
   if (!indexRes.ok) throw new Error(`index ${indexRes.status}`);
   const index = await indexRes.json();
+  const pub = root.dataset.public === "1";
   const wanted = new URLSearchParams(window.location.search).get("week");
   const row = pickWeek(index, wanted);
   if (!row) {
-    settleFinancials(loadPrints().then(financialsOf));
+    settleFinancials(pub ? null : printFinancials());
     root.replaceChildren(missingWeek(index, wanted));
     return;
   }
@@ -666,17 +667,16 @@ async function load(root) {
     throw new Error("week document is missing pack fields");
   }
   const paints = [];
-  const pub = root.dataset.public === "1";
-  settleFinancials(wanted ? filedFinancials(week) : loadPrints().then(financialsOf));
+  settleFinancials(pub ? null : wanted ? filedFinancials(week) : printFinancials());
   const basis = pub ? null : await loadBasis(index);
   if (basis && !wanted) {
     root.replaceChildren(weekBar(index, week, basis, true), basisHead(basis), basisRead(basis), basisSectors(basis), basisChanges(basis), basisFiled(index));
-    document.title = `Soft ↔ Crowded · ${basisDay(currentPrint(basis).asOf)} print · Vault · Positioning %.`;
+    document.title = `Soft ↔ Crowded · ${basisDay(currentPrint(basis).asOf)} print · Desk research · Positioning %.`;
     return;
   }
   root.replaceChildren(weekBar(index, week, basis), pageHead(index, week, basis), readSection(week, pub), sectorSection(week, pub), chartSection(week, paints, pub));
   paints.forEach((paint) => paint());
-  document.title = pub ? `Trade ideas · ${week.title} · Positioning %.` : `${week.title} · Vault · Positioning %.`;
+  document.title = pub ? `Trade ideas · ${week.title} · Positioning %.` : `${week.title} · Desk research · Positioning %.`;
 }
 
 let prints;
@@ -686,6 +686,14 @@ function loadPrints() {
     return res.json();
   });
   return prints;
+}
+
+/* A missing prints file leaves the bull case without the print line rather than failing the page. */
+function printFinancials() {
+  return loadPrints().then(financialsOf, (error) => {
+    console.error(error);
+    return null;
+  });
 }
 
 /** The prints file, only when its current print is newer than the latest filed week. */

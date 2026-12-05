@@ -22,6 +22,7 @@ import {
   sectionEmptyMessage,
   visibleDeskItems,
   windowLabel,
+  shownSource,
   yesterdayNote,
 } from "./new-today-window.js";
 
@@ -61,7 +62,7 @@ function row(item, { showSection, state }) {
   if (item.thumb) {
     const img = el("img", "nt-thumb");
     img.src = resolveHref(item.thumb, base);
-    img.alt = item.thumbAlt || `${item.sourceLabel} chart: ${item.title}`;
+    img.alt = item.thumbAlt || `${shownSource(item.sourceLabel)} chart: ${item.title}`;
     img.loading = "lazy";
     img.decoding = "async";
     node.append(img);
@@ -74,7 +75,8 @@ function row(item, { showSection, state }) {
     tags.append(el("span", `nt-day is-${dated.relation}`, dated.label));
   }
   if (showSection) tags.append(el("span", "nt-sec", SECTION_TITLE[item.section] ?? item.section));
-  tags.append(el("span", `house ${HOUSE_CLASS[item.sourceLabel] ?? ""}`.trim(), item.sourceLabel));
+  const source = shownSource(item.sourceLabel);
+  tags.append(el("span", `house ${HOUSE_CLASS[source] ?? ""}`.trim(), source));
   copy.append(tags, el("strong", "nt-title", item.title), el("p", "nt-summary", item.summary));
   node.append(copy);
 

@@ -227,11 +227,10 @@ async function checkDomOnce(assert, root) {
       }
 
       const vault = await openPage("/positioning-pct/vault/soft-crowded/?week=2026-10-30");
-      if (!(await vault.waitFor(`document.readyState === 'complete' && document.querySelector('template#vault-content')`))) {
+      if (!(await vault.waitFor(`document.readyState === 'complete' && document.getElementById('pack') && !document.querySelector('template#vault-content')`))) {
         assert(false, `vault W44 page loads: ${await vault.state()}`);
         return;
       }
-      await vault.evaluate(`(() => { const t = document.querySelector('template#vault-content'); t.after(t.content.cloneNode(true)); document.dispatchEvent(new CustomEvent('vault-open')); return true; })()`);
       if (!(await vault.waitFor(`[...document.querySelectorAll('li')].some((node) => node.textContent.startsWith('Financials are at'))`))) {
         assert(false, `vault W44 renders the bull case: ${await vault.state()}`);
         return;

@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vault · Positioning %</title>
+    <title>Desk research · Positioning %.</title>
     <meta
       name="description"
-      content="The Vault: a private desk, by invitation. The weekly pack, the vol wall, and the personal book sit behind the sign-in wall."
+      content="Desk research: the weekly Soft ↔ Crowded pack, the vol and credit wall, and the desk-day archive. Open to everyone."
     />
     <meta name="theme-color" content="#f6f7f7" />
     <link rel="icon" href="%BASE_URL%favicon.svg" />
@@ -15,7 +15,6 @@
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="module" src="/src/theme.js"></script>
-    <script type="module" src="/src/vault-gate.js"></script>
     <script type="module" src="/src/vault-home.js"></script>
     <script type="module" src="/src/new-today-chip.js"></script>
   </head>
@@ -26,14 +25,12 @@
         <div class="topbar-start">
           <a class="lockup" href="../">Positioning<span class="mark">%</span></a>
           <nav class="surface" aria-label="Surface">
-            <a href="../"><i class="surface-dot" aria-hidden="true"></i>Dashboard</a>
-            <a class="is-current" href="./" aria-current="page"><svg class="surface-dial" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.75" /><circle cx="6" cy="6" r="1.5" /></svg>Vault</a>
+            <a href="../desk/"><i class="surface-dot" aria-hidden="true"></i>Dashboard</a>
+            <a class="is-current" href="./" aria-current="page"><svg class="surface-dial" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.75" /><circle cx="6" cy="6" r="1.5" /></svg>Desk research</a>
           </nav>
         </div>
         <nav class="nav" aria-label="Pages">
           <a href="../positioning/">Positioning</a>
-          <a href="../options-flow/">Options Flow</a>
-          <a href="portfolio/">Portfolio</a>
           <a href="vol-credit-momentum/">Desk wall</a>
         </nav>
         <div class="theme-toggle" role="group" aria-label="Theme">
@@ -45,361 +42,173 @@
 
     <div class="wrap">
       <main id="content">
-        <section class="vault-wall" id="vault-wall" data-state="checking" aria-labelledby="vault-wall-title">
-          <div class="wall-card">
-            <svg class="wall-dial" viewBox="0 0 48 48" aria-hidden="true">
-              <circle class="vd-ring" cx="24" cy="24" r="22" />
-              <circle class="vd-knob" cx="24" cy="24" r="14" />
-              <path class="vd-pointer" d="M24 12.5 V17" />
-              <circle class="vd-core" cx="24" cy="24" r="2.5" />
-            </svg>
-            <h1 id="vault-wall-title">Sign in to open Vault</h1>
-            <p class="wall-lede" id="wall-lede">Vault opens by invitation. Sign in with your email and password.</p>
-            <form class="wall-form" id="wall-form" novalidate>
-              <div class="wall-field">
-                <label class="wall-label" for="wall-email">Email</label>
-                <input id="wall-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@example.com" required />
-              </div>
-              <div class="wall-field" id="wall-code-field" hidden>
-                <label class="wall-label" id="wall-code-label" for="wall-code">Code from your email</label>
-                <input id="wall-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" />
-              </div>
-              <div class="wall-field" id="wall-password-field">
-                <label class="wall-label" id="wall-password-label" for="wall-password">Password</label>
-                <input id="wall-password" name="password" type="password" autocomplete="current-password" required />
-              </div>
-              <button class="wall-submit" id="wall-submit" type="submit">Sign in</button>
-            </form>
-            <p class="wall-status" id="wall-status" role="status" aria-live="polite"></p>
-            <div class="wall-links">
-              <button class="wall-reset" id="wall-forgot" type="button">Set or reset password</button>
-              <button class="wall-reset" id="wall-reset" type="button" hidden>Start over</button>
+        <section class="vault-hero">
+          <div>
+            <span class="pill vault-pill">
+              <svg class="surface-dial" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.75" /><circle cx="6" cy="6" r="1.5" /></svg>
+              Desk research
+            </span>
+            <h1>Desk research<span class="mark">.</span></h1>
+            <p class="lede">
+              The weekly Soft ↔ Crowded pack, the vol and credit wall, and the desk-day archive. Open to everyone.
+            </p>
+          </div>
+          <svg class="vault-dial" viewBox="0 0 240 240" aria-hidden="true">
+            <circle class="vd-ring" cx="120" cy="120" r="112" />
+            <circle class="vd-ticks" cx="120" cy="120" r="96" />
+            <path class="vd-arc" d="M120 24 A96 96 0 0 1 203.14 72" />
+            <circle class="vd-ring" cx="120" cy="120" r="72" />
+            <circle class="vd-knob" cx="120" cy="120" r="40" />
+            <path class="vd-pointer" d="M120 86 V100" />
+            <circle class="vd-core" cx="120" cy="120" r="5" />
+          </svg>
+        </section>
+
+        <nav class="vault-dash" aria-label="Desk research pages">
+          <a href="soft-crowded/"><span class="vault-dash-num">01</span><strong>Latest pack</strong><span>Soft ↔ Crowded</span></a>
+          <a href="archive/"><span class="vault-dash-num">02</span><strong>Desk-day archive</strong><span>Packs and New Today, by date</span></a>
+          <a href="vol-credit-momentum/"><span class="vault-dash-num">03</span><strong>Desk wall</strong><span>Same gauges as the Dashboard</span></a>
+          <a href="../new-today/"><span class="vault-dash-num">04</span><strong>New Today</strong><span>Catch-up window</span><span class="nt-chip" data-new-today data-public="1"><span class="nt-chip-top"><i class="nt-dot" aria-hidden="true"></i>New Today</span><span class="nt-chip-sub" data-nt="sub">Checking the catch-up…</span></span></a>
+        </nav>
+
+        <section class="vault-section" aria-labelledby="vault-packs-title">
+          <div class="section-head">
+            <div class="section-title-row">
+              <h2 id="vault-packs-title">Weekly packs</h2>
+              <span class="section-count">Soft ↔ Crowded</span>
             </div>
-            <div class="wall-create">
-              <span>New to Vault?</span>
-              <button class="wall-create-button" id="wall-create" type="button" disabled aria-disabled="true">Create account <span class="badge is-soon">Coming soon</span></button>
+            <p class="hint">One week per pack, filed on the Friday desk day from the 5:00 AM CT open: frozen sector columns, the one-page read, and the six Positioning charts with an article under each.</p>
+          </div>
+          <div class="tile-grid vault-grid">
+            <a class="tile vault-pack" href="soft-crowded/">
+              <div class="tile-kicker">
+                <span class="tile-num">01</span>
+                <span class="badge is-live"><i aria-hidden="true"></i>Weekly</span>
+              </div>
+              <span class="tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 28 28">
+                  <path d="M5 4 L11 4 L8 9 Z" fill="#0b0d12" />
+                  <rect x="1" y="12" width="8.4" height="10" rx="3" fill="#2f8a55" />
+                  <rect x="9.8" y="12" width="8.4" height="10" rx="1.5" fill="#cdd1d8" />
+                  <rect x="18.6" y="12" width="8.4" height="10" rx="3" fill="#464b54" />
+                </svg>
+              </span>
+              <h2>Soft ↔ Crowded</h2>
+              <p>
+                The weekly pack for sector positioning. Eleven Select Sector funds in the four Soft ↔ Crowded columns,
+                a one-page read of the week, and the six Positioning charts frozen at the pack Friday. Prints to a clean PDF.
+              </p>
+              <ul class="hub-facts">
+                <li id="vault-pack-latest">2026-W43 Soft ↔ Crowded · Week of Oct 23, 2026</li>
+                <li>Frozen buckets · one-page read · six charts · six articles</li>
+              </ul>
+              <span class="open">Open this week <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+            <div class="vault-pack-weeks" id="vault-pack-weeks" aria-label="Pack weeks, latest first">
+              <p class="hint">Loading the pack list…</p>
             </div>
-            <a class="wall-back" href="../"><span aria-hidden="true">←</span> Back to Dashboard</a>
           </div>
         </section>
 
-        <div class="vault-account" id="vault-account" hidden>
-          <span id="vault-account-email"></span>
-          <button type="button" id="vault-signout">Sign out</button>
-        </div>
-
-        <template id="vault-content">
-          <section class="vault-hero">
-            <div>
-              <span class="pill vault-pill">
-                <svg class="surface-dial" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.75" /><circle cx="6" cy="6" r="1.5" /></svg>
-                Private desk
+        <section class="vault-section" aria-labelledby="vault-walls-title">
+          <div class="section-head">
+            <div class="section-title-row">
+              <h2 id="vault-walls-title">Desk walls</h2>
+              <span class="section-count">Vol · Credit · Momentum · Breadth</span>
+            </div>
+            <p class="hint">Daily reads on one wall, redrawn from committed closes and prints. Nothing here is a live quote.</p>
+          </div>
+          <div class="tile-grid vault-grid">
+            <a class="tile vault-pack" href="vol-credit-momentum/">
+              <div class="tile-kicker">
+                <span class="tile-num">02</span>
+                <span class="badge is-live"><i aria-hidden="true"></i>Daily</span>
+              </div>
+              <span class="tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="2" width="8" height="24" fill="#4caf50" opacity="0.18" />
+                  <rect x="17" y="2" width="10" height="24" fill="#ff5252" opacity="0.18" />
+                  <path d="M1 14 H27" stroke="#8b919c" stroke-width="1" />
+                  <path d="M1 12 L4 7 L8 9" stroke="#4caf50" stroke-width="2" />
+                  <path d="M8 9 L12 15 L16 13" stroke="#2196f3" stroke-width="2" />
+                  <path d="M16 13 L20 20 L24 18 L27 22" stroke="#ff5252" stroke-width="2" />
+                </svg>
               </span>
-              <h1>Vault<span class="mark">.</span></h1>
-              <p class="lede">
-                Everything on the Dashboard, plus Options Flow and the mock book. The weekly pack and the archive stay here.
+              <h2>Vol · Credit · Momentum</h2>
+              <p>
+                Vol Stress on a daily close line, beside Credit Spread Regime and the MAG7 Oscillator. NY and Nasdaq
+                Summation sit underneath, then Nasdaq % stocks above the 5-, 20-, 50-, and 200-day averages, then cumulative new highs minus new lows and the advance−decline line.
               </p>
-              <p class="vault-note">The desk wall is on the Dashboard. This room keeps the book and the flow.</p>
-            </div>
-            <svg class="vault-dial" viewBox="0 0 240 240" aria-hidden="true">
-              <circle class="vd-ring" cx="120" cy="120" r="112" />
-              <circle class="vd-ticks" cx="120" cy="120" r="96" />
-              <path class="vd-arc" d="M120 24 A96 96 0 0 1 203.14 72" />
-              <circle class="vd-ring" cx="120" cy="120" r="72" />
-              <circle class="vd-knob" cx="120" cy="120" r="40" />
-              <path class="vd-pointer" d="M120 86 V100" />
-              <circle class="vd-core" cx="120" cy="120" r="5" />
-            </svg>
-          </section>
+              <ul class="hub-facts">
+                <li>Vol Stress · ≥ 2 · session closes</li>
+                <li>Credit Spread Regime · FRED ICE BofA OAS · daily</li>
+                <li>MAG7 · equal weight · 14-day momentum</li>
+                <li>NY · Nasdaq Summation · Nasdaq % above MA · daily · 10Y range</li>
+              </ul>
+              <span class="open">Open the wall <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+          </div>
+        </section>
 
-          <nav class="vault-dash" aria-label="Vault pages">
-            <a href="../options-flow/"><span class="vault-dash-num">01</span><strong>Options Flow</strong><span>Shopping List · Spotlights · Scorecard</span></a>
-            <a href="portfolio/"><span class="vault-dash-num">02</span><strong>Mock book</strong><span>50,000 book · 4,000 and 1-lot</span></a>
-            <a href="soft-crowded/"><span class="vault-dash-num">03</span><strong>This week's pack</strong><span>Soft ↔ Crowded</span></a>
-            <a href="archive/"><span class="vault-dash-num">04</span><strong>Desk-day archive</strong><span>Packs and New Today, by date</span></a>
-            <a href="vol-credit-momentum/"><span class="vault-dash-num">05</span><strong>Desk wall</strong><span>Same gauges as the Dashboard</span></a>
-            <a href="new-today/"><span class="vault-dash-num">06</span><strong>New Today</strong><span>Catch-up window · including Options Flow</span><span class="nt-chip" data-new-today data-public="0"><span class="nt-chip-top"><i class="nt-dot" aria-hidden="true"></i>New Today</span><span class="nt-chip-sub" data-nt="sub">Checking the catch-up…</span></span></a>
+        <section class="vault-section" aria-labelledby="vault-archive-title">
+          <div class="section-head">
+            <div class="section-title-row">
+              <h2 id="vault-archive-title">Archive</h2>
+              <span class="section-count">Desk days</span>
+            </div>
+            <p class="hint">Past Soft ↔ Crowded weeks and New Today desk days, searchable by date or ISO week.</p>
+          </div>
+          <div class="tile-grid vault-grid">
+            <a class="tile vault-pack" href="archive/">
+              <div class="tile-kicker">
+                <span class="tile-num">03</span>
+                <span class="badge is-journal">Archive</span>
+              </div>
+              <span class="tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="22" height="6" rx="2" stroke="#e5e7eb" stroke-width="1.6" />
+                  <rect x="5" y="11" width="18" height="12" rx="2" stroke="#8b919c" stroke-width="1.6" />
+                  <path d="M11 16 H17" stroke="#f5c451" stroke-width="2" />
+                </svg>
+              </span>
+              <h2>Desk-day archive</h2>
+              <p>
+                Every Desk week on the Soft ↔ Crowded scale, with the pack for the weeks that have one, and every New Today desk day.
+                Search by date, by ISO week, or by a word in the line.
+              </p>
+              <ul class="hub-facts">
+                <li>Soft ↔ Crowded weeks · New Today desk days</li>
+                <li>Search 2026-10-28 · Oct 28 · W44</li>
+              </ul>
+              <span class="open">Open the archive <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+          </div>
+        </section>
+
+        <section class="vault-desk" aria-labelledby="vault-desk-title">
+          <div>
+            <h2 id="vault-desk-title">Dashboard is always open</h2>
+            <p class="hint">Positioning, the desk wall, and New Today stay on the Dashboard.</p>
+          </div>
+          <nav class="vault-desk-links" aria-label="Dashboard pages">
+            <a class="is-primary" href="../desk/"><span aria-hidden="true">←</span> Dashboard</a>
+            <a href="../positioning/">Positioning</a>
+            <a href="../desk/#wall">Desk wall</a>
+            <a href="../new-today/">New Today</a>
           </nav>
-
-          <section class="vault-section" aria-labelledby="vault-packs-title">
-            <div class="section-head">
-              <div class="section-title-row">
-                <h2 id="vault-packs-title">Weekly packs</h2>
-                <span class="section-count">Soft ↔ Crowded</span>
-              </div>
-              <p class="hint">One week per pack, filed on the Friday desk day from the 5:00 AM CT open: frozen sector columns, the one-page read, and the six Positioning charts with an article under each.</p>
-            </div>
-            <div class="tile-grid vault-grid">
-              <a class="tile vault-pack" href="soft-crowded/">
-                <div class="tile-kicker">
-                  <span class="tile-num">01</span>
-                  <span class="badge is-live"><i aria-hidden="true"></i>Weekly</span>
-                </div>
-                <span class="tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 28 28">
-                    <path d="M5 4 L11 4 L8 9 Z" fill="#0b0d12" />
-                    <rect x="1" y="12" width="8.4" height="10" rx="3" fill="#2f8a55" />
-                    <rect x="9.8" y="12" width="8.4" height="10" rx="1.5" fill="#cdd1d8" />
-                    <rect x="18.6" y="12" width="8.4" height="10" rx="3" fill="#464b54" />
-                  </svg>
-                </span>
-                <h2>Soft ↔ Crowded</h2>
-                <p>
-                  The weekly pack for sector positioning. Eleven Select Sector funds in the four Soft ↔ Crowded columns,
-                  a one-page read of the week, and the six Positioning charts frozen at the pack Friday. Prints to a clean PDF.
-                </p>
-                <ul class="hub-facts">
-                  <li id="vault-pack-latest">2026-W43 Soft ↔ Crowded · Week of Oct 23, 2026</li>
-                  <li>Frozen buckets · one-page read · six charts · six articles</li>
-                </ul>
-                <span class="open">Open this week <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-              <div class="vault-pack-weeks" id="vault-pack-weeks" aria-label="Pack weeks, latest first">
-                <p class="hint">Loading the pack list…</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="vault-section" aria-labelledby="vault-walls-title">
-            <div class="section-head">
-              <div class="section-title-row">
-                <h2 id="vault-walls-title">Desk walls</h2>
-                <span class="section-count">Vol · Credit · Momentum · Breadth</span>
-              </div>
-              <p class="hint">Daily reads on one wall, redrawn from committed closes and prints. Nothing here is a live quote.</p>
-            </div>
-            <div class="tile-grid vault-grid">
-              <a class="tile vault-pack" href="vol-credit-momentum/">
-                <div class="tile-kicker">
-                  <span class="tile-num">02</span>
-                  <span class="badge is-live"><i aria-hidden="true"></i>Daily</span>
-                </div>
-                <span class="tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="1" y="2" width="8" height="24" fill="#4caf50" opacity="0.18" />
-                    <rect x="17" y="2" width="10" height="24" fill="#ff5252" opacity="0.18" />
-                    <path d="M1 14 H27" stroke="#8b919c" stroke-width="1" />
-                    <path d="M1 12 L4 7 L8 9" stroke="#4caf50" stroke-width="2" />
-                    <path d="M8 9 L12 15 L16 13" stroke="#2196f3" stroke-width="2" />
-                    <path d="M16 13 L20 20 L24 18 L27 22" stroke="#ff5252" stroke-width="2" />
-                  </svg>
-                </span>
-                <h2>Vol · Credit · Momentum</h2>
-                <p>
-                  Vol Stress on a daily close line, beside Credit Spread Regime and the MAG7 Oscillator. NY and Nasdaq
-                  Summation sit underneath, then Nasdaq % stocks above the 5-, 20-, 50-, and 200-day averages, then cumulative new highs minus new lows and the advance−decline line.
-                </p>
-                <ul class="hub-facts">
-                  <li>Vol Stress · ≥ 2 · session closes</li>
-                  <li>Credit Spread Regime · FRED ICE BofA OAS · daily</li>
-                  <li>MAG7 · equal weight · 14-day momentum</li>
-                  <li>NY · Nasdaq Summation · Nasdaq % above MA · daily · 10Y range</li>
-                </ul>
-                <span class="open">Open the wall <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-            </div>
-          </section>
-
-          <section class="vault-section" aria-labelledby="vault-book-title">
-            <div class="section-head">
-              <div class="section-title-row">
-                <h2 id="vault-book-title">Performance</h2>
-                <span class="section-count">Portfolio</span>
-              </div>
-              <p class="hint">Desk mock book. A 50,000 start. Spotlights and Featured Radars are a 4,000 ticket. Earnings Snapshot, Weekly Radar Earnings Preview, and Weekly Radar Credit Spread of the Week are 1 contract. Open and closed follow the line status.</p>
-            </div>
-            <div class="tile-grid vault-grid">
-              <a class="tile vault-pack" href="portfolio/">
-                <div class="tile-kicker">
-                  <span class="tile-num">03</span>
-                  <span class="badge is-journal">Journal</span>
-                </div>
-                <span class="tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="22" height="22" rx="4" stroke="#1a1406" stroke-width="1.5" fill="#f5c451" />
-                    <path d="M8 10 H20" stroke="#1a1406" stroke-width="1.6" />
-                    <path d="M8 15 H16" stroke="#e0322b" stroke-width="1.6" />
-                    <path d="M8 20 H13" stroke="#1a1406" stroke-width="1.6" />
-                  </svg>
-                </span>
-                <h2>Portfolio</h2>
-                <p>
-                  Trade names, structures, stops, and targets, sized as one ticket on the mock book.
-                  An open line lands on the Open tab. A filled line lands on the Closed tab.
-                </p>
-                <ul class="hub-facts">
-                  <li>8 closed · 4 still held</li>
-                  <li>Spotlight · Earnings Snapshot · Weekly Radar</li>
-                </ul>
-                <span class="open">Open Portfolio <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-            </div>
-          </section>
-
-          <section class="vault-section" aria-labelledby="vault-archive-title">
-            <div class="section-head">
-              <div class="section-title-row">
-                <h2 id="vault-archive-title">Archive</h2>
-                <span class="section-count">Desk days</span>
-              </div>
-              <p class="hint">Past Soft ↔ Crowded weeks and New Today desk days, searchable by date or ISO week.</p>
-            </div>
-            <div class="tile-grid vault-grid">
-              <a class="tile vault-pack" href="archive/">
-                <div class="tile-kicker">
-                  <span class="tile-num">04</span>
-                  <span class="badge is-journal">Archive</span>
-                </div>
-                <span class="tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="5" width="22" height="6" rx="2" stroke="#e5e7eb" stroke-width="1.6" />
-                    <rect x="5" y="11" width="18" height="12" rx="2" stroke="#8b919c" stroke-width="1.6" />
-                    <path d="M11 16 H17" stroke="#f5c451" stroke-width="2" />
-                  </svg>
-                </span>
-                <h2>Desk-day archive</h2>
-                <p>
-                  Every Desk week on the Soft ↔ Crowded scale, with the pack for the weeks that have one, and every New Today desk day.
-                  Search by date, by ISO week, or by a word in the line.
-                </p>
-                <ul class="hub-facts">
-                  <li>Soft ↔ Crowded weeks · New Today desk days</li>
-                  <li>Search 2026-10-28 · Oct 28 · W44</li>
-                </ul>
-                <span class="open">Open the archive <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-            </div>
-          </section>
-
-          <section class="vault-section" aria-labelledby="vault-flow-title">
-            <div class="section-head">
-              <div class="section-title-row">
-                <h2 id="vault-flow-title">Options Flow</h2>
-                <span class="section-count">Shopping · Spotlights · Scorecard</span>
-              </div>
-              <p class="hint">The flow desk lives here, behind the same sign-in as the rest of the Vault.</p>
-            </div>
-            <div class="tile-grid vault-grid">
-              <a class="tile vault-pack" href="../options-flow/">
-                <div class="tile-kicker">
-                  <span class="tile-num">01</span>
-                  <span class="badge is-live"><i aria-hidden="true"></i>Live</span>
-                </div>
-                <span class="tile-icon hub-icon" aria-hidden="true"><span class="conf">$$$</span></span>
-                <h2>Options Flow</h2>
-                <p>Shopping List, Spotlight trades, and the weekly scorecard. Each card opens its page.</p>
-                <ul class="hub-facts">
-                  <li>Shopping List · Spotlights · Scorecard</li>
-                  <li>Calling cards and trade levels</li>
-                </ul>
-                <span class="open">Open Options Flow <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-            </div>
-          </section>
-
-          <section class="vault-section" aria-labelledby="vault-preview-title">
-            <div class="section-head">
-              <div class="section-title-row">
-                <h2 id="vault-preview-title">Inside the Vault</h2>
-                <span class="section-count">Three tools in the works</span>
-              </div>
-              <p class="hint">Each card opens a short note. Nothing here is a dead tile.</p>
-            </div>
-
-            <div class="tile-grid vault-grid">
-              <a class="tile vault-tile" href="../coming-soon/#live-pulls">
-                <div class="tile-kicker">
-                  <span class="tile-num">01</span>
-                  <span class="badge is-soon">Soon</span>
-                </div>
-                <span class="tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round">
-                    <path d="M4 7 H24" stroke="#f5c451" stroke-width="2" />
-                    <path d="M4 14 H24" stroke="#8b919c" stroke-width="2" stroke-dasharray="2 3" />
-                    <path d="M4 21 H24" stroke="#e5e7eb" stroke-width="2" />
-                    <circle cx="18" cy="14" r="2.6" fill="#e0322b" />
-                  </svg>
-                </span>
-                <h2>Live pulls</h2>
-                <p>Dealer walls and index levels pulled live on request, instead of waiting for the weekly snapshot.</p>
-                <ul class="hub-facts">
-                  <li>Dealer walls · reference levels</li>
-                  <li>On request, time-stamped</li>
-                </ul>
-                <span class="open">Open the note <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-
-              <a class="tile vault-tile" href="../coming-soon/#alerts">
-                <div class="tile-kicker">
-                  <span class="tile-num">02</span>
-                  <span class="badge is-soon">Soon</span>
-                </div>
-                <span class="tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M8 19 V12.5 a6 6 0 0 1 12 0 V19 l2 2.5 H6 Z" stroke="#e5e7eb" stroke-width="2" />
-                    <path d="M12 24.5 h4" stroke="#8b919c" stroke-width="2" />
-                    <circle cx="20.5" cy="7" r="3" fill="#f5c451" />
-                  </svg>
-                </span>
-                <h2>Private alerts &amp; watchlists</h2>
-                <p>Your own names on a quiet watchlist, with alerts when flow or positioning moves on them. Kept to you, never posted to the Desk.</p>
-                <ul class="hub-facts">
-                  <li>Your names · your thresholds</li>
-                  <li>Flow and positioning triggers</li>
-                </ul>
-                <span class="open">Open the note <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-
-              <a class="tile vault-tile" href="../coming-soon/#sizing">
-                <div class="tile-kicker">
-                  <span class="tile-num">03</span>
-                  <span class="badge is-soon">Soon</span>
-                </div>
-                <span class="tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 28 28" fill="none" stroke-linecap="round">
-                    <rect x="4" y="16" width="5" height="8" rx="1.5" fill="#464b54" />
-                    <rect x="11.5" y="11" width="5" height="13" rx="1.5" fill="#8b919c" />
-                    <rect x="19" y="5" width="5" height="19" rx="1.5" fill="#f5c451" />
-                  </svg>
-                </span>
-                <h2>Account-aware sizing notes</h2>
-                <p>Notes that read a Desk idea against your own account size and risk lines, so a read turns into a sized plan.</p>
-                <ul class="hub-facts">
-                  <li>Account size · risk per idea</li>
-                  <li>Written as notes, not orders</li>
-                </ul>
-                <span class="open">Open the note <span class="arrow" aria-hidden="true">→</span></span>
-              </a>
-            </div>
-          </section>
-
-          <section class="vault-desk" aria-labelledby="vault-desk-title">
-            <div>
-              <h2 id="vault-desk-title">Dashboard is always open</h2>
-              <p class="hint">Positioning, the desk wall, and New Today stay on the Dashboard.</p>
-            </div>
-            <nav class="vault-desk-links" aria-label="Dashboard pages">
-              <a class="is-primary" href="../"><span aria-hidden="true">←</span> Dashboard</a>
-              <a href="../positioning/">Positioning</a>
-              <a href="../#wall">Desk wall</a>
-              <a href="../new-today/">New Today</a>
-            </nav>
-          </section>
-        </template>
+        </section>
       </main>
 
       <footer class="site-footer">
         <div>
           <a class="lockup" href="../">Positioning<span class="mark">%</span></a>
-          <p class="foot-note">Vault · by invitation.</p>
+          <p class="foot-note">Desk research · public reading.</p>
         </div>
         <nav class="foot-links" aria-label="Footer">
-          <a href="../">Dashboard</a>
+          <a href="../desk/">Dashboard</a>
           <a href="../positioning/">Positioning</a>
-          <a href="../options-flow/">Options Flow</a>
-          <a href="portfolio/">Portfolio</a>
           <a href="vol-credit-momentum/">Desk wall</a>
-          <a class="is-current" aria-current="page" href="./">Vault</a>
+          <a class="is-current" aria-current="page" href="./">Desk research</a>
         </nav>
       </footer>
     </div>

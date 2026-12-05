@@ -3,10 +3,9 @@
  * list and return URL. Dispatches `vault-open` so the shared department
  * modules (flow, new today, wall) mount after the template is cloned.
  */
-import { FAMILY_ALLOWLIST, FAMILY_ENTRY, isAllowlisted, normalizeEmail } from "./family-allowlist.js";
+import { FAMILY_ALLOWLIST, isAllowlisted, normalizeEmail } from "./family-allowlist.js";
 import { STEP_ERRORS, clerkCode, errorCopy, nextStep } from "./vault-signin.js";
 
-const base = import.meta.env ? import.meta.env.BASE_URL : "/";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE = /^\d{6}$/;
 
@@ -35,8 +34,9 @@ const SUBMIT = { password: "Sign in", code: "Verify", reset: "Set password and s
 let opened = false;
 let step = "password";
 
+/* Sign-out returns to the page it started on, so shared bundles never name the entry path. */
 function vaultUrl() {
-  return new URL(`${base}${FAMILY_ENTRY}/`, location.origin).href;
+  return new URL(location.pathname, location.origin).href;
 }
 
 function setState(state) {

@@ -30,7 +30,7 @@ function textFiles(dir, out = []) {
 
 /** Built chunks whose every source is in node_modules, by the build manifest. */
 export function run({ assert, root }) {
-  assert(BANNED_NAMES.length === 18 && new Set(BANNED_NAMES).size === 18, `banned list has ${BANNED_NAMES.length} names`);
+  assert(BANNED_NAMES.length === 19 && new Set(BANNED_NAMES).size === 19, `banned list has ${BANNED_NAMES.length} names`);
   assert(PUBLIC_ONLY_NAMES.length === 2, `public-only list has ${PUBLIC_ONLY_NAMES.length} names`);
   for (const name of BANNED_NAMES) {
     assert(bannedName(`a ${name.toUpperCase()} note`) === name && publicBannedName(`a ${name} note`) === name, `banned scan catches ${name}`);
@@ -46,6 +46,14 @@ export function run({ assert, root }) {
   }
   for (const name of PUBLIC_ONLY_NAMES) assert(bannedName(`a ${name} note`) === "", `${name} is barred from public pages only, not the private Family entry`);
   assert(bannedName("Goldman Sachs, BofA Global Research, J.P. Morgan, Citadel Securities, Deutsche Bank, Desk") === "", "banned scan allows bank and Desk labels");
+  {
+    const three = ["Three", " ", "Peaks"].join("");
+    const theta = ["Theta", " ", "Trades"].join("");
+    const threeDigit = ["3", " ", "Peaks"].join("");
+    const thetaOne = ["Theta", "Trades"].join("");
+    const threeDigitOne = ["3", "Peaks"].join("");
+    assert(bannedName(`a ${threeDigit} note`) === threeDigitOne && bannedName(three) === three && bannedName(theta) === thetaOne, "spaced peak and theta trade spellings are banned");
+  }
   const bird = BANNED_NAMES.find((name) => /^[A-Z][a-z]{3}$/.test(name));
   assert(bird && bannedName("a hawkish Fed and hawkishness in rates") === "" && publicBannedName("hawkish") === "", "the four-letter vendor name matches whole words only, so hawkish passes");
   assert(bannedName(`a ${bird.toLowerCase()} note`) === bird && bannedName(`(${bird.toUpperCase()})`) === bird, `${bird.length}-letter vendor name still matches as a word`);

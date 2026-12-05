@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Soft ↔ Crowded · Vault · Positioning %</title>
+    <title>Soft ↔ Crowded · Desk research · Positioning %.</title>
     <meta
       name="description"
-      content="Vault weekly pack: sector Soft ↔ Crowded columns, a one-page read, and a short article under each batch-1 Positioning chart. Behind the Vault sign-in wall."
+      content="Desk research weekly pack: sector Soft ↔ Crowded columns, a one-page read, and a short article under each batch-1 Positioning chart."
     />
     <meta name="theme-color" content="#f6f7f7" />
     <link rel="icon" href="%BASE_URL%favicon.svg" />
@@ -15,7 +15,6 @@
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="module" src="/src/theme.js"></script>
-    <script type="module" src="/src/vault-gate.js"></script>
     <script type="module" src="/src/vault-pack.js"></script>
     <script type="module" src="/src/pulse-render.js"></script>
   </head>
@@ -26,14 +25,12 @@
         <div class="topbar-start">
           <a class="lockup" href="../../">Positioning<span class="mark">%</span></a>
           <nav class="surface" aria-label="Surface">
-            <a href="../../"><i class="surface-dot" aria-hidden="true"></i>Dashboard</a>
-            <a class="is-current" href="../" aria-current="page"><svg class="surface-dial" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.75" /><circle cx="6" cy="6" r="1.5" /></svg>Vault</a>
+            <a href="../../desk/"><i class="surface-dot" aria-hidden="true"></i>Dashboard</a>
+            <a class="is-current" href="../" aria-current="page"><svg class="surface-dial" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.75" /><circle cx="6" cy="6" r="1.5" /></svg>Desk research</a>
           </nav>
         </div>
         <nav class="nav" aria-label="Pages">
           <a href="../../positioning/">Positioning</a>
-          <a href="../../options-flow/">Options Flow</a>
-          <a href="../portfolio/">Portfolio</a>
           <a href="../vol-credit-momentum/">Desk wall</a>
         </nav>
         <div class="theme-toggle" role="group" aria-label="Theme">
@@ -45,82 +42,34 @@
 
     <div class="wrap">
       <main id="content">
-        <section class="vault-wall" id="vault-wall" data-state="checking" aria-labelledby="vault-wall-title">
-          <div class="wall-card">
-            <svg class="wall-dial" viewBox="0 0 48 48" aria-hidden="true">
-              <circle class="vd-ring" cx="24" cy="24" r="22" />
-              <circle class="vd-knob" cx="24" cy="24" r="14" />
-              <path class="vd-pointer" d="M24 12.5 V17" />
-              <circle class="vd-core" cx="24" cy="24" r="2.5" />
-            </svg>
-            <h1 id="vault-wall-title">Sign in to open Vault</h1>
-            <p class="wall-lede" id="wall-lede">Vault opens by invitation. Sign in with your email and password.</p>
-            <form class="wall-form" id="wall-form" novalidate>
-              <div class="wall-field">
-                <label class="wall-label" for="wall-email">Email</label>
-                <input id="wall-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@example.com" required />
-              </div>
-              <div class="wall-field" id="wall-code-field" hidden>
-                <label class="wall-label" id="wall-code-label" for="wall-code">Code from your email</label>
-                <input id="wall-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" />
-              </div>
-              <div class="wall-field" id="wall-password-field">
-                <label class="wall-label" id="wall-password-label" for="wall-password">Password</label>
-                <input id="wall-password" name="password" type="password" autocomplete="current-password" required />
-              </div>
-              <button class="wall-submit" id="wall-submit" type="submit">Sign in</button>
-            </form>
-            <p class="wall-status" id="wall-status" role="status" aria-live="polite"></p>
-            <div class="wall-links">
-              <button class="wall-reset" id="wall-forgot" type="button">Set or reset password</button>
-              <button class="wall-reset" id="wall-reset" type="button" hidden>Start over</button>
-            </div>
-            <div class="wall-create">
-              <span>New to Vault?</span>
-              <button class="wall-create-button" id="wall-create" type="button" disabled aria-disabled="true">Create account <span class="badge is-soon">Coming soon</span></button>
-            </div>
-            <a class="wall-back" href="../../"><span aria-hidden="true">←</span> Back to Dashboard</a>
-          </div>
-        </section>
-
-        <div class="vault-account" id="vault-account" hidden>
-          <span id="vault-account-email"></span>
-          <button type="button" id="vault-signout">Sign out</button>
+        <nav class="subnav" aria-label="Desk research">
+          <a class="subnav-back" href="../"><span aria-hidden="true">←</span> Desk research</a>
+          <a class="is-current" href="./" aria-current="page">Soft ↔ Crowded</a>
+          <a href="#read">Read</a>
+          <a href="#sectors">Sectors</a>
+          <a href="#charts">Charts</a>
+        </nav>
+        <div id="pack">
+          <p class="hint" id="pack-status">Loading the week…</p>
         </div>
-
-        <template id="vault-content">
-          <nav class="subnav" aria-label="Vault">
-            <a class="subnav-back" href="../"><span aria-hidden="true">←</span> Vault</a>
-            <a class="is-current" href="./" aria-current="page">Soft ↔ Crowded</a>
-            <a href="#read">Read</a>
-            <a href="#sectors">Sectors</a>
-            <a href="#charts">Charts</a>
-          </nav>
-          <div id="pack">
-            <p class="hint" id="pack-status">Loading the week…</p>
-          </div>
-          <section class="pulse" data-pulse="cases" hidden aria-label="Bull and bear cases"></section>
-          <nav class="vault-next" aria-label="More in the Vault">
-            <span class="vault-next-label">More in the Vault</span>
-            <a href="../vol-credit-momentum/">Vol · Credit · Momentum</a>
-            <a href="../portfolio/">Portfolio</a>
-            <a href="../archive/">Desk-day archive</a>
-          </nav>
-        </template>
+        <section class="pulse" data-pulse="cases" hidden aria-label="Bull and bear cases"></section>
+        <nav class="vault-next" aria-label="More Desk research">
+          <span class="vault-next-label">More Desk research</span>
+          <a href="../vol-credit-momentum/">Vol · Credit · Momentum</a>
+          <a href="../archive/">Desk-day archive</a>
+        </nav>
       </main>
 
       <footer class="site-footer">
         <div>
           <a class="lockup" href="../../">Positioning<span class="mark">%</span></a>
-          <p class="foot-note">Vault · Soft ↔ Crowded pack.</p>
+          <p class="foot-note">Desk research · Soft ↔ Crowded pack.</p>
         </div>
         <nav class="foot-links" aria-label="Footer">
-          <a href="../../">Dashboard</a>
+          <a href="../../desk/">Dashboard</a>
           <a href="../../positioning/">Positioning</a>
-          <a href="../../options-flow/">Options Flow</a>
-          <a href="../portfolio/">Portfolio</a>
           <a href="../vol-credit-momentum/">Desk wall</a>
-          <a class="is-current" aria-current="page" href="../">Vault</a>
+          <a class="is-current" aria-current="page" href="../">Desk research</a>
         </nav>
       </footer>
     </div>
