@@ -475,224 +475,11 @@ for (const [ticker, want] of Object.entries(studyWant)) {
   assert(JSON.stringify(got) === JSON.stringify(want), `${ticker} study math ${JSON.stringify(got)}`);
 }
 
-const flow = JSON.parse(readFileSync(join(root, "public/data/flow/plays.json"), "utf8"));
-const flowTickers = ["MCD", "GPC", "AVAV", "ASML", "KKR", "FROG", "CCJ", "CBRE", "LH", "SBUX", "EPD", "MPWR", "INSM", "UBS", "EXE", "DAR", "JAZZ", "CASY", "JCI"];
-assert(
-  JSON.stringify(sortPlays(flow.plays).map((play) => play.ticker)) === JSON.stringify(flowTickers),
-  `Shopping List newest alert first: ${sortPlays(flow.plays).map((play) => play.ticker)}`,
-);
-assert(
-  JSON.stringify(flow.plays.map((play) => play.ticker)) === JSON.stringify(flowTickers),
-  "plays.json is stored newest alert first",
-);
-const windowStart = new Date(Date.parse(`${flow.asOf}T00:00:00Z`) - 21 * 86400000).toISOString().slice(0, 10);
-for (const play of flow.plays) {
-  const where = `flow ${play.ticker}`;
-  assert(play.confidence === "$$$", `${where} confidence`);
-  assert(play.industry?.broad && play.industry?.focus, `${where} industry broad / focus`);
-  assert(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (AM|PM) CT$/.test(play.alertedAtCt), `${where} alert stamp ${play.alertedAtCt}`);
-  assert(play.alertedAtCt.startsWith(play.date), `${where} alert date matches date`);
-  assert(play.date >= windowStart && play.date <= flow.asOf, `${where} outside the 3-week window`);
-  assert(play.flow.length >= 1 && play.flow.length <= 3, `${where} keeps 1–3 flow paragraphs`);
-  assert(typeof play.recommendation === "string" && play.recommendation.length > 20, `${where} recommendation`);
-  assert(!("link" in play), `${where} carries a source link`);
-  const recent = play.customerPurchased?.[0];
-  assert((play.lead === null) === !recent, `${where} lead must exist exactly when Customer purchased has a row`);
-  if (play.lead && recent) {
-    assert(["call", "put"].includes(play.lead.type), `${where} lead type`);
-    assert(["bought", "sold"].includes(play.lead.action), `${where} lead action`);
-    assert(play.lead.strike > 0, `${where} lead strike`);
-    assert(resolveExpiry(play.lead.expiry, play.date) > play.date, `${where} lead expiry ${play.lead.expiry}`);
-    assert(recent.side === `${play.lead.type}s_${play.lead.action}`, `${where} lead ${play.lead.type} ${play.lead.action} vs ${recent.side}`);
-    const strikes = typeof play.lead.shortStrike === "number" ? `$${play.lead.strike}/$${play.lead.shortStrike}` : `$${play.lead.strike} `;
-    assert(`${recent.contract} `.includes(strikes), `${where} lead strikes ${strikes} not in "${recent.contract}"`);
-  }
-
-  const bars = JSON.parse(readFileSync(join(root, `public/data/flow/bars/${play.ticker}.json`), "utf8")).bars;
-  assert(bars.length >= 250, `${where} needs at least a year of bars`);
-  assert(bars.every((bar, index) => index === 0 || bar.t > bars[index - 1].t), `${where} bars ascend`);
-  assert(bars.every((bar) => bar.l <= Math.min(bar.o, bar.c) && bar.h >= Math.max(bar.o, bar.c)), `${where} OHLC`);
-  const last = bars[bars.length - 1];
-  assert(play.quote.date === last.t && play.quote.last === last.c, `${where} quote matches the last bar`);
-  assert(play.quote.prev === bars[bars.length - 2].c, `${where} prev close matches`);
-  const levels = chartLevels(play, bars);
-  assert(levels.window.length >= 110 && levels.window.length <= 135, `${where} six-month window ${levels.window.length}`);
-}
-const flowBy = Object.fromEntries(flow.plays.map((play) => [play.ticker, play]));
-for (const play of flow.plays) {
-  const rows = play.customerPurchased;
-  assert(Array.isArray(rows), `${play.ticker} customerPurchased is a list`);
-  for (const line of rows ?? []) {
-    assert(line.contract && line.detail, `${play.ticker} customerPurchased row needs contract and detail`);
-    assert(/\d{1,2}\/\d{1,2}$|last week$|more recently$/.test(line.detail), `${play.ticker} customerPurchased "${line.detail}" names when it traded`);
-    const kind = /\bputs?\b/.test(line.contract) ? "puts" : "calls";
-    const act = /\b(sold|short)\b/.test(line.detail) ? "sold" : "bought";
-    assert(line.side === `${kind}_${act}`, `${play.ticker} ${line.contract} side ${line.side} should be ${kind}_${act}`);
-    assert(line.side in SIDES, `${play.ticker} unknown side ${line.side}`);
-  }
-}
-assert(
-  JSON.stringify(flowBy.JCI.customerPurchased) ===
-    JSON.stringify([{ contract: "Dec $160 calls", detail: "2,000 bought @ $3.54 · 10/26", side: "calls_bought" }]),
-  "JCI customer purchased is the 10/26 Dec $160 call buy only",
-);
-const mcdBars = JSON.parse(readFileSync(join(root, "public/data/flow/bars/MCD.json"), "utf8")).bars;
-assert(
-  JSON.stringify(chartLevels(flowBy.MCD, mcdBars).lines.map((line) => line.value)) === JSON.stringify([285, 288.3]),
-  "MCD chart draws the $285 strike and its break-even",
-);
-for (const ticker of ["KKR", "FROG"]) {
-  assert(flowBy[ticker].customerPurchased.every((line) => line.detail.includes("sold")), `${ticker} short puts read as sold`);
-}
-const beWant = { CASY: 671.2, JCI: 163.54, GPC: 127.92, KKR: 89.2, FROG: 94.04, MCD: 288.3, EPD: null, SBUX: null, LH: null, CBRE: null, CCJ: 86.74 };
-for (const [ticker, want] of Object.entries(beWant)) {
-  assert(breakeven(flowBy[ticker].lead) === want, `${ticker} break-even ${breakeven(flowBy[ticker].lead)} !== ${want}`);
-}
-assert(
-  JSON.stringify(flowBy.CASY.lead) === JSON.stringify({ type: "put", action: "sold", qty: 275, strike: 890, expiry: "December 2027", price: 218.8 }),
-  `CASY lead is the Dec 2027 $890 put sale ${JSON.stringify(flowBy.CASY.lead)}`,
-);
-assert(flowBy.CASY.customerPurchased[0]?.contract === "Dec 2027 $890 puts", "CASY Customer purchased is the Dec 2027 $890 puts");
-const casyLevels = chartLevels(flowBy.CASY, JSON.parse(readFileSync(join(root, "public/data/flow/bars/CASY.json"), "utf8")).bars);
-assert(JSON.stringify(casyLevels.lines.map((line) => line.value)) === "[890,671.2]", `CASY chart draws the $890 strike and break-even ${casyLevels.lines.map((line) => line.value)}`);
-assert(casyLevels.expiry === "2027-12-17", `CASY December 2027 expiry ${casyLevels.expiry}`);
-assert(!flowBy.UPS, "UPS is a $$ alert and stays off the $$$ watchlist");
-assert(!flowBy.P && !flowBy.BX, "P and BX are $$ alerts and stay off the $$$ watchlist");
-assert(!flowBy.ABBV && !flowBy.CNC, "ABBV and CNC are $$ alerts and stay off the $$$ watchlist");
-assert(!flowBy.W && !flowBy.WFC, "W and WFC are $$ alerts and stay off the $$$ watchlist");
-assert(!flowBy.VZ, "VZ is a $$ alert and stays off the $$$ watchlist");
-assert(!flowBy.TSCO && !flowBy.UBER, "TSCO and UBER are $$ alerts and stay off the $$$ watchlist");
-assert(!flowBy.PYPL && !flowBy.CBOE, "PYPL and CBOE are $$ alerts and stay off the $$$ watchlist");
-assert(!flowBy.ARES && !flowBy.MSI, "ARES and MSI are $$ alerts and stay off the $$$ watchlist");
-assert(!flowBy.BURL, "BURL is a $$ alert and stays off the $$$ watchlist");
-assert(!flowBy.TGT, "TGT is a $$ alert and stays off the $$$ watchlist");
-assert(!flowBy.IONQ, "IONQ is a $$ alert and stays off the $$$ watchlist");
-assert(!flowBy.HCA && !flowBy.ZTS, "HCA and ZTS are $$ alerts and stay off the $$$ watchlist");
-assert(!flowBy.DIS && !flowBy.KO, "DIS and KO are $$ alerts and stay off the $$$ watchlist");
-assert(!flowBy.COHR && !flowBy.AKAM, "COHR and AKAM are $$ alerts and stay off the $$$ watchlist");
-assert(
-  JSON.stringify(flowBy.JAZZ.lead) === JSON.stringify({ type: "call", action: "bought", qty: 2700, strike: 240, expiry: "December 2026", price: null }),
-  `JAZZ lead is the Dec 2026 $240 call buy ${JSON.stringify(flowBy.JAZZ.lead)}`,
-);
-assert(flowBy.JAZZ.customerPurchased[0]?.contract === "Dec 2026 $240 calls" && flowBy.JAZZ.customerPurchased[0]?.side === "calls_bought", "JAZZ Customer purchased is the Dec 2026 $240 call buy");
-const jazzLevels = chartLevels(flowBy.JAZZ, JSON.parse(readFileSync(join(root, "public/data/flow/bars/JAZZ.json"), "utf8")).bars);
-assert(JSON.stringify(jazzLevels.lines.map((line) => line.value)) === "[240]", `JAZZ chart draws only the $240 strike ${jazzLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.DAR.lead) === JSON.stringify({ type: "call", action: "bought", qty: 10000, strike: 62.5, expiry: "April 2027", price: null }),
-  `DAR lead is the Apr 2027 $62.5 call buy ${JSON.stringify(flowBy.DAR.lead)}`,
-);
-assert(flowBy.DAR.customerPurchased[0]?.contract === "Apr 2027 $62.5 calls" && flowBy.DAR.customerPurchased[0]?.side === "calls_bought", "DAR Customer purchased is the Apr 2027 $62.5 call buy");
-const darLevels = chartLevels(flowBy.DAR, JSON.parse(readFileSync(join(root, "public/data/flow/bars/DAR.json"), "utf8")).bars);
-assert(JSON.stringify(darLevels.lines.map((line) => line.value)) === "[62.5]", `DAR chart draws only the $62.5 strike ${darLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.EXE.lead) === JSON.stringify({ type: "call", action: "bought", qty: 3000, strike: 120, expiry: "January 2028", price: null }),
-  `EXE lead is the Jan 2028 $120 call buy ${JSON.stringify(flowBy.EXE.lead)}`,
-);
-assert(flowBy.EXE.customerPurchased[0]?.contract === "Jan 2028 $120 calls" && flowBy.EXE.customerPurchased[0]?.side === "calls_bought", "EXE Customer purchased is the Jan 2028 $120 call buy");
-const exeLevels = chartLevels(flowBy.EXE, JSON.parse(readFileSync(join(root, "public/data/flow/bars/EXE.json"), "utf8")).bars);
-assert(JSON.stringify(exeLevels.lines.map((line) => line.value)) === "[120]", `EXE chart draws only the $120 strike ${exeLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.UBS.lead) === JSON.stringify({ type: "call", action: "bought", qty: 2700, strike: 52.5, expiry: "January 2028", price: null }),
-  `UBS lead is the Jan 2028 $52.5 call buy ${JSON.stringify(flowBy.UBS.lead)}`,
-);
-assert(flowBy.UBS.customerPurchased[0]?.contract === "Jan 2028 $52.5 calls" && flowBy.UBS.customerPurchased[0]?.side === "calls_bought", "UBS Customer purchased is the Jan 2028 $52.5 call buy");
-const ubsLevels = chartLevels(flowBy.UBS, JSON.parse(readFileSync(join(root, "public/data/flow/bars/UBS.json"), "utf8")).bars);
-assert(JSON.stringify(ubsLevels.lines.map((line) => line.value)) === "[52.5]", `UBS chart draws only the $52.5 strike ${ubsLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.MPWR.lead) === JSON.stringify({ type: "call", action: "bought", qty: 150, strike: 1400, expiry: "February", price: null }),
-  `MPWR lead is the Feb $1400 call buy ${JSON.stringify(flowBy.MPWR.lead)}`,
-);
-assert(flowBy.MPWR.customerPurchased[0]?.contract === "Feb $1400 calls" && flowBy.MPWR.customerPurchased[0]?.side === "calls_bought", "MPWR Customer purchased is the Feb $1400 call buy");
-const mpwrLevels = chartLevels(flowBy.MPWR, JSON.parse(readFileSync(join(root, "public/data/flow/bars/MPWR.json"), "utf8")).bars);
-assert(JSON.stringify(mpwrLevels.lines.map((line) => line.value)) === "[1400]", `MPWR chart draws only the $1400 strike ${mpwrLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.INSM.lead) === JSON.stringify({ type: "call", action: "bought", qty: 5000, strike: 110, expiry: "January", price: 8.62 }),
-  `INSM lead is the Jan $110 call buy ${JSON.stringify(flowBy.INSM.lead)}`,
-);
-assert(flowBy.INSM.customerPurchased[0]?.contract === "Jan $110 calls" && flowBy.INSM.customerPurchased[0]?.side === "calls_bought", "INSM Customer purchased is the Jan $110 call buy");
-const insmLevels = chartLevels(flowBy.INSM, JSON.parse(readFileSync(join(root, "public/data/flow/bars/INSM.json"), "utf8")).bars);
-assert(JSON.stringify(insmLevels.lines.map((line) => line.value)) === "[110,118.62]", `INSM chart draws the $110 strike and break-even ${insmLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.EPD.lead) === JSON.stringify({ type: "call", action: "bought", qty: 10000, strike: 40, expiry: "March", price: null }),
-  `EPD lead is the March $40 call buy ${JSON.stringify(flowBy.EPD.lead)}`,
-);
-assert(flowBy.EPD.customerPurchased[0]?.contract === "March $40 calls" && flowBy.EPD.customerPurchased[0]?.side === "calls_bought", "EPD Customer purchased is the March $40 call buy");
-const epdLevels = chartLevels(flowBy.EPD, JSON.parse(readFileSync(join(root, "public/data/flow/bars/EPD.json"), "utf8")).bars);
-assert(JSON.stringify(epdLevels.lines.map((line) => line.value)) === "[40]", `EPD chart draws only the $40 strike ${epdLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.SBUX.lead) === JSON.stringify({ type: "call", action: "bought", qty: 7500, strike: 105, expiry: "January", price: null }),
-  `SBUX lead is the Jan $105 call buy ${JSON.stringify(flowBy.SBUX.lead)}`,
-);
-assert(flowBy.SBUX.customerPurchased[0]?.contract === "Jan $105 calls" && flowBy.SBUX.customerPurchased[0]?.side === "calls_bought", "SBUX Customer purchased is the Jan $105 call buy");
-const sbuxLevels = chartLevels(flowBy.SBUX, JSON.parse(readFileSync(join(root, "public/data/flow/bars/SBUX.json"), "utf8")).bars);
-assert(JSON.stringify(sbuxLevels.lines.map((line) => line.value)) === "[105]", `SBUX chart draws only the $105 strike ${sbuxLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.LH.lead) === JSON.stringify({ type: "call", action: "bought", qty: 600, strike: 420, expiry: "May", price: null }),
-  `LH lead is the May $420 call buy ${JSON.stringify(flowBy.LH.lead)}`,
-);
-assert(flowBy.LH.customerPurchased[0]?.contract === "May $420 calls" && flowBy.LH.customerPurchased[0]?.side === "calls_bought", "LH Customer purchased is the May $420 call buy");
-const lhLevels = chartLevels(flowBy.LH, JSON.parse(readFileSync(join(root, "public/data/flow/bars/LH.json"), "utf8")).bars);
-assert(JSON.stringify(lhLevels.lines.map((line) => line.value)) === "[420]", `LH chart draws only the $420 strike ${lhLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.CBRE.lead) === JSON.stringify({ type: "call", action: "bought", strike: 135, expiry: "December", price: null }),
-  `CBRE lead is the Dec $135 call buy ${JSON.stringify(flowBy.CBRE.lead)}`,
-);
-assert(flowBy.CBRE.customerPurchased[0]?.contract === "Dec $135 calls" && flowBy.CBRE.customerPurchased[0]?.side === "calls_bought", "CBRE Customer purchased is the Dec $135 call buy");
-const cbreLevels = chartLevels(flowBy.CBRE, JSON.parse(readFileSync(join(root, "public/data/flow/bars/CBRE.json"), "utf8")).bars);
-assert(JSON.stringify(cbreLevels.lines.map((line) => line.value)) === "[135]", `CBRE chart draws only the $135 strike ${cbreLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.CCJ.lead) === JSON.stringify({ type: "call", action: "bought", qty: 10500, strike: 85, expiry: "December", price: 1.74 }),
-  `CCJ lead is the Dec $85 call buy ${JSON.stringify(flowBy.CCJ.lead)}`,
-);
-assert(flowBy.CCJ.customerPurchased[0]?.contract === "Dec $85 calls" && flowBy.CCJ.customerPurchased[0]?.side === "calls_bought", "CCJ Customer purchased is the Dec $85 call buy");
-const ccjLevels = chartLevels(flowBy.CCJ, JSON.parse(readFileSync(join(root, "public/data/flow/bars/CCJ.json"), "utf8")).bars);
-assert(JSON.stringify(ccjLevels.lines.map((line) => line.value)) === "[85,86.74]", `CCJ chart draws the $85 strike and break-even ${ccjLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.KKR.lead) === JSON.stringify({ type: "put", action: "sold", qty: 2000, strike: 100, expiry: "May", price: 10.8 }),
-  `KKR lead is the May $100 put sale ${JSON.stringify(flowBy.KKR.lead)}`,
-);
-assert(flowBy.KKR.customerPurchased[0]?.contract === "May $100 puts" && flowBy.KKR.customerPurchased[0]?.side === "puts_sold", "KKR Customer purchased is the May $100 put sale");
-const kkrLevels = chartLevels(flowBy.KKR, JSON.parse(readFileSync(join(root, "public/data/flow/bars/KKR.json"), "utf8")).bars);
-assert(JSON.stringify(kkrLevels.lines.map((line) => line.value)) === "[100,89.2]", `KKR chart draws the $100 strike and break-even ${kkrLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.FROG.lead) === JSON.stringify({ type: "put", action: "sold", qty: 1000, strike: 105, expiry: "December", price: 10.96 }),
-  `FROG lead is the Dec $105 put sale ${JSON.stringify(flowBy.FROG.lead)}`,
-);
-assert(flowBy.FROG.customerPurchased[0]?.contract === "Dec $105 puts" && flowBy.FROG.customerPurchased[0]?.side === "puts_sold", "FROG Customer purchased is the Dec $105 put sale");
-const frogLevels = chartLevels(flowBy.FROG, JSON.parse(readFileSync(join(root, "public/data/flow/bars/FROG.json"), "utf8")).bars);
-assert(JSON.stringify(frogLevels.lines.map((line) => line.value)) === "[105,94.04]", `FROG chart draws the $105 strike and break-even ${frogLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.AVAV.lead) === JSON.stringify({ type: "call", action: "bought", qty: 600, strike: 165, expiry: "January", price: null }),
-  `AVAV lead is the Jan $165 call buy ${JSON.stringify(flowBy.AVAV.lead)}`,
-);
-assert(flowBy.AVAV.customerPurchased[0]?.contract === "Jan $165 calls" && flowBy.AVAV.customerPurchased[0]?.side === "calls_bought", "AVAV Customer purchased is the Jan $165 call buy");
-const avavLevels = chartLevels(flowBy.AVAV, JSON.parse(readFileSync(join(root, "public/data/flow/bars/AVAV.json"), "utf8")).bars);
-assert(JSON.stringify(avavLevels.lines.map((line) => line.value)) === "[165]", `AVAV chart draws the $165 strike ${avavLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.ASML.lead) === JSON.stringify({ type: "call", action: "bought", qty: 1960, strike: 1740, shortStrike: 1820, expiry: "February", price: null }),
-  `ASML lead is the Feb $1740/$1820 call spread ${JSON.stringify(flowBy.ASML.lead)}`,
-);
-assert(flowBy.ASML.customerPurchased[0]?.contract === "Feb $1740/$1820 call spreads" && flowBy.ASML.customerPurchased[0]?.side === "calls_bought", "ASML Customer purchased is the Feb $1740/$1820 call spread");
-const asmlLevels = chartLevels(flowBy.ASML, JSON.parse(readFileSync(join(root, "public/data/flow/bars/ASML.json"), "utf8")).bars);
-assert(JSON.stringify(asmlLevels.lines.map((line) => line.value)) === "[1740,1820]", `ASML chart draws the $1740/$1820 spread ${asmlLevels.lines.map((line) => line.value)}`);
-assert(
-  JSON.stringify(flowBy.GPC.lead) === JSON.stringify({ type: "call", action: "bought", qty: 2550, strike: 125, expiry: "December", price: 2.92 }),
-  `GPC lead is the Dec $125 call buy ${JSON.stringify(flowBy.GPC.lead)}`,
-);
-assert(flowBy.GPC.customerPurchased[0]?.contract === "Dec $125 calls" && flowBy.GPC.customerPurchased[0]?.side === "calls_bought", "GPC Customer purchased is the Dec $125 call buy");
-const gpcLevels = chartLevels(flowBy.GPC, JSON.parse(readFileSync(join(root, "public/data/flow/bars/GPC.json"), "utf8")).bars);
-assert(JSON.stringify(gpcLevels.lines.map((line) => line.value)) === "[125,127.92]", `GPC chart draws the $125 strike and break-even ${gpcLevels.lines.map((line) => line.value)}`);
-assert(!flowBy.CSCO, "CSCO aged out of the 3-week $$$ window on the Nov 4 as-of");
-assert(!flowBy.ALAB, "ALAB aged out of the 3-week $$$ window on the Nov 5 as-of");
-assert(!flowBy.COIN, "COIN aged out of the 3-week $$$ window on the Nov 10 as-of");
-assert(!flowBy.QCOM && !flowBy.MMM, "QCOM and MMM aged out of the 3-week $$$ window on the Nov 12 as-of");
 assert(resolveExpiry("December", "2026-10-27") === "2026-12-18", "December resolves to Dec 18, 2026");
 assert(resolveExpiry("January", "2026-10-22") === "2027-01-15", "January resolves to Jan 15, 2027");
 assert(resolveExpiry("January 2028", "2026-10-25") === "2028-01-21", "January 2028 resolves to Jan 21, 2028");
 assert(resolveExpiry("", "2026-10-25") === null, "blank expiry resolves to null");
 assert(alertLabel("2026-10-27 05:15 PM CT") === "Alerted Oct 27, 5:15 PM CT", "alert label");
-const jciBars = JSON.parse(readFileSync(join(root, "public/data/flow/bars/JCI.json"), "utf8")).bars;
-assert(chartLevels(flowBy.JCI, jciBars).expiryInView, "JCI Dec expiry is marked on the chart");
 for (const file of ["src/flow-chart.js", "src/spotlights.js"]) {
   const chartSource = readFileSync(join(root, file), "utf8").toLowerCase();
   for (const phrase of ["tradingview", "candlestick", "max gain", "dip buyer"]) {
@@ -924,99 +711,6 @@ for (const page of ["positioning/index.html", "positioning/desk/index.html", "po
   assert(/<nav class="nav"[\s\S]*?class="is-current"[^>]*>Positioning</.test(html), `${page} marks Positioning current`);
 }
 
-const spot = JSON.parse(readFileSync(join(root, "public/data/flow/spotlights.json"), "utf8"));
-assert(spot.live === true && !("sample" in spot), "Spotlight trades are live tickets");
-assert(JSON.stringify(spot.sections.map((section) => section.id)) === JSON.stringify(SECTION_ORDER), "Spotlight rows are Active, Open, Closed");
-assert(
-  JSON.stringify(spot.sections.map((section) => Boolean(section.defaultOpen))) === "[true,false,false]",
-  "only the Active row opens by default",
-);
-const spotRows = Object.fromEntries(spot.sections.map((section) => [section.id, section.plays.map((play) => play.ticker)]));
-assert(
-  JSON.stringify(spotRows) === JSON.stringify({ active: ["MDB", "XYZ"], open: ["HOOD"], closed: ["GLD", "FCX", "V", "FSLY"] }),
-  `Spotlight rows ${JSON.stringify(spotRows)}`,
-);
-const { start: activeStart, end: activeEnd } = spot.activeWindow;
-assert(activeStart === "2026-10-20" && activeEnd === "2026-11-10", "Active window is the Oct 20 – Nov 10 book");
-assert(spot.asOf === "2026-11-11" && spot.asOfStamp === "2026-11-11T00:15:00-06:00", `Spotlight asOf ${spot.asOf} ${spot.asOfStamp}`);
-assert(/2026-11-10/.test(spot.sourceNote) && /MDB/.test(spot.sourceNote), `Spotlight source note ${spot.sourceNote}`);
-assert(/2026-10-30/.test(spot.sourceNote) && /stopped/i.test(spot.sourceNote), `Spotlight source note still names the GLD/FCX stop ${spot.sourceNote}`);
-assert(!/no new close notes for GLD/i.test(spot.sourceNote), "source note no longer leaves GLD and FCX open");
-const barsLag = (Date.parse(`${spot.asOf}T00:00:00Z`) - Date.parse(`${spot.barsThrough}T00:00:00Z`)) / 86400000;
-assert(spot.barsThrough === "2026-11-10" && barsLag === 1, `Spotlight bars stay through ${spot.barsThrough} after the 2026-11-11 auto-ship`);
-for (const section of spot.sections) {
-  assert(JSON.stringify(sortCards(section.plays)) === JSON.stringify(section.plays), `${section.id} row is stored newest first`);
-  for (const play of section.plays) {
-    const where = `spotlight ${play.ticker}`;
-    assert(play.status === section.id, `${where} status ${play.status} sits in the ${section.id} row`);
-    assert(play.status in STATUS, `${where} status ${play.status}`);
-    assert(play.title && play.structure && play.entry && play.recommendation && play.idea?.length, `${where} needs title, structure, entry, idea, recommendation`);
-    assert(!("url" in play), `${where} carries a member source link`);
-    if (play.status === "active") assert(play.published >= activeStart && play.published <= activeEnd, `${where} outside the Active window`);
-    if (play.status === "open") assert(play.published < activeStart, `${where} belongs in Active`);
-    if (play.status === "closed") {
-      assert(play.closedAt > play.published && play.closeNote, `${where} needs a close date and note`);
-      assert(["banked", "expired", "stopped"].includes(play.outcome), `${where} outcome ${play.outcome}`);
-      if (play.outcome === "banked" || play.outcome === "expired") assert(play.result, `${where} needs a result`);
-      if (play.outcome === "stopped") {
-        assert(!("result" in play) && !("closeQuote" in play) && !("closeEvidenceUrl" in play), `${where} stopped close invents a result or quote`);
-      }
-      if (play.outcome === "banked") assert(/^https:\/\/x\.com\//.test(play.closeEvidenceUrl), `${where} close evidence ${play.closeEvidenceUrl}`);
-    }
-    assert(play.levels.every((level) => levelKind(level.label)), `${where} has a level with an unknown label`);
-    const by = Object.fromEntries(play.levels.map((level) => [levelKind(level.label), level.price]));
-    assert(by.stop === play.stop && by.target === play.target && by.be === play.breakeven && by.spot === play.spotAtPost, `${where} levels match stop/target/B/E/spot`);
-    assert(play.side === "puts" ? play.target < play.stop : play.target > play.stop, `${where} target sits past the stop`);
-
-    const bars = JSON.parse(readFileSync(join(root, `public/data/flow/bars/${play.ticker}.json`), "utf8")).bars;
-    assert(bars.length >= 250, `${where} needs at least a year of bars`);
-    assert(bars.every((bar, index) => index === 0 || bar.t > bars[index - 1].t), `${where} bars ascend`);
-    assert(bars.every((bar) => bar.l <= Math.min(bar.o, bar.c) && bar.h >= Math.max(bar.o, bar.c)), `${where} OHLC`);
-    assert(bars[bars.length - 1].t === spot.barsThrough, `${where} bars run to ${spot.barsThrough}`);
-    const chart = spotlightLevels(play, bars);
-    assert(chart.window.length >= 110 && chart.window.length <= 135, `${where} six-month window ${chart.window.length}`);
-    const kinds = Object.fromEntries(chart.lines.map((line) => [line.kind, line.value]));
-    assert(kinds.stop === play.stop && kinds.target === play.target && kinds.breakeven === play.breakeven, `${where} chart draws stop/target/B/E`);
-    assert(!chart.lines.some((line) => /^spot/i.test(line.label)), `${where} spot at post is a marker, not a level line`);
-    assert(chart.expiryInView, `${where} expiry ${chart.expiry} is marked on the chart`);
-    assert(chart.posted && Math.abs(chart.posted.c - play.spotAtPost) / play.spotAtPost < 0.01, `${where} close at post ${chart.posted?.c} vs ticket ${play.spotAtPost}`);
-    if (play.closedAt) assert(chart.markers.some((marker) => marker.t === chart.closeBar.t), `${where} close is marked on the chart`);
-  }
-}
-const spotBy = Object.fromEntries(allPlays(spot).map((play) => [play.ticker, play]));
-const spotWant = {
-  MDB: { debit: 15, stop: 305, target: 430, breakeven: 385, spotAtPost: 331, published: "2026-11-10" },
-  XYZ: { debit: 3.5, stop: 70, target: 90, breakeven: 78.5, spotAtPost: 75, published: "2026-10-27" },
-  GLD: { debit: 8, stop: 367, target: 400, breakeven: 408, spotAtPost: 377.5, published: "2026-10-20" },
-  FCX: { debit: 3.25, stop: 63, target: 80, breakeven: 78.25, spotAtPost: 69.2, published: "2026-10-14" },
-  HOOD: { debit: 6, stop: 105, target: 140, breakeven: 131, spotAtPost: 114.1, published: "2026-10-05" },
-  FSLY: { debit: 1.8, stop: 21.5, target: 30, breakeven: 26.8, spotAtPost: 23.8, published: "2026-09-20" },
-  V: { debit: 7.5, stop: 349, target: 410, breakeven: 387.5, spotAtPost: 366.5, published: "2026-09-29" },
-};
-for (const [ticker, want] of Object.entries(spotWant)) {
-  const got = Object.fromEntries(Object.keys(want).map((key) => [key, spotBy[ticker]?.[key]]));
-  assert(JSON.stringify(got) === JSON.stringify(want), `spotlight ${ticker} ticket ${JSON.stringify(got)}`);
-}
-assert(spotBy.V.closedAt === "2026-10-12" && outcomeLabel(spotBy.V) === "Banked +107%", "V banked +107% on Oct 12");
-assert(spotBy.MDB.status === "active" && spotBy.XYZ.status === "active" && spotBy.HOOD.status === "open" && spotBy.V.outcome === "banked", "MDB and XYZ stay Active, HOOD stays Open, V stays banked");
-for (const ticker of ["GLD", "FCX"]) {
-  const play = spotBy[ticker];
-  assert(play.status === "closed" && play.outcome === "stopped" && play.closedAt === "2026-10-30", `${ticker} stopped on the 2026-10-30 desk close`);
-  assert(outcomeLabel(play) === "Stopped", `${ticker} labels Stopped, not Banked`);
-  assert(/stock stop/i.test(play.closeNote) && /2026-10-30/.test(play.closeNote) && /stopped out/i.test(play.closeNote), `${ticker} close note ${play.closeNote}`);
-  assert(/^Was long /.test(play.recommendation) && /2026-10-30/.test(play.recommendation), `${ticker} recommendation ${play.recommendation}`);
-  assert(!/2026-11-01/.test(`${play.closedAt} ${play.closeNote} ${play.recommendation}`), `${ticker} must not use a Nov 1 fill`);
-}
-const fsly = spotBy.FSLY;
-const fslyChart = spotlightLevels(fsly, JSON.parse(readFileSync(join(root, "public/data/flow/bars/FSLY.json"), "utf8")).bars);
-assert(fsly.outcome === "expired" && outcomeLabel(fsly) === "Expired worthless", "FSLY expired worthless");
-assert(fslyChart.expiry === "2026-10-16" && fsly.closedAt === fslyChart.expiry, `FSLY closes at the ${fslyChart.expiry} October OpEx`);
-assert(/OpEx expired/.test(fsly.closeNote) && /worthless/.test(fsly.closeNote), `FSLY close note ${fsly.closeNote}`);
-assert(fslyChart.closeBar.c < 25, `FSLY closed ${fslyChart.closeBar.c} at expiry, under the $25 strike`);
-assert(JSON.stringify(spotlightLines(spotBy.FCX).map((line) => line.value)) === "[80,78.25,75,63]", "FCX chart lines run target $80 down to stop $63");
-assert(JSON.stringify(spotlightLines(spotBy.MDB).map((line) => line.value)) === "[430,385,370,305]", "MDB chart lines run short/target $430, B/E $385, long $370, stop $305");
-assert(JSON.stringify(spotlightLines(spotBy.XYZ).map((line) => line.value)) === "[90,85,78.5,75,70]", "XYZ chart lines run target $90, short $85, B/E, long $75, stop $70");
-assert(JSON.stringify(spotlightLines(spotBy.V).map((line) => line.kind)) === '["target","breakeven","strike","stop"]', "V draws short/target, B/E, long strike, stop");
 const spotPage = readFileSync(join(root, "options-flow/spotlights/index.html"), "utf8");
 const spotTemplate = spotPage.match(/<template id="vault-content">([\s\S]*?)<\/template>/)?.[1] ?? "";
 const spotOutside = spotPage.replace(/<template id="vault-content">[\s\S]*?<\/template>/, "");
@@ -1030,36 +724,7 @@ assert(spotTemplate.includes("Recommendation") && spotTemplate.includes("Trade l
 assert(!/is-sample/.test(spotPage), "Spotlight page is not labeled Sample");
 assert(!spotOutside.includes('id="spot-rows"'), "Spotlight content stays inside the family template");
 
-const board = JSON.parse(readFileSync(join(root, "public/data/flow/scorecard.json"), "utf8"));
-assert(board.names.length >= 5, `scorecard ranks ${board.names.length} names`);
-board.names.forEach((name, index) => {
-  const where = `scorecard ${name.ticker}`;
-  assert(name.rank === index + 1, `${where} rank ${name.rank}`);
-  assert(Math.abs(name.composite - (0.65 * name.flow + 0.35 * name.tech)) <= 0.5 + 1e-9, `${where} composite ${name.composite} vs 0.65F/0.35T`);
-  if (index) assert(name.composite <= board.names[index - 1].composite, `${where} ranked by composite`);
-  // Six months of sessions, or the full regular-session history when the name listed inside that window.
-  const listedInsideWindow = name.chart[0].date > "2026-05-01";
-  assert(
-    (name.chart.length >= 100 || (listedInsideWindow && name.chart.length >= 60)) &&
-      name.chart.every((bar, i) => i === 0 || bar.date > name.chart[i - 1].date),
-    `${where} six-month chart`,
-  );
-  assert(name.candles.length >= 10, `${where} spark candles`);
-  assert(name.desk_analysis && name.lead?.contract && name.net_premium, `${where} trade card header`);
-  assert(name.trades?.length && name.trades.every((trade) => /^\d{4}-\d{2}-\d{2}$/.test(trade.date) && trade.text), `${where} trades carry dates`);
-  assert(JSON.stringify(tradeDates(name)) === JSON.stringify([...tradeDates(name)].sort().reverse()), `${where} trade dates newest first`);
-  assert(name.technicals?.ema8 && name.technicals?.ema21 && name.technicals?.sma200, `${where} technical lines`);
-  const boxes = earningsBoxes(name.earnings);
-  assert(boxes.length === 4 && boxes.filter((box) => box.kind === "past").length === 3 && boxes[3].kind === "next", `${where} 3 past + 1 upcoming ER boxes`);
-  for (const key of ["iv", "oi_levels", "fundamental"]) assert(key in name, `${where} carries ${key} (null when there is no live pull)`);
-  for (const key of ["panels", "spotlight_watch", "top_prints", "technicals_note", "tech_why"]) assert(!(key in name), `${where} still carries ${key}`);
-  assert(!/desk [ab]\b/i.test(JSON.stringify(name)), `${where} still names Desk A/B`);
-});
-assert(!("spotlight_watch" in board), "scorecard has no Spotlight watch list");
-const activeSet = activeSpotlights(spot);
-assert(JSON.stringify([...activeSet]) === '["MDB","XYZ"]', `Active Spotlights ${[...activeSet]}`);
-assert(spotlightStar("GLD", activeSet) === "" && spotlightStar("FCX", activeSet) === "", "stopped Spotlights are not Active stars");
-assert(spotlightStar("MDB", activeSet).includes("sb-star") && spotlightStar("XYZ", activeSet).includes("sb-star") && spotlightStar("AAPL", activeSet) === "", "star only marks Active Spotlights");
+assert(spotlightStar("MDB", new Set(["MDB"])).includes("sb-star") && spotlightStar("GLD", new Set(["MDB"])) === "", "star only marks Active Spotlights");
 const boardPage = readFileSync(join(root, "options-flow/scorecard/index.html"), "utf8");
 assert(boardPage.includes('href="/src/styles.css"') && boardPage.includes('class="topbar"') && boardPage.includes('class="site-footer"'), "scorecard sits in the Positioning % shell");
 assert(boardPage.includes('class="subnav"') && boardPage.includes('class="is-current" href="./" aria-current="page">Weekly scorecard'), "scorecard is the current Options Flow subpage");
@@ -1440,9 +1105,10 @@ for (const id of ["2026-11-09-ccj-dollar", "2026-11-09-burl-flow", "2026-11-09-c
   assert(!publicNov10.some((row) => row.id === id), `${id} is absent from the public Nov 10 page`);
 }
 assert(
-  PRODUCT_FEEDS.find((feed) => feed.id === "flow-plays").surfaces.join() === "vault,private",
-  "the Shopping List feed stays off the public Dashboard",
+  !PRODUCT_FEEDS.some((feed) => ["flow-plays", "spotlights", "scorecard", "portfolio", "hub-analyzer-marks"].includes(feed.id)),
+  "paid flow, portfolio and analyzer feeds are not listed for Live",
 );
+assert(readFileSync(join(root, "src/live-data.js"), "utf8").includes("LIVE_FLOW_DATA = false"), "paid data is switched off on Live");
 for (const file of ["options-flow/index.html", "options-flow/dollar/index.html", "options-flow/spotlights/index.html", "options-flow/scorecard/index.html"]) {
   assert(readFileSync(join(root, file), "utf8").includes('src="/src/vault-gate.js"'), `${file} keeps the Vault gate in front of flow detail`);
 }
@@ -1896,9 +1562,8 @@ for (const feed of PRODUCT_FEEDS) {
   assert(existsSync(join(root, feed.file)), `shared feed ${feed.id} is missing at ${feed.file}`);
   assert(feed.surfaces.length > 0, `${feed.id} names a product`);
 }
-assert(PRODUCT_FEEDS.find((feed) => feed.id === "portfolio").surfaces.join() === "vault", "the book feed is Vault-only");
-const sharedFlow = PRODUCT_FEEDS.filter((feed) => feed.surfaces.includes("vault") && feed.surfaces.includes("private") && feed.id !== "portfolio");
-assert(sharedFlow.length >= 3, "Options Flow data is listed for Vault and the private entry");
+assert(!PRODUCT_FEEDS.some((feed) => feed.id === "portfolio" || feed.id === "hub-analyzer-marks"), "portfolio journal and analyzer marks are not Live feeds");
+assert(PRODUCT_FEEDS.filter((feed) => feed.surfaces.includes("vault")).length >= 3, "Vault still lists shared non-flow feeds");
 
 const envExample = readFileSync(join(root, ".env.example"), "utf8");
 assert(/^VITE_CLERK_PUBLISHABLE_KEY=$/m.test(envExample), ".env.example documents an empty VITE_CLERK_PUBLISHABLE_KEY");
@@ -1909,7 +1574,7 @@ for (const file of [".env.example", "README.md", "src/vault-gate.js", "vault/ind
 }
 
 const scrubbed = /\bsample\b|\beducation\b|not advice|illustrative|textbook|curriculum|\blessons?\b|\bdesk [ab]\b|get_equity_|spotlight watch/i;
-for (const file of [...publicPages, ...privatePages, "README.md", "public/data/flow/scorecard.json", "public/data/flow/plays.json", "public/data/flow/spotlights.json"]) {
+for (const file of [...publicPages, ...privatePages, "README.md"]) {
   const hit = readFileSync(join(root, file), "utf8").match(scrubbed);
   assert(!hit, `${file} still says "${hit?.[0]}"`);
 }
@@ -1968,7 +1633,14 @@ function derefSchema(root, node) {
 
 function bannedSource(text) {
   const lower = String(text).toLowerCase();
-  return banned.find((phrase) => lower.includes(phrase)) ?? "";
+  return (
+    banned.find((phrase) => {
+      if (phrase.length <= 4 || /^[a-z]+$/.test(phrase)) {
+        return new RegExp(`\\b${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower);
+      }
+      return lower.includes(phrase);
+    }) ?? ""
+  );
 }
 
 function validatePack(rootSchema, schema, data, path) {
@@ -2050,6 +1722,7 @@ assert(bannedSource("a Hawk chart") === "hawk", "banned-source scan rejects Hawk
 assert(bannedSource("Volland levels") === "volland", "banned-source scan rejects Volland");
 assert(bannedSource("Darkroom note") === "darkroom", "banned-source scan rejects Darkroom");
 assert(bannedSource("OptionsHawk print") === "optionshawk", "banned-source scan rejects OptionsHawk");
+assert(bannedSource("a hawkish note") === "", "banned-source scan allows hawkish");
 assert(bannedSource("JPM BoA GS Desk") === "", "banned-source scan allows bank labels");
 function expectPackReject(mutate, message) {
   const before = failed;
@@ -3226,154 +2899,22 @@ for (const piece of ["data/vault/portfolio/journal.json", "exit_pending_fill", "
   assert(bookJs.includes(piece), `portfolio page keeps ${piece}`);
 }
 assert(bookJs.includes("!isPending(trade)") || bookJs.includes("!isPending(trade)"), "closed total skips a working close");
-const bookPath = join(root, "public/data/vault/portfolio/journal.json");
-const book = JSON.parse(readFileSync(bookPath, "utf8"));
 assert(bannedAllow.size === 0, "the mock book is not exempt from the source-name scan");
-assert(book.schema === "ahead-portfolio-journal-v1", `portfolio schema ${book.schema}`);
-assert(book.summary.book === "desk-mock" && book.summary.journal_lock === "2026-10-30-desk-mock" && book.summary.as_of_ct === "2026-11-04 CT" && book.summary.updated_ct === "2026-11-04 CT", "portfolio journal is the desk mock book stamped 2026-11-04 CT");
-assert(book.summary.starting_balance_usd === 50000 && book.summary.ticket_usd === 4000, "mock book starts at 50000 with a 4000 ticket for Spotlight and Featured");
-assert(book.summary.closed_pnl_usd === -493.03 && book.summary.closed_count === 9 && book.summary.open_count === 3, "portfolio closed PnL, closed count, and open count");
-assert(!("account" in book.summary), "mock book has no account identifier");
-assert(JSON.stringify(book.summary.open_tickers) === JSON.stringify(["AZN", "NFLX", "GS"]), "open tickers are AZN, NFLX, GS");
-assert(
-  book.summary.by_category.Spotlight === -853.03 &&
-    book.summary.by_category["Earnings Snapshot"] === -452 &&
-    book.summary.by_category["Weekly Radar Earnings Preview"] === 812,
-  "portfolio category totals",
-);
-assert(
-  book.summary.sources_note.includes("4,000 ticket on a 50,000 book") &&
-    book.summary.sources_note.includes("Earnings Snapshot, Weekly Radar Earnings Preview, and Weekly Radar Credit Spread of the Week are 1 contract"),
-  "sources note states the 4000 ticket and the 1-contract exceptions",
-);
-assert(book.trades.length === 12, `portfolio has ${book.trades.length} lines`);
-assert(
-  JSON.stringify(book.trades.map((trade) => trade.id)) ===
-    JSON.stringify([
-      "desk-fcx-spotlight-43676-lot1",
-      "desk-fcx-spotlight-43676-lot2",
-      "desk-gld-spotlight-43774",
-      "desk-azn-featured-43721",
-      "desk-be-earnings-snapshot-2026-10-19",
-      "desk-meta-earnings-snapshot-2026-10-19",
-      "desk-spcx-earnings-snapshot-2026-10-19",
-      "desk-spot-earnings-snapshot-2026-10-19",
-      "desk-nflx-earnings-snapshot-2026-10-19",
-      "desk-txn-weekly-radar-43728",
-      "desk-gs-weekly-radar-43728",
-      "desk-xyz-spotlight-43878",
-    ]),
-  "portfolio lines are the locked twelve",
-);
-const oneLotCategories = new Set(["Earnings Snapshot", "Weekly Radar Earnings Preview", "Weekly Radar Credit Spread of the Week"]);
-assert(book.trades.every((trade) => trade.ticket_lock === "desk 2026-10-30"), "ticket lock stays desk 2026-10-30");
-assert(
-  book.trades.every((trade) =>
-    oneLotCategories.has(trade.category) ? trade.qty === 1 && trade.ticket_usd === Math.round(trade.entry_price * 100) : trade.ticket_usd === 4000,
-  ),
-  "earnings and weekly credit lines are 1 contract; Spotlight and Featured stay a 4000 ticket",
-);
-function ticketPnl(trade) {
-  if (trade.exit_price == null || trade.status !== "closed") return null;
-  const credit = String(trade.structure ?? "").trim().toLowerCase().startsWith("short");
-  const signed = credit ? trade.entry_price - trade.exit_price : trade.exit_price - trade.entry_price;
-  if (trade.id === "desk-xyz-spotlight-43878") return Math.round(signed * 100 * trade.qty * 100) / 100;
-  if (oneLotCategories.has(trade.category)) return Math.round(signed * 100 * trade.qty);
-  return Math.round((signed / trade.entry_price) * 4000);
-}
-assert(book.trades.every((trade) => trade.pnl_usd === ticketPnl(trade)), "displayed PnL matches the line's sizing rule");
-const byTicker = Object.fromEntries(book.trades.map((trade) => [trade.id, trade]));
-const meta = byTicker["desk-meta-earnings-snapshot-2026-10-19"];
-assert(meta.status === "closed" && meta.outcome === "loss" && meta.qty === 1 && meta.pnl_usd === -666 && bookSide(meta) === "closed", "META is a 1-lot filled close on the Closed tab");
-assert(!isPending(meta) && !isOpen(meta) && resultLabel(meta) === "Loss", "META reads as a closed loss");
-const xyz = byTicker["desk-xyz-spotlight-43878"];
-assert(
-  xyz.qty === 11 &&
-    xyz.entry_price === 3.5173 &&
-    xyz.exit_price === 6.75 &&
-    xyz.exit_ts_ct === "2026-11-04 8:34 AM CT" &&
-    xyz.closedAt === "2026-11-04" &&
-    xyz.status === "closed" &&
-    xyz.outcome === "win" &&
-    xyz.pnl_usd === 3555.97 &&
-    xyz.return_label === "+92%" &&
-    bookSide(xyz) === "closed" &&
-    resultLabel(xyz) === "Win",
-  "XYZ Spotlight 43878 is a filled win at 6.75 on 2026-11-04",
-);
-assert(!isOpen(xyz) && !isPending(xyz), "XYZ is off the Open tab");
-assert(formatPx(xyz.entry_price) === "3.5173" && formatPx(xyz.exit_price) === "6.75", `XYZ prices render entry ${formatPx(xyz.entry_price)} exit ${formatPx(xyz.exit_price)}`);
-assert(formatUsd(xyz.pnl_usd) === "+$3,555.97" && formatUsd(1210) === "+$1,210" && formatUsd(-493.03) === "−$493.03" && formatUsd(-4049) === "−$4,049", "XYZ PnL keeps cents and whole-dollar lines stay whole");
+assert(formatUsd(3555.97) === "+$3,555.97" && formatUsd(1210) === "+$1,210" && formatUsd(-493.03) === "−$493.03" && formatUsd(-4049) === "−$4,049", "XYZ PnL keeps cents and whole-dollar lines stay whole");
 assert(formatUsd(null) === "—" && formatUsd(undefined) === "—" && formatUsd(0) === "$0" && formatBook(50000) === "$50,000", "a missing PnL stays blank and the book prints unsigned");
-const nflx = byTicker["desk-nflx-earnings-snapshot-2026-10-19"];
-assert(nflx.status === "open" && nflx.qty === 1 && nflx.ticket_usd === 227 && nflx.outcome === null && nflx.pnl_usd === null, "NFLX stays open at 1 contract with an empty outcome");
-assert(isOpen(nflx) && !isPending(nflx) && resultLabel(nflx) === "Open" && bookSide(nflx) === "open", "NFLX reads as open, not pending");
-assert(
-  JSON.stringify(book.trades.filter(isOpen).map((trade) => trade.ticker)) === JSON.stringify(["AZN", "NFLX", "GS"]),
-  "open rows are AZN, NFLX, GS",
-);
-assert(book.trades.filter((trade) => bookSide(trade) === "closed").map((trade) => trade.ticker).length === 9, "nine closed lines");
-assert(book.trades.filter((trade) => bookSide(trade) === "open").length === 3, "three lines land on the Open tab");
-assert(!book.trades.some(isPending), "this lock has no working close");
-const azn = byTicker["desk-azn-featured-43721"];
-assert(azn.status === "open" && azn.outcome === "open" && azn.entry_price === 4.5 && azn.exit_price === null && azn.pnl_usd === null && bookSide(azn) === "open", "AZN featured debit stays open");
-const gs = byTicker["desk-gs-weekly-radar-43728"];
-assert(gs.status === "open" && gs.qty === 1 && gs.ticket_usd === 480 && gs.pnl_usd === null && gs.exit_price === null, "GS weekly credit spread stays open at 1 contract");
-assert(byTicker["desk-be-earnings-snapshot-2026-10-19"].pnl_usd === -1133, "BE 1-lot loss");
-for (const id of ["desk-fcx-spotlight-43676-lot1", "desk-fcx-spotlight-43676-lot2", "desk-gld-spotlight-43774", "desk-xyz-spotlight-43878", "desk-azn-featured-43721"]) {
-  assert(byTicker[id].ticket_usd === 4000 && !oneLotCategories.has(byTicker[id].category), `${id} stays on the 4000 ticket`);
-}
-for (const [id, pnl] of [
-  ["desk-fcx-spotlight-43676-lot1", 1210],
-  ["desk-spcx-earnings-snapshot-2026-10-19", 277],
-  ["desk-spot-earnings-snapshot-2026-10-19", 1070],
-  ["desk-txn-weekly-radar-43728", 812],
-]) {
-  assert(byTicker[id].outcome === "win" && byTicker[id].pnl_usd === pnl && resultLabel(byTicker[id]) === "Win", `${id} win ${pnl}`);
-}
-assert(resultLabel(book.trades[0]) === "Win" && resultLabel(book.trades[1]) === "Loss", "filled lines keep win and loss");
 const working = { status: "exit_pending_fill", outcome: "loss_pending", pnl_usd: -1 };
 assert(isPending(working) && !isOpen(working) && resultLabel(working) === "Pending" && bookSide(working) === "open", "a working close stays pending and on the Open tab");
-const moneyCents = (value) => Math.round(Number(value) * 100);
-assert(moneyCents(closedPnl(book)) === moneyCents(book.summary.closed_pnl_usd), `closed sum ${closedPnl(book)} drifted from the lock`);
-const path = equityPath(book);
-assert(path.start === 50000 && path.equity === 49506.97 && path.points.length === 10, `mock equity path ${path.equity}`);
 assert(bookJs.includes("dataset.tab") && bookJs.includes('["open"') && bookJs.includes("bookSide") && bookJs.includes("pf-curve") && bookJs.includes("return_label"), "portfolio renders status tabs, the book path, and a close return");
 assert(css.includes(".pf-result.is-pending") && css.includes(".pf-result.is-open") && css.includes(".pf-table") && css.includes(".pf-tabs"), "portfolio table styles closed, pending, open rows, and tabs");
 
-/* Portfolio: the page never shows a source name from the mock journal, the week strip reads the journal's own ISO week, and marks stay blank until the journal carries them. */
-const shownFields = [book.summary.event, book.summary.journal_lock, book.summary.sources_note, book.summary.as_of_ct];
-for (const trade of book.trades) shownFields.push(trade.notes, trade.ticket_lock, trade.title, trade.structure, trade.category, trade.ticket?.exact_ticket);
-for (const text of shownFields) {
-  const shown = deskCopy(text);
-  const hit = bannedSource(shown) || (/\bwsj\b|wall street journal/i.test(shown) ? "wsj" : "");
-  assert(!hit, `portfolio shows "${hit}" in ${shown}`);
-}
-assert(deskCopy(book.summary.event) === "Desk mock book", `portfolio headline ${deskCopy(book.summary.event)}`);
-assert(deskCopy(xyz.ticket_lock) === "desk 2026-10-30" && deskCopy(xyz.notes).includes("+92%") && deskCopy(xyz.notes).includes("6.75") && deskCopy(byTicker["desk-be-earnings-snapshot-2026-10-19"].notes).includes("Call spread"), "journal copy stays on the ticket");
 assert(deskCopy(["Options", "Hawk", " ", "Vol", "land"].join("")) === "", "a line that would still name a source is dropped");
 for (const piece of ["deskCopy(summary.event)", "deskCopy(trade.notes)", "deskCopy(trade.ticket_lock)", "deskCopy(summary.journal_lock)"]) {
   assert(bookJs.includes(piece), `portfolio scrubs ${piece}`);
 }
 assert(!/summary\.event\)\);|trade\.notes\)\);|"pf-lock", trade\.ticket_lock/.test(bookJs), "portfolio does not render raw journal copy");
-assert(stopOf(xyz) === 70 && targetOf(xyz) === 90 && stopOf(nflx) === null && targetOf(nflx) === null, "XYZ keeps stock stop 70 and target 90; NFLX has neither");
-assert(JSON.stringify(markOf(xyz)) === '{"price":null,"pnl":null,"asOf":"","marked":false}', "a line without mtm fields has no mark");
 assert(JSON.stringify(markOf({ mtm_price: 4.1, mtm_pnl_usd: 643, mtm_as_of_ct: "2026-10-30 3:00 PM CT" })) === '{"price":4.1,"pnl":643,"asOf":"2026-10-30 3:00 PM CT","marked":true}', "mtm fields read through");
 assert(markOf({ mtm_price: "4.1", mtm_pnl_usd: Number.NaN }).marked === false, "a malformed mark stays blank");
-const strip = weekStrip(book);
-assert(strip.week === "2026-W45" && strip.start === "2026-11-02" && strip.end === "2026-11-08", `portfolio week ${strip.week}`);
-assert(strip.closedPnl === 3555.97 && strip.closedCount === 1 && strip.wins === 1 && strip.losses === 0, `week closed ${strip.closedPnl} over ${strip.closedCount}`);
-assert(JSON.stringify(strip.closedTickers) === '["XYZ"]' && strip.openCount === 3 && strip.markedCount === 0 && strip.markPnl === null, "week strip closes and open count");
-const markedBook = structuredClone(book);
-markedBook.trades.filter(isOpen).forEach((trade, index) => Object.assign(trade, { mtm_price: 1, mtm_pnl_usd: index * 10, mtm_as_of_ct: "2026-10-30 3:00 PM CT" }));
-assert(weekStrip(markedBook).markPnl === 30 && weekStrip(markedBook).markedCount === 3, "open marks total only when every open line is marked");
 assert(css.includes(".pf-week-cells") && css.includes(".pf-open-grid"), "portfolio styles the week strip and open lines");
-const bookSchema = JSON.parse(readFileSync(join(root, "public/data/vault/portfolio/schema.json"), "utf8"));
-validatePack(bookSchema, bookSchema, book, "portfolio");
-for (const key of ["mtm_price", "mtm_pnl_usd", "mtm_as_of_ct"]) {
-  assert(JSON.stringify(bookSchema.$defs.trade.properties[key]?.type) === `["${key === "mtm_as_of_ct" ? "string" : "number"}","null"]` && !bookSchema.$defs.trade.required.includes(key), `portfolio schema has optional ${key}`);
-}
-validatePack(bookSchema, bookSchema, markedBook, "portfolio with marks");
 
 const printCss = css.slice(css.lastIndexOf("@media print {"));
 for (const rule of ["@page {", "#pack #read { break-after: page; }", "#pack #charts { break-before: page; }", "#pack .pack-chart { break-before: page;", "#pack .pack-article { break-inside: avoid; }", "#pack .pack-sheet { display: block;", "body.is-vault .pack-bar"]) {
@@ -3726,11 +3267,7 @@ for (const file of publicPages) {
   assert(!html.includes("hub-analyzer") && !html.includes("analyzer.css") && !html.includes("hub-analyzer.js"), `${file} does not load the Hub analyzer`);
 }
 assert(readFileSync(join(root, "src/study.js"), "utf8").includes("Call chain strip"), "the public Trade Idea call-chain strip stays on the desk");
-const anMarks = JSON.parse(readFileSync(join(root, "public/data/hub-analyzer-marks.json"), "utf8"));
-assert(anMarks.short.bid <= anMarks.short.mark && anMarks.short.mark <= anMarks.short.ask, "snapshot short mark sits inside bid/ask");
-assert(anMarks.long.bid <= anMarks.long.mark && anMarks.long.mark <= anMarks.long.ask, "snapshot long mark sits inside bid/ask");
-assert(anMarks.short.strike < anMarks.long.strike && anMarks.short.type === "call" && anMarks.long.type === "call", "snapshot is a short call over a higher long call");
-assert(PRODUCT_FEEDS.some((feed) => feed.id === "hub-analyzer-marks" && feed.surfaces.join() === "private"), "analyzer marks stay on the private Hub feed");
+assert(readFileSync(join(root, "src/analyzer-marks.js"), "utf8").includes("LIVE_FLOW_DATA") || readFileSync(join(root, "src/hub-analyzer.js"), "utf8").includes("LIVE_FLOW_DATA") || readFileSync(join(root, "src/analyzer-marks.js"), "utf8").includes("paid-data"), "analyzer marks skip the paid snapshot on Live");
 
 checkPublicLayer(assert);
 

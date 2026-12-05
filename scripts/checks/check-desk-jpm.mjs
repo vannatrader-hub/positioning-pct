@@ -14,7 +14,7 @@
  *   - held prints (no as-of printed) appear nowhere on the desk or in New Today
  *   - the Dashboard line links through the page's own desk link
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { BANK_READS, pulseThird } from "../../src/bank-reads-jpm.js";
@@ -177,11 +177,11 @@ export async function run({ assert, root }) {
   flowsPlant.rows.items[0].cells[2] = { ...flowsPlant.rows.items[0].cells[2], row: "not-a-row" };
   assert(cardProblems(flowsPlant).length > 0, "a change cell must trace to a filed change on its own row");
 
-  /* New Today: the feed, its inbox, and the rows it renders. */
+  /* New Today: the public feed and the rows it renders. Inbox files do not ship on Live. */
   const feed = JSON.parse(readFileSync(join(root, "public/data/new-today.json"), "utf8"));
   const inboxDir = join(root, "public/data/new-today/inbox");
-  const inbox = readdirSync(inboxDir).filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(join(inboxDir, name), "utf8")));
-  for (const [where, text] of [["new-today.json", newTodayText(feed.items)], ["New Today inbox", strings(inbox).join("\n")]]) {
+  assert(!existsSync(inboxDir), "New Today inbox is not deployed on Live");
+  for (const [where, text] of [["new-today.json", newTodayText(feed.items)]]) {
     const hits = heldInSentence(text);
     assert(hits.length === 0, `${where} carries a held print: ${hits.join(" | ")}`);
   }

@@ -38,7 +38,7 @@
  * America/Chicago desk-day rows, dedupes by id, sorts newest first, and sets
  * updatedAt only when the item list changes. Public labels are Desk, a bank
  * or outlet from SOURCE_LABELS, or X. Copy is scrubbed before it is written.
- * Options-flow, Spotlight and portfolio rows (isPaidRow) are never written:
+ * Paid rows (isPaidRow in scripts/paid-rules.mjs) are never written:
  * flow-watcher posts are withheld, and any such row already in the feed is
  * dropped on the next pack.
  * Vault-owned ids (vol-stress-*, soft-crowded-*) are refreshed in place when
@@ -56,20 +56,15 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { SOURCE_LABELS, catchUpDays, catchUpRange, deskDay, deskDayStart } from "../src/new-today-window.js";
+import { PAID_ROW_CASES, isPaidRow, selfTestPaidRules } from "./paid-rules.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DESK_TZ = "America/Chicago";
 const KEEP_DAYS = 8;
 const SECTIONS = new Set(["positioning", "options-flow", "spx", "research"]);
 const OWNED_ID = /(?:^|-)(?:vol-stress|soft-crowded)(?:-|$)/;
-const PAID_SECTION = /options-flow|spotlight|portfolio/i;
-const PAID_HREF = /(?:^|\/)(?:options-flow|spotlights?|portfolio)(?:[/#?]|$)/i;
 
-/** Options-flow, Spotlight and portfolio rows are paid content and never ship in the public feed. */
-export function isPaidRow(item) {
-  if (!item || typeof item !== "object") return false;
-  return PAID_SECTION.test(String(item.section ?? "")) || PAID_HREF.test(String(item.href ?? "")) || /\bspotlight\b|\bportfolio\b/i.test(`${item.id ?? ""} ${item.title ?? ""}`);
-}
+export { isPaidRow };
 
 /** Longest first so a brand inside a longer token is removed in one pass. */
 const SCRUB_PHRASES = [
@@ -277,6 +272,7 @@ function thumbOf(raw) {
 
 function asRecord(raw, fallbackSection) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (isPaidRow(raw)) return null;
   const title = scrubCopy(raw.title ?? raw.headline ?? "");
   const summary = scrubCopy(raw.summary ?? raw.text ?? raw.body ?? raw.note ?? "");
   const publishedAt = parseStamp(raw.publishedAt ?? raw.published_at ?? raw.createdAt ?? raw.created_at ?? raw.at ?? raw.time ?? raw.ts ?? raw.timestamp);
@@ -730,14 +726,15 @@ export function runSelfTest() {
   const [pack] = itemsFromChartState("## Pack\n\nid: 2026-11-16-research-flow-show-nov12\ntitle: Flow Show: Nov 12 weekly bank chart pack\nsummary: Three cropped bank charts from the Nov 12 pack.\npublishedAt: 2026-11-16T17:50:00-06:00\n");
   if (pack?.title !== "Nov 12 weekly bank chart pack") throw new Error(`report brand left in pack title "${pack?.title}"`);
   if (pack.id !== "2026-11-16-research-flow-show-nov12") throw new Error(`pack row id drifted to ${pack.id}`);
-  const flow = itemFromFlowPost({
+  const flowPost = {
     id: "optionshawk-qqq",
     title: "OptionsHawk: QQQ size puts",
     summary: "Buyer of puts. Not a Darkroom note.",
     publishedAt: "2026-10-30T15:04:00-05:00",
     ticker: "QQQ",
-    kind: "flow",
-  });
+  };
+  if (itemFromFlowPost({ ...flowPost, kind: "flow" })) throw new Error("a kind=flow post became a row");
+  const flow = itemFromFlowPost(flowPost);
   if (!flow || banned(JSON.stringify(flow)) || flow.sourceLabel !== "Desk" || flow.section !== "options-flow") throw new Error("flow post did not parse as an options-flow row");
   if (flow.title.toLowerCase().includes("hawk")) throw new Error("flow title kept a banned name");
   const empty = itemsFromChartState("# STATE\n\nWatcher healthy at 2026-10-30T10:45:00-05:00. No new charts.\n");
@@ -783,6 +780,17 @@ export function runSelfTest() {
     volSeries: {},
   });
   if (plan.feed.items.length || plan.added.length) throw new Error("a flow-watcher post reached the public feed");
+  selfTestPaidRules();
+  const stamp = "2026-10-30T11:00:00-05:00";
+  for (const [row, paidCase] of PAID_ROW_CASES) {
+    const parsed = asRecord({ ...row, publishedAt: stamp }, "research");
+    if (paidCase ? parsed !== null : parsed?.title !== row.title) throw new Error(`builder ${paidCase ? "kept" : "dropped"} ${row.id}`);
+  }
+  const priorRows = PAID_ROW_CASES.map(([row]) => ({ ...row, publishedAt: stamp }));
+  const kept = mergeFeed({ ...feed, items: priorRows }, [], new Date("2026-10-30T18:00:00Z")).feed.items.map((item) => item.id).sort();
+  const want = PAID_ROW_CASES.filter(([, paidCase]) => !paidCase).map(([row]) => row.id).sort();
+  if (JSON.stringify(kept) !== JSON.stringify(want)) throw new Error(`merge kept ${kept}, want ${want}`);
+  if (!kept.includes("2026-12-04-gs-hf-net")) throw new Error("bank research on hedge fund portfolio exposure must stay public");
   if (JSON.stringify(catchUpDays("2026-11-07")) !== '["2026-11-07","2026-11-06"]') {
     throw new Error("Saturday catch-up must cover Friday and Saturday");
   }

@@ -35,8 +35,8 @@ jobs:
         # Without it the Vault wall builds with sign-in switched off.
         env:
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
-      - name: Built New Today feed carries no options-flow rows
-        run: node scripts/checks/check-new-today-paid.mjs dist
+      - name: Built data/ carries no paid files or rows
+        run: node scripts/checks/check-paid-data.mjs dist
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -1,3 +1,4 @@
+import { LIVE_FLOW_DATA } from "./live-data.js";
 /**
  * Bid / ask / last for the Hub call-credit widget.
  * Tries the live desk feed first. If that feed is unreachable, the committed
@@ -79,6 +80,7 @@ function pack(raw, source) {
 export const SNAPSHOT_URL = `${base}data/hub-analyzer-marks.json`;
 
 export async function loadSnapshot() {
+  if (!LIVE_FLOW_DATA) throw new Error("marks offline");
   const response = await fetch(SNAPSHOT_URL, { cache: "no-cache" });
   if (!response.ok) throw new Error(`marks ${response.status}`);
   return pack(await response.json(), "preview");
@@ -181,18 +183,24 @@ export async function loadAnalyzerMarks(request = {}) {
 
 /** Snapshot first so the card paints; live bid/ask replace it when the desk feed answers. */
 export async function loadAnalyzerMarksProgressive(request, onMarks) {
-  const snapshot = await loadSnapshot();
-  onMarks(snapshot);
+  let snapshot = null;
+  try {
+    snapshot = await loadSnapshot();
+    onMarks(snapshot);
+  } catch {
+    snapshot = null;
+  }
   try {
     const live = await liveMarks({
-      symbol: request?.symbol ?? snapshot.symbol,
-      expiration: request?.expiration ?? snapshot.expiration,
-      shortStrike: request?.shortStrike ?? snapshot.short.strike,
-      longStrike: request?.longStrike ?? snapshot.long.strike,
+      symbol: request?.symbol ?? snapshot?.symbol,
+      expiration: request?.expiration ?? snapshot?.expiration,
+      shortStrike: request?.shortStrike ?? snapshot?.short.strike,
+      longStrike: request?.longStrike ?? snapshot?.long.strike,
     });
     onMarks(live);
     return live;
   } catch {
-    return snapshot;
+    if (snapshot) return snapshot;
+    throw new Error("marks");
   }
 }
