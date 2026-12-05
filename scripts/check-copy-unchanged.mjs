@@ -25,6 +25,7 @@ const INTENDED = [
   ["how-to-read/index.html", "A glowing magenta card is", "A glowing red card is"],
   ["how-to-read/index.html", "<b>Magenta, right</b>", "<b>Red, right</b>"],
   ["how-to-read/index.html", 'font-family="ui-monospace,monospace"', 'font-family="DM Mono,ui-monospace,monospace"'],
+  ["how-to-read/index.html", "Here’s the rest.", "Here's the rest."],
 ];
 const atBase = (file) => {
   const out = git("show", `${base}:${file}`);
