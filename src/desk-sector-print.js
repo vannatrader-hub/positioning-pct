@@ -19,6 +19,15 @@ export function latestSectorPrint(doc = sectorPrints) {
   return { asOf: print.asOf, asOfLabel: longDay(print.asOf), sourceLabel: doc.sourceLabel, sectors };
 }
 
+/** Sectors on a print by pack band: extreme soft (under 0.25) softest first, crowded (0.67 and up) most crowded first. */
+export function sectorLists(print) {
+  const sectors = print?.sectors ?? [];
+  return {
+    soft: sectors.filter((sector) => sector.level === "extreme soft").sort((a, b) => a.points - b.points || a.ticker.localeCompare(b.ticker)),
+    crowded: sectors.filter((sector) => sector.level === "crowded").sort((a, b) => b.points - a.points || a.ticker.localeCompare(b.ticker)),
+  };
+}
+
 /** Financials on the latest sector print, for the Dashboard bull case. Null when the print leaves XLF off. */
 export function deskFinancials(doc = sectorPrints) {
   const print = latestSectorPrint(doc);

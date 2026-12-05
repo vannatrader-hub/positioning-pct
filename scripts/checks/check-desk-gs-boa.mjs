@@ -140,7 +140,7 @@ async function checkDom(assert, root) {
     assert(await desk.waitFor(`document.querySelector('#study-summary')?.textContent.includes('Crowded:') && !document.querySelector('#study-body .hint')`), "desk study block renders from the latest sector print");
     const study = await desk.evaluate(`({ count: document.querySelector('#study-count').textContent, summary: document.querySelector('#study-summary').textContent, text: document.querySelector('#study').innerText })`);
     assert(study.count === "JPM · as of Nov 3, 2026", `DOM study count names the Nov 3, 2026 print: ${study.count}`);
-    assert(study.summary.startsWith("Latest JPM sector print, as of Nov 3, 2026. ") && study.summary.includes("Crowded: XLE 0.77."), `DOM study summary reads the Nov 3, 2026 print: ${study.summary}`);
+    assert(study.summary.startsWith("Latest JPM sector print, as of Nov 3, 2026. ") && study.summary.includes("Crowded: XLE 0.77 · XLY 0.73."), `DOM study summary reads the Nov 3, 2026 print: ${study.summary}`);
     assert(!/this week|Oct 6/i.test(study.text), "DOM study block never says this week and never reads the Oct 6 print");
 
     const charts = await page("/positioning-pct/positioning/charts/");
@@ -153,7 +153,8 @@ async function checkDom(assert, root) {
     assert(!staleCharts, `DOM charts page drops the weekly crowded read, the illustrative cash view, and the weekly GS sentiment: ${staleCharts}`);
 
     const ideas = await page("/positioning-pct/positioning/ideas/");
-    assert(await ideas.waitFor(`[...document.querySelectorAll('.pack-figure')].some((node) => node.textContent.includes('Equities percentile'))`), "trade ideas renders the W44 pack");
+    const ideasReady = await ideas.waitFor(`[...document.querySelectorAll('#trade-ideas .pack-figure, #pack .pack-figure')].some((node) => node.textContent.includes('Equities percentile') && node.querySelector('.status')?.textContent)`, 60000);
+    assert(ideasReady, `trade ideas renders the W44 pack: ${ideasReady ? "" : await ideas.state()}`);
     const broadFigure = await ideas.evaluate(`[...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').className + '|' + [...document.querySelectorAll('.pack-figure')].find((node) => node.textContent.includes('Equities percentile')).querySelector('.status').textContent`);
     assert(broadFigure === "status lv-mid|mid → unwinding", `DOM trade ideas W44 Equities 0.66 ${broadFigure}`);
 

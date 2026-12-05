@@ -1,0 +1,95 @@
+{
+  "schema": "bank-prints v1",
+  "surface": "public",
+  "scope": "Citadel Securities and Deutsche Bank prints on the public desk",
+  "statusLegend": {
+    "VERIFIED": "printed number or text read from the bank chart",
+    "AXIS_ESTIMATE": "read off a chart axis; shown with ~ and approx.",
+    "UNREADABLE": "on the chart but not readable; value null",
+    "NOT_IN_IMAGE": "not printed on the chart; value null"
+  },
+  "prints": [
+    {
+      "id": "citadel-pulse-2026-12-01",
+      "bank": "Citadel Securities",
+      "sourceLabel": "Citadel Securities",
+      "series": "Global Market Intelligence Pulse Index",
+      "asOf": "2026-12-01",
+      "asOfPrecision": "day",
+      "status": "VERIFIED",
+      "values": [
+        {
+          "key": "latest",
+          "value": 3.5,
+          "unit": "index (0=Extreme Fear, 10=Extreme Confidence)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "one_year_percentile",
+          "value": 16,
+          "unit": "percentile (1-year)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "one_year_range_low",
+          "value": 1.6,
+          "unit": "index",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "one_year_range_high",
+          "value": 7.6,
+          "unit": "index",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "scale_min_label",
+          "value": "Extreme Fear",
+          "unit": "text at 0",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "scale_max_label",
+          "value": "Extreme Confidence",
+          "unit": "text at 10",
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "db-systematic-equity-2026-11-12",
+      "bank": "Deutsche Bank",
+      "sourceLabel": "Deutsche Bank Asset Allocation",
+      "series": "Systematic equity positioning",
+      "asOf": "2026-11-12",
+      "asOfPrecision": "day",
+      "status": "VERIFIED",
+      "values": [
+        {
+          "key": "systematic_equity_percentile",
+          "value": 37,
+          "unit": "% (since 2010)",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "cta_equities_allocation_percentile",
+          "value": 42,
+          "unit": "%",
+          "status": "VERIFIED"
+        },
+        {
+          "key": "systematic_equity_z_latest",
+          "value": null,
+          "unit": "z-score",
+          "status": "NOT_IN_IMAGE"
+        },
+        {
+          "key": "cta_equities_allocation_latest",
+          "value": null,
+          "unit": "% allocation",
+          "status": "NOT_IN_IMAGE"
+        }
+      ]
+    }
+  ]
+}

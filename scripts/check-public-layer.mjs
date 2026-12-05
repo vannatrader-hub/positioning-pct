@@ -13,7 +13,8 @@ import vm from "node:vm";
 import { PCT_RAILS } from "../src/breadth.js";
 import { FILED_LINE, LANDING_ROWS, NO_READ_DECK, PACK_PRINTS, THESIS, bandOf, filedLine, landingRows, mastParts, ordinal, signalParts, todayOf, weekView, weeklyHeadline } from "../src/landing-week.js";
 import { levelOf } from "../src/readings.js";
-import { PUBLIC_BANNED_PATTERNS } from "./banned-names.mjs";
+import { BANNED_PATTERNS, PUBLIC_BANNED_PATTERNS } from "./banned-names.mjs";
+import { isVendorFile, vendorChunks } from "./vendor-chunks.mjs";
 import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX } from "../src/desk.js";
 import { EXAMPLE_GUIDE, EXAMPLE_LANDING, railsPaneSvg } from "../src/rails-pane.js";
 
@@ -31,7 +32,8 @@ const BLOCKED_COPY = /\b(vault|pricing|price plans?|checkout|subscri\w*|sign[\s-
 const MONETIZATION = /\b(free|paid|premium|subscri\w*|paywall\w*|upgrad\w*|trials?|pric(e|es|ed|ing)|members?hips?|unlock\w*)\b/i;
 const BANNED = PUBLIC_BANNED_PATTERNS;
 /* Report brands and outside services, scanned across every built file, data included. */
-const REPORT_BRANDS = [/\bflow\s+show\b/i, /3\s?peaks/i, /kunkle/i, /unusual\s?whales/i, /theta\s?trades/i];
+/* Every built file, private pages included: the 18 names plus the show name (the Family path is allowed off the public pages). */
+const REPORT_BRANDS = [/\bflow\s+show\b/i, ...BANNED_PATTERNS];
 const PRIVATE_LINK = /href="[^"]*(m4c8q|family|\bhub\b)[^"]*"/i;
 
 /** Times the hero line reads on the page body, inline markup removed. */
@@ -306,8 +308,9 @@ export function checkPublicLayer(assert) {
   /* Built output: public HTML and every JS/CSS chunk it loads. */
   const outDir = mkdtempSync(join(tmpdir(), "pct-public-"));
   try {
-    const built = spawnSync(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", outDir, "--emptyOutDir", "--logLevel", "error"], { cwd: root, encoding: "utf8" });
+    const built = spawnSync(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", outDir, "--emptyOutDir", "--manifest", "--logLevel", "error"], { cwd: root, encoding: "utf8" });
     assert(built.status === 0, `public layer build failed: ${built.stderr}`);
+    const vendor = vendorChunks(outDir);
     for (const file of PUBLIC_LAYER) {
       const path = join(outDir, file);
       assert(existsSync(path), `build writes ${file}`);
@@ -323,12 +326,12 @@ export function checkPublicLayer(assert) {
         for (const m of text.matchAll(/["'](?:\.\/|\/positioning-pct\/assets\/)([\w.-]+\.(?:js|css))["']/g)) queue.push(`assets/${m[1]}`);
       }
       assert(seen.size > 0, `${file} loads built assets`);
-      for (const [where, text] of [[file, html], ...[...seen].map((asset) => [asset, readFileSync(join(outDir, asset), "utf8")])]) {
+      for (const [where, text] of [[file, html], ...[...seen].filter((asset) => !vendor.has(asset)).map((asset) => [asset, readFileSync(join(outDir, asset), "utf8")])]) {
         for (const pattern of BANNED) assert(!pattern.test(text), `built ${file} → ${where} names ${pattern}`);
       }
       assert(!PRIVATE_LINK.test(html), `built ${file} links no private entry`);
     }
-    for (const path of textFiles(outDir)) {
+    for (const path of textFiles(outDir).filter((file) => !isVendorFile(outDir, file, vendor))) {
       const text = readFileSync(path, "utf8");
       const brand = REPORT_BRANDS.find((pattern) => pattern.test(text));
       assert(!brand, `built ${path.slice(outDir.length + 1)} names ${brand}`);

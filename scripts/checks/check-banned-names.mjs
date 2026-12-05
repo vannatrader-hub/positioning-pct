@@ -1,9 +1,8 @@
 /**
  * Banned names (scripts/banned-names.mjs) across the repo and a fresh build.
- * Three tooling files are exempt: the New Today scrubber, the site check, and
- * the public-layer check, which hold their own scrub lists and upstream
- * watcher paths. Built chunks that come only from node_modules (the Clerk
- * bundle carries a password word list) are not ours and are skipped.
+ * Two tooling files are exempt: the New Today scrubber and the site check,
+ * which hold their own scrub lists and upstream watcher paths. Built chunks
+ * rooted in node_modules (scripts/vendor-chunks.mjs) are skipped.
  */
 
 import { spawnSync } from "node:child_process";
@@ -11,10 +10,13 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { extname, join, relative } from "node:path";
 import { BANNED_NAMES, PUBLIC_ONLY_NAMES, bannedName, publicBannedName } from "../banned-names.mjs";
+import { vendorChunks } from "../vendor-chunks.mjs";
+
+export { vendorChunks };
 
 const TEXT = new Set([".html", ".js", ".mjs", ".css", ".md", ".yml", ".yaml", ".svg", ".json", ".txt", ".example"]);
 const SKIP = new Set(["node_modules", "dist", ".git", "fonts", "package-lock.json"]);
-const EXEMPT = new Set(["scripts/new-today-pack.mjs", "scripts/check-site.mjs", "scripts/check-public-layer.mjs"]);
+const EXEMPT = new Set(["scripts/new-today-pack.mjs", "scripts/check-site.mjs"]);
 
 function textFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -27,13 +29,6 @@ function textFiles(dir, out = []) {
 }
 
 /** Built chunks whose every source is in node_modules, by the build manifest. */
-export function vendorChunks(outDir) {
-  const path = join(outDir, ".vite", "manifest.json");
-  if (!existsSync(path)) return new Set();
-  const manifest = JSON.parse(readFileSync(path, "utf8"));
-  return new Set(Object.entries(manifest).filter(([source]) => /(^|\/)node_modules\//.test(source)).map(([, chunk]) => chunk.file));
-}
-
 export function run({ assert, root }) {
   assert(BANNED_NAMES.length === 18 && new Set(BANNED_NAMES).size === 18, `banned list has ${BANNED_NAMES.length} names`);
   assert(PUBLIC_ONLY_NAMES.length === 2, `public-only list has ${PUBLIC_ONLY_NAMES.length} names`);
@@ -51,6 +46,10 @@ export function run({ assert, root }) {
   }
   for (const name of PUBLIC_ONLY_NAMES) assert(bannedName(`a ${name} note`) === "", `${name} is barred from public pages only, not the private Family entry`);
   assert(bannedName("Goldman Sachs, BofA Global Research, J.P. Morgan, Citadel Securities, Deutsche Bank, Desk") === "", "banned scan allows bank and Desk labels");
+  const bird = BANNED_NAMES.find((name) => /^[A-Z][a-z]{3}$/.test(name));
+  assert(bird && bannedName("a hawkish Fed and hawkishness in rates") === "" && publicBannedName("hawkish") === "", "the four-letter vendor name matches whole words only, so hawkish passes");
+  assert(bannedName(`a ${bird.toLowerCase()} note`) === bird && bannedName(`(${bird.toUpperCase()})`) === bird, `${bird.length}-letter vendor name still matches as a word`);
+  assert(bannedName(`Options${bird}`) === `Options${bird}`, "the longer vendor name still matches");
   assert(publicBannedName("Joe and Drew on the desk; stock charts and a trading view; the flow-show data; a flowshowcase") === "", "bare first names and plain prose are not banned names");
 
   for (const path of textFiles(root)) {
