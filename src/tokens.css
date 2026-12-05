@@ -379,8 +379,8 @@
   --fill: var(--p-fill);
 
   /* Type — Figtree for display, headings and body. DM Mono for numbers. */
-  --font-display: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: Figtree, system-ui, -apple-system, sans-serif;
+  --font-body: Figtree, system-ui, -apple-system, sans-serif;
   --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --wordmark: var(--font-display);
   --sans: var(--font-body);
