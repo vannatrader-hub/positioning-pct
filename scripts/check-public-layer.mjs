@@ -13,7 +13,7 @@ import vm from "node:vm";
 import { PCT_RAILS } from "../src/breadth.js";
 import { FILED_LINE, LANDING_ROWS, NO_READ_DECK, PACK_PRINTS, THESIS, bandOf, filedLine, landingRows, mastParts, ordinal, signalParts, todayOf, weekView, weeklyHeadline } from "../src/landing-week.js";
 import { levelOf } from "../src/readings.js";
-import { PUBLIC_BANNED_PATTERNS } from "./banned-names.mjs";
+import { BANNED_PATTERNS, PUBLIC_BANNED_PATTERNS } from "./banned-names.mjs";
 import { GLOW_CROWDED_MIN, GLOW_SOFT_MAX } from "../src/desk.js";
 import { EXAMPLE_GUIDE, EXAMPLE_LANDING, railsPaneSvg } from "../src/rails-pane.js";
 
@@ -31,7 +31,8 @@ const BLOCKED_COPY = /\b(vault|pricing|price plans?|checkout|subscri\w*|sign[\s-
 const MONETIZATION = /\b(free|paid|premium|subscri\w*|paywall\w*|upgrad\w*|trials?|pric(e|es|ed|ing)|members?hips?|unlock\w*)\b/i;
 const BANNED = PUBLIC_BANNED_PATTERNS;
 /* Report brands and outside services, scanned across every built file, data included. */
-const REPORT_BRANDS = [/\bflow\s+show\b/i, /3\s?peaks/i, /kunkle/i, /unusual\s?whales/i, /theta\s?trades/i];
+/* Every built file, private pages included: the 18 names plus the show name (the Family path is allowed off the public pages). */
+const REPORT_BRANDS = [/\bflow\s+show\b/i, ...BANNED_PATTERNS];
 const PRIVATE_LINK = /href="[^"]*(m4c8q|family|\bhub\b)[^"]*"/i;
 
 /** Times the hero line reads on the page body, inline markup removed. */

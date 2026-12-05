@@ -3,10 +3,11 @@
  * flow vendors (BANNED_NAMES, anywhere in the repo and the build), plus the
  * private show and Family entry (PUBLIC_ONLY_NAMES, never on a public page).
  * Stored base64-encoded so this file does not trip the scans it feeds; a "|"
- * in an encoded name marks a place a space may appear.
+ * in an encoded name marks a place a space may appear, and a leading "~"
+ * marks a name that is also the start of ordinary words.
  *
- * Names of three letters or all lower case match as whole words; the rest
- * match anywhere. Case-insensitive, with any whitespace (or none) where the
+ * Names of three letters, all lower case, or marked "~" match as whole words;
+ * the rest match anywhere. Case-insensitive, with any whitespace (or none) where the
  * name has a space.
  */
 
@@ -21,7 +22,7 @@ const NAMES = [
   "SGFydG5ldHQ=",
   "U3RvY2tDaGFydHM=",
   "VHJhZGluZ1ZpZXc=",
-  "SGF3aw==",
+  "fkhhd2s=",
   "T3B0aW9uc0hhd2s=",
   "Vm9sbGFuZA==",
   "M3xQZWFrcw==",
@@ -33,16 +34,17 @@ const NAMES = [
 const PUBLIC_ONLY = ["ZmxvdyBzaG93", "bTRjOHE="];
 
 const decode = (text) => Buffer.from(text, "base64").toString("utf8");
-const display = (raw) => raw.replace(/\|/g, "");
+const display = (raw) => raw.replace(/^~|\|/g, "");
 
 function patternOf(raw) {
   const escape = (text) => text.replace(/[.*+?^${}()[\]\\]/g, "\\$&");
   const body = raw
+    .replace(/^~/, "")
     .split(/(\||\s+)/)
     .map((part) => (part === "|" ? "\\s?" : /^\s+$/.test(part) ? "\\s*" : escape(part)))
     .join("");
   const name = display(raw);
-  return new RegExp(name.length <= 3 || /^[a-z ]+$/.test(name) ? `\\b${body}\\b` : body, "i");
+  return new RegExp(raw.startsWith("~") || name.length <= 3 || /^[a-z ]+$/.test(name) ? `\\b${body}\\b` : body, "i");
 }
 
 const listOf = (encoded) =>

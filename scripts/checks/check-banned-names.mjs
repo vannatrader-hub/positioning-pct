@@ -14,7 +14,7 @@ import { BANNED_NAMES, PUBLIC_ONLY_NAMES, bannedName, publicBannedName } from ".
 
 const TEXT = new Set([".html", ".js", ".mjs", ".css", ".md", ".yml", ".yaml", ".svg", ".json", ".txt", ".example"]);
 const SKIP = new Set(["node_modules", "dist", ".git", "fonts", "package-lock.json"]);
-const EXEMPT = new Set(["scripts/new-today-pack.mjs", "scripts/check-site.mjs", "scripts/check-public-layer.mjs"]);
+const EXEMPT = new Set(["scripts/new-today-pack.mjs", "scripts/check-site.mjs"]);
 
 function textFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -51,6 +51,10 @@ export function run({ assert, root }) {
   }
   for (const name of PUBLIC_ONLY_NAMES) assert(bannedName(`a ${name} note`) === "", `${name} is barred from public pages only, not the private Family entry`);
   assert(bannedName("Goldman Sachs, BofA Global Research, J.P. Morgan, Citadel Securities, Deutsche Bank, Desk") === "", "banned scan allows bank and Desk labels");
+  const bird = BANNED_NAMES.find((name) => /^[A-Z][a-z]{3}$/.test(name));
+  assert(bird && bannedName("a hawkish Fed and hawkishness in rates") === "" && publicBannedName("hawkish") === "", "the four-letter vendor name matches whole words only, so hawkish passes");
+  assert(bannedName(`a ${bird.toLowerCase()} note`) === bird && bannedName(`(${bird.toUpperCase()})`) === bird, `${bird.length}-letter vendor name still matches as a word`);
+  assert(bannedName(`Options${bird}`) === `Options${bird}`, "the longer vendor name still matches");
   assert(publicBannedName("Joe and Drew on the desk; stock charts and a trading view; the flow-show data; a flowshowcase") === "", "bare first names and plain prose are not banned names");
 
   for (const path of textFiles(root)) {
