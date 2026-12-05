@@ -10,7 +10,7 @@
  */
 
 import { drawLines, drawResidual, drawSectors, mountPlot } from "./chart-svg.js";
-import { filedFinancialsLabel } from "./pulse-pack.js";
+import { bandRelabelNote, filedFinancialsLabel } from "./pulse-pack.js";
 import { setFinancialsSource } from "./pulse-render.js";
 import { basisBuckets, basisColumnMoves, basisLede, basisTips, biggestMoves, changeLabel, crossAssetRows, currentPrint, financialsOf, longDay, priorPrint, sectorRows, shortDay as basisDay } from "./vault-basis.js";
 import { onDeskReady } from "./when-mounted.js";
@@ -600,6 +600,8 @@ function pageHead(index, week, basis = null) {
   const asof = el("p", "asof-line pill");
   asof.append(el("span", `house h-${week.house}`, week.houseLabel), document.createTextNode(` · ${week.asOfLabel} · ${week.basis}`));
   head.append(asof);
+  const relabel = bandRelabelNote(week);
+  if (relabel) head.append(el("p", "pack-archived pack-relabel", relabel));
   if (basis) {
     const note = el("p", "pack-archived");
     note.append(document.createTextNode(`Filed week. Every figure is frozen as of ${shortDate(week.week)}. `));

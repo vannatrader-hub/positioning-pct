@@ -186,6 +186,16 @@ function excessBlurb(chip) {
   return chip === "Quiet" ? "High yield minus investment grade. The gap is quiet." : "High yield minus investment grade. The gap is moving.";
 }
 
+/** Filed packs whose band words were re-labelled to the pack bands after filing. Values and dates are untouched. */
+export const BAND_RELABEL = {
+  weeks: ["2026-10-16", "2026-10-23", "2026-10-30"],
+  note: "Band words re-labelled Dec 5, 2026 to the pack bands (<25 / 25–39 / 40–66 / ≥67); values and dates as filed.",
+};
+
+export function bandRelabelNote(week) {
+  return BAND_RELABEL.weeks.includes(week.week) ? BAND_RELABEL.note : "";
+}
+
 /**
  * The bull case source line for a filed week: its own pack date, or for a
  * carry-forward week, the pack it sits in and the freeze it carries.
@@ -240,7 +250,7 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
 
   const bull = [
     `Semis versus software are at the ${ordinal(semis.pct)} and ${direction(semis.pill)}, off the extreme.`,
-    `Retail impulsiveness is extreme soft at the ${ordinal(retail.pct)} — larger sell tickets, not a chase.`,
+    `Retail impulsiveness reads extreme soft at the ${ordinal(retail.pct)} — larger sell tickets, not a chase.`,
     `Investment grade is ${ig.bp} bp. The 20-day change is ${signedBp(ig.month)}, drifting rather than breaking.`,
   ];
   if (financials && Number.isFinite(financials.points)) {
