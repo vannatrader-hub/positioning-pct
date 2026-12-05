@@ -1,11 +1,14 @@
 import { WEEKS, formatWeek, ordinal } from "./readings.js";
 import { HOUSES } from "./desk.js";
+import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
+import { crossAssetPrint } from "./basis-prints.js";
 import {
   CHARTS,
   SECTOR_BUCKETS,
   VOL_RANGE,
   WEEK_LABELS,
   broadEquityChart,
+  broadEquityLive,
   creditChart,
   fundManagerChart,
   riskChart,
@@ -25,6 +28,7 @@ import { mountFlowShow } from "./flow-show.js";
 
 const STORAGE_KEY = "positioning-pct-source";
 const LATEST = WEEKS.length - 1;
+const CROSS_ASSET_PRINT = crossAssetPrint(crossAssetPrints);
 const HOUSE_COLORS = { jpm: "var(--house-jpm, #2c3f9e)", ms: "var(--house-ms, #4d3a8f)", gs: "var(--house-gs, #1d5f86)", boa: "var(--house-boa, #a32a26)", desk: TONE.ink };
 const PCT_BANDS = [
   { from: 0, to: 40, fill: TONE.bandSoft, label: "Soft", ink: TONE.softInk },
@@ -37,7 +41,6 @@ const state = {
   sectors: { source: "jpm", order: "fund", selected: "XLF", focus: null },
   broad: { overlays: [] },
   credit: { mode: "level" },
-  fms: { view: "crowded" },
   risk: { id: "gs-risk-appetite" },
 };
 
@@ -453,9 +456,10 @@ function buildBroad() {
   body.append(top, host, controlRow(["Compare with, up to three", overlays]), foot);
 
   painters.push(() => {
-    const data = broadEquityChart(state.week);
+    const data = broadEquityLive(state.week, CROSS_ASSET_PRINT);
     const { read } = data;
     top.replaceChildren(figure(read.value, "", read.pill, read.tone), scBar({ pct: read.pct, caption: read.caption }));
+    if (data.stamp) top.append(el("p", "pchart-stamp", data.stamp));
     const colorOf = (label) => OVERLAY_COLORS[state.broad.overlays.indexOf(label) % OVERLAY_COLORS.length];
     for (const { button, label } of overlayButtons) {
       const on = state.broad.overlays.includes(label);
@@ -580,20 +584,13 @@ function buildCredit() {
 /* 05 · Fund manager survey */
 function buildFundManagers() {
   const { chart, body } = shell("fund-managers");
-  const view = segmented("Series", [
-    { id: "crowded", label: "Crowded share" },
-    { id: "cash", label: "Cash level" },
-  ], () => state.fms.view, (id) => {
-    state.fms.view = id;
-    paint();
-  });
   const top = el("div", "pchart-figure");
   const layout = el("div", "fms-layout");
   const trades = el("div", "fms-trades");
   const plotCol = el("div", "fms-plot");
   const host = el("div", "pc-plot");
   const plotLabel = el("p", "pc-plot-label");
-  plotCol.append(controlRow(["Series", view.node]), plotLabel, host);
+  plotCol.append(plotLabel, host);
   layout.append(trades, plotCol);
   const draw = mountPlot(host, drawLines);
   const foot = el("div", "pchart-foot");
@@ -603,8 +600,7 @@ function buildFundManagers() {
 
   painters.push(() => {
     const data = fundManagerChart(state.week);
-    view.sync();
-    const read = state.fms.view === "cash" ? data.cash : data.crowded;
+    const read = data.crowded;
     top.replaceChildren(
       figure(read.value, read.unit, read.pill, read.tone),
       scBar({ pct: read.pct, caption: read.caption, label: `${read.title}: ${read.value}${read.unit}, ${read.caption}.` }),
@@ -628,14 +624,13 @@ function buildFundManagers() {
     );
 
     plotLabel.textContent = `${read.title} by week · ${read.basis}`;
-    const cash = state.fms.view === "cash";
     draw({
       label: `${read.title} by week, now ${read.value}${read.unit}.`,
       labels: WEEK_LABELS,
       week: state.week,
-      series: [{ values: read.path, color: cash ? TONE.ink : TONE.crowded, area: true }],
-      guides: cash ? [{ value: 4, label: "4% line" }] : [],
-      yFormat: (value) => (cash ? `${value.toFixed(1)}%` : `${Math.round(value)}%`),
+      series: [{ values: read.path, color: TONE.crowded, area: true }],
+      guides: [],
+      yFormat: (value) => `${Math.round(value)}%`,
       tip: (index) => [weekTip(index), `${read.title} ${read.shown[index]}% · ${ordinal(read.pctPath[index])} %ile`],
       onPick: setWeek,
     });
@@ -660,7 +655,7 @@ function buildRisk() {
   body.append(strip, top, plotLabel, host, foot);
 
   painters.push(() => {
-    const { reads } = riskChart(state.week);
+    const reads = riskChart(state.week).reads.filter((item) => !item.bankCard);
     const read = reads.find((item) => item.id === state.risk.id) ?? reads[0];
     strip.replaceChildren(
       ...reads.map((item) => {

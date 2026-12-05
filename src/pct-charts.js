@@ -8,7 +8,7 @@
 
 import { isoWeek } from "./iso-week.js";
 import { CANON, WEEKS, buildReading, formatWeek, levelOf, ordinal, volLabel, volSeries } from "./readings.js";
-import { HOUSES, INDICATORS, changeText, readIndicator } from "./desk.js";
+import { HOUSES, INDICATORS, changeText, readIndicator, readMonitorLine } from "./desk.js";
 
 export const CHART_SOURCES = ["jpm", "ms", "gs", "boa", "desk"];
 
@@ -56,7 +56,7 @@ export const CHARTS = [
     nav: "Fund managers",
     title: "Fund manager survey · crowded trades",
     house: "boa",
-    sub: "The survey’s most crowded trade and the cash fund managers hold, week by week.",
+    sub: "The survey’s most crowded trade, week by week. Fund manager cash is the filed survey print on the desk.",
     deskSection: "retail",
     reads: ["boa-fms-crowded", "boa-fms-cash"],
   },
@@ -65,7 +65,7 @@ export const CHARTS = [
     nav: "Risk appetite",
     title: "GS risk appetite",
     house: "gs",
-    sub: "Risk appetite, equity positioning, risky versus safe assets, and the short-term composite on one panel.",
+    sub: "Risk appetite, risky versus safe assets, and the short-term composite on one panel. GS sentiment is the filed print on the desk.",
     deskSection: "broad",
     reads: ["gs-risk-appetite", "gs-sentiment", "gs-risky-safe", "desk-st-composite"],
   },
@@ -229,6 +229,18 @@ export function broadEquityChart(week) {
   const monitor = indicator("jpm-cross-asset");
   const lines = monitor.assets.map((asset) => ({ label: asset.label, path: [...asset.path] }));
   return { read, lines, overlays: lines.filter((line) => line.label !== "Equities").map((line) => line.label) };
+}
+
+/**
+ * The charts page at the latest week: the figure, pill, and change are the
+ * Equities line of the filed monitor print (`crossAssetPrint` of the public file). Earlier weeks keep the weekly path.
+ */
+export function broadEquityLive(week, crossAsset) {
+  const data = broadEquityChart(week);
+  if (clampWeek(week) !== WEEKS.length - 1) return data;
+  const print = readMonitorLine(indicator("jpm-broad"), crossAsset);
+  if (!print) return data;
+  return { ...data, read: { ...data.read, ...print }, stamp: `As of ${crossAsset.asOfLabel} · ${crossAsset.sourceLabel}` };
 }
 
 /* 4 · Credit stress */

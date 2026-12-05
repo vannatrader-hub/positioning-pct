@@ -138,7 +138,8 @@ function dialCard(dial) {
   else if (dial.extreme === "crowded" || dial.tone === "crowded") marker.style.borderColor = "var(--sc-crowded)";
   else if (dial.tone === "soft") marker.style.borderColor = "var(--sc-soft)";
   track.append(marker);
-  const chipTone = dial.tone === "soft" || dial.extreme === "soft" ? "is-soft" : dial.pill.includes("unwinding") || dial.pill.endsWith("steady") ? "is-unwind" : "is-stretch";
+  const chipTone =
+    dial.tone === "soft" || dial.extreme === "soft" ? "is-soft" : !dial.pill.includes("→") || dial.pill.includes("unwinding") || dial.pill.endsWith("steady") ? "is-unwind" : "is-stretch";
   card.append(el("p", "pulse-lbl", dial.name), el("p", "pulse-pctl", dial.ile), el("p", "pulse-sec", dial.sub), track, el("p", `pulse-chip ${chipTone}`, dial.pill));
   return card;
 }

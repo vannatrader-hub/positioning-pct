@@ -485,14 +485,14 @@
               "label": "CDX",
               "value": "340",
               "unit": "bp",
-              "pill": "very crowded → unwinding",
+              "pill": "crowded → unwinding",
               "tone": "crowded"
             },
             {
               "label": "BBB minus AAA",
               "value": "0.61",
               "unit": "pts",
-              "pill": "very crowded → unwinding",
+              "pill": "crowded → unwinding",
               "tone": "crowded"
             },
             {
@@ -579,14 +579,14 @@
               "label": "Most crowded trade",
               "value": "53",
               "unit": "%",
-              "pill": "very crowded → stretching",
+              "pill": "crowded → stretching",
               "tone": "crowded"
             },
             {
               "label": "Fund manager cash",
               "value": "3.9",
               "unit": "%",
-              "pill": "very crowded → stretching",
+              "pill": "crowded → stretching",
               "tone": "crowded"
             }
           ],
@@ -691,7 +691,7 @@
               "label": "GS · US equity sentiment indicator",
               "value": "+1.7",
               "unit": "z",
-              "pill": "very crowded → stretching",
+              "pill": "crowded → stretching",
               "tone": "crowded"
             },
             {

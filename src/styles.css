@@ -180,7 +180,7 @@
   --radius: 22px;
   /* Soft ↔ Crowded extreme card glow (CEO 2026-10-31). Thresholds mirror GLOW_* in src/desk.js.
      --sc-glow-alpha lives in the theme blocks: dark cards need the stronger 0.55. */
-  --sc-glow-soft-max: 25;
+  --sc-glow-soft-max: 24;
   --sc-glow-crowded-min: 90;
   --sc-glow-blur: 18px;
   --sc-glow-spread: 2px;
@@ -1098,10 +1098,11 @@ input[type="range"]::-moz-range-thumb {
   height: 12px;
 }
 
+/* Pack bands on the 0–100 bar: soft under 40, mid 40–66, crowded from 67. */
 .z { display: block; height: 100%; flex: 1 1 0; }
-.z-soft { background: var(--soft); border-radius: 999px 3px 3px 999px; }
-.z-mid { background: var(--mid); border-radius: 3px; }
-.z-crowd { background: var(--crowded-zone); border-radius: 3px 999px 999px 3px; }
+.z-soft { flex: 40 1 0; background: var(--soft); border-radius: 999px 3px 3px 999px; }
+.z-mid { flex: 27 1 0; background: var(--mid); border-radius: 3px; }
+.z-crowd { flex: 33 1 0; background: var(--crowded-zone); border-radius: 3px 999px 999px 3px; }
 
 .sc-pin {
   position: absolute;
@@ -6134,6 +6135,7 @@ a.archive-item-title:hover { text-decoration: underline; }
 .pchart .gauge-copy { margin-top: 0; }
 
 .pchart-figure { display: grid; gap: 14px; }
+.pchart-stamp { margin: -6px 0 0; font-size: 12px; color: var(--muted); }
 .pchart-figure .icard-sub { margin: 0; }
 .pchart .sc { margin-top: 0; }
 .pchart .icard .status, .pchart .icard-figure .status { margin: 0; }
