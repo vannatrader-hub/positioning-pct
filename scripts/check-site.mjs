@@ -80,6 +80,7 @@ import {
   vixSurge,
 } from "../src/market-health-engine.js";
 import { bookSide, closedPnl, deskCopy, equityPath, formatBook, formatPx, formatUsd, isOpen, isPending, markOf, resultLabel, stopOf, targetOf, weekStrip } from "../src/vault-portfolio.js";
+import { isVendorFile, vendorChunks } from "./vendor-chunks.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 let failed = 0;
@@ -2412,14 +2413,15 @@ for (const file of ["public/data/vault/soft-crowded/prints.json", "src/vault-bas
 {
   const outDir = mkdtempSync(join(tmpdir(), "pct-build-"));
   try {
-    const built = spawnSync(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", outDir, "--emptyOutDir", "--logLevel", "error"], { cwd: root, encoding: "utf8" });
+    const built = spawnSync(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", outDir, "--emptyOutDir", "--manifest", "--logLevel", "error"], { cwd: root, encoding: "utf8" });
     assert(built.status === 0, `check build failed: ${built.stderr}`);
+    const vendor = vendorChunks(outDir);
     const builtFiles = [];
     const walkBuilt = (dir) => {
       for (const name of readdirSync(dir)) {
         const path = join(dir, name);
         if (statSync(path).isDirectory()) walkBuilt(path);
-        else if ([".html", ".js", ".css", ".json", ".svg", ".txt"].includes(extname(name))) builtFiles.push(path);
+        else if ([".html", ".js", ".css", ".json", ".svg", ".txt"].includes(extname(name)) && !isVendorFile(outDir, path, vendor)) builtFiles.push(path);
       }
     };
     walkBuilt(outDir);
