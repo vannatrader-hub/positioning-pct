@@ -2724,8 +2724,56 @@ for (const [id, spec] of [
 }
 assert(!/tradingview|darkmatter|optionshawk|stockcharts/i.test(JSON.stringify(breadthDocs.nyhl)), "NYHL stays desk-labeled without vendor branding");
 assert(breadthDocs.nyhl.bars.find((bar) => bar.t === "2026-10-30")?.c === 10231, "NYHL Oct 30 official-scale close is 10231");
-assert(breadthDocs.nyhl.bars.at(-1).t === "2026-12-01" && breadthDocs.nyhl.bars.at(-1).c === 6823, "NYHL last official-scale close is 6823 on 2026-12-01");
-assert(breadthSma(breadthDocs.nyhl.bars, 10).at(-1) === 7426.5 && breadthSma(breadthDocs.nyhl.bars, 21).at(-1) === 8703.38, "NYHL 12/01 SMA(10)/SMA(21) are 7426.50 and 8703.38");
+{
+  /* Tip-relative official-scale / SMA / wall-read guards. Dates and values are taken from the committed series, never hard-coded, so a weekday refresh does not fail the site check. */
+  const nyhlBars = breadthDocs.nyhl.bars;
+  const nyhlLast = nyhlBars.at(-1);
+  const nyhlBody = nyhlBars.slice(0, -1);
+  const nyhlDailies = nyhlBody.slice(1).map((bar, i) => Math.abs(bar.c - nyhlBody[i].c));
+  const nyhlMin = Math.min(...nyhlBody.map((bar) => bar.c));
+  const nyhlMax = Math.max(...nyhlBody.map((bar) => bar.c));
+  const nyhlMaxDaily = Math.max(...nyhlDailies);
+  const nyhlOfficial = nyhlBars.find((bar) => bar.t === "2026-10-30")?.c;
+  assert(
+    /^\d{4}-\d{2}-\d{2}$/.test(nyhlLast?.t) &&
+      nyhlLast.t === breadthIndex.asOf &&
+      nyhlLast.t === breadthDocs.nyhl.asOf &&
+      Number.isFinite(nyhlLast.c),
+    `NYHL last official-scale close is a dated finite tip on ${nyhlLast?.t}`,
+  );
+  assert(
+    Number.isFinite(nyhlOfficial) &&
+      Math.abs(nyhlLast.c - Math.round(nyhlLast.c)) < 1e-9 &&
+      nyhlLast.c >= nyhlMin - nyhlMaxDaily &&
+      nyhlLast.c <= nyhlMax + nyhlMaxDaily &&
+      Math.abs(nyhlLast.c - nyhlOfficial) <= nyhlMaxDaily * Math.max(1, nyhlBars.length - 1 - nyhlBars.findIndex((bar) => bar.t === "2026-10-30")),
+    `NYHL last official-scale close ${nyhlLast.c} on ${nyhlLast.t} stays on the official scale`,
+  );
+  const nyhlSmaAt = (period) => {
+    const window = nyhlBars.slice(-period);
+    return window.length === period ? Math.round((window.reduce((sum, bar) => sum + bar.c, 0) / period) * 100) / 100 : null;
+  };
+  const nyhlSma10 = nyhlSmaAt(10);
+  const nyhlSma21 = nyhlSmaAt(21);
+  assert(
+    breadthSma(nyhlBars, 10).at(-1) === nyhlSma10 &&
+      breadthSma(nyhlBars, 21).at(-1) === nyhlSma21 &&
+      Number.isFinite(nyhlSma10) &&
+      Number.isFinite(nyhlSma21),
+    `NYHL tip SMA(10)/SMA(21) are ${nyhlSma10} and ${nyhlSma21} on ${nyhlLast.t}`,
+  );
+  const nyhlDual = dualAverageRead(breadthDocs.nyhl);
+  const nyhlStatus = dualAverageStatus(nyhlLast.c, nyhlSma10, nyhlSma21);
+  assert(
+    dualAveragePeriods(breadthDocs.nyhl)?.join() === "10,21" &&
+      nyhlDual?.date === nyhlLast.t &&
+      nyhlDual.close === nyhlLast.c &&
+      nyhlDual.maA === nyhlSma10 &&
+      nyhlDual.maB === nyhlSma21 &&
+      nyhlDual.label === nyhlStatus.label,
+    `NYHL wall read is ${nyhlStatus.label} on ${nyhlLast.t}`,
+  );
+}
 assert(!wallTemplate.includes("50-session average"), "NYHL wall card is off the 50-session average");
 assert(wallTemplate.includes("10- and 21-session averages"), "NYHL wall card names the 10- and 21-session averages");
 assert(wallTemplate.includes("89-session average"), "NYAD wall card keeps the 89-session average");
@@ -2733,8 +2781,6 @@ assert(dualAverageStatus(6913, 7905.1, 9029.52).label === "Below both MAs", "clo
 assert(dualAverageStatus(8500, 7905.1, 9029.52).label === "Between", "close between the averages is Between");
 assert(dualAverageStatus(9500, 7905.1, 9029.52).label === "Above both", "close over both averages is Above both");
 assert(dualAverageStatus(7905.1, 7905.1, 9029.52).label === "Between" && dualAverageStatus(9029.52, 7905.1, 9029.52).label === "Between", "equal-to-an-average is Between, not Above both");
-const nyhlDual = dualAverageRead(breadthDocs.nyhl);
-assert(dualAveragePeriods(breadthDocs.nyhl)?.join() === "10,21" && nyhlDual?.label === "Below both MAs" && nyhlDual.close === 6823 && nyhlDual.date === "2026-12-01", "NYHL wall read is Below both MAs on 2026-12-01");
 assert(dualAveragePeriods(breadthDocs.nyad) == null, "NYAD has no dual-average field");
 
 const pctWant = {
