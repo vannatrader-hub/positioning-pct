@@ -344,10 +344,19 @@ const pulseSvb = JSON.parse(readFileSync(join(root, "public/data/vault/spot-vol-
 const pulseXlf = buildReading("jpm", WEEKS.length - 1, 4).sectors.XLF;
 const pulse = buildPulse({ csr: pulseCsr, vol: pulseSvb.gauge, asOf: pulseSvb.session, financials: { points: pulseXlf.points, asOfLabel: "Oct 6" }, weeks: pulseIndex.weeks });
 assert(pulse.title.signal === "Mag 7 crowding is the story" && pulse.title.rest.startsWith("semis are unwinding") && pulse.title.tone === "crowded", "thesis leads with Mag 7 crowding");
-assert(pulse.runway.cushion === 0 && pulse.runway.pills.map((pill) => pill.text).join("") === "Near triggerArmed", "runway is armed on the extreme and near-trigger on credit");
-assert(pulse.runway.callout.includes("NEAR TRIGGER") && pulse.runway.callout.includes("326 bp"), `credit callout ${pulse.runway.callout}`);
+assert(pulse.runway.cushion === 0 && pulse.runway.pills.some((pill) => /Armed|Near trigger/i.test(pill.text)), "runway is armed on the extreme and/or near-trigger on credit");
+assert(
+  (/ARMED|NEAR TRIGGER/.test(pulse.runway.callout) && pulse.runway.callout.includes(`${pulseCsr.snapshot.hy} bp`)),
+  `credit callout ${pulse.runway.callout}`,
+);
 assert(JSON.stringify(pulse.credit.legs.map((leg) => leg.id)) === '["hy","ig","excess"]', "credit trio is HY, IG, and the excess — csr.json has no BBB or AA column");
-assert(pulse.credit.legs[0].bp === 326 && pulse.credit.legs[0].chip === "Widening fast" && pulse.credit.legs[1].bp === 89 && pulse.credit.legs[2].bp === 237, "credit cards use the committed Oct 29 prints");
+assert(
+  pulse.credit.legs[0].bp === pulseCsr.snapshot.hy &&
+    pulse.credit.legs[1].bp === pulseCsr.snapshot.ig &&
+    pulse.credit.legs[2].bp === pulseCsr.snapshot.excess &&
+    pulse.credit.legs.every((leg) => typeof leg.chip === "string" && leg.chip.length > 0),
+  "credit cards match the csr.json snapshot tip",
+);
 assert(pulse.dials[0].extreme === "crowded" && pulse.dials[1].extreme === null && pulse.dials[1].pill === "mid → unwinding" && pulse.dials[3].extreme === "soft", "dials glow only at the Soft and Crowded extremes");
 {
   const broadLayer = pulse.layers.find((layer) => layer.id === "jpm-broad");
@@ -2332,7 +2341,7 @@ if (lockAt >= 0) {
 }
 const peak = csrRead.z.reduce((best, z, i) => (z !== null && z > (csrRead.z[best] ?? -Infinity) ? i : best), csrRead.first);
 assert(csrRead.t[peak] >= "2025-04-01" && csrRead.t[peak] <= "2025-04-30" && csrRead.z[peak] > 4, `April 2025 is the Z peak (${csrRead.t[peak]} ${csrRead.z[peak]?.toFixed(2)})`);
-const octDots = csrRead.t.filter((day, i) => csrRead.sell[i] && day >= "2026-10-01");
+const octDots = csrRead.t.filter((day, i) => csrRead.sell[i] && day >= "2026-10-01" && day <= "2026-10-31");
 assert(JSON.stringify(octDots) === '["2026-10-21","2026-10-26","2026-10-27"]', `October 2026 stress roll-over dots ${octDots}`);
 assert(csrRegimeOf(2) === "STRESS" && csrRegimeOf(1.99) === "ELEVATED" && csrRegimeOf(1) === "ELEVATED" && csrRegimeOf(-1) === "NORMAL" && csrRegimeOf(-1.01) === "LOW", "regime thresholds");
 assert(JSON.stringify(zColor(2.5)) === "[193,59,59]" && JSON.stringify(zColor(-1.5)) === "[37,121,74]" && JSON.stringify(zColor(1)) === "[61,68,75]", "Z line runs Soft green, mid-ink, Crowded red (light fallbacks)");
@@ -2508,56 +2517,107 @@ const softVolSchema = JSON.parse(readFileSync(join(softVolDir, "schema.json"), "
 const softVolSeriesDoc = JSON.parse(readFileSync(join(softVolDir, "series.json"), "utf8"));
 const softVolLatestDoc = JSON.parse(readFileSync(join(softVolDir, "latest.json"), "utf8"));
 const softVolIndex = JSON.parse(readFileSync(join(softVolDir, "index.json"), "utf8"));
+const softVolSeed = softVolSeriesDoc.points[0];
+const softVolLast = softVolSeriesDoc.points.at(-1);
 const oct30Closes = [7722.72, 7773.95, 7818.93, 7801.77, 7765.36, 7811.54, 7807.24, 7805.45, 7718.94, 7744.06, 7659.44, 7690.73, 7712.57, 7757.17, 7663.43, 7623.68, 7676.77, 7722.6, 7743.98, 7720.39, 7580.07];
+const SOFT_VOL_FROZEN_SEED = "2026-10-30";
 assert(hv20(oct30Closes) === 11.78, `Oct 30 HV20 ${hv20(oct30Closes)}`);
 assert(softVolOf(19.42, 11.78) === 7.6 && bucketOf(7.6) === "Stretched", "Oct 30 Soft Vol is +7.6 Stretched");
 assert(bucketOf(-0.4) === "Soft Vol" && bucketOf(-0.3) === "Fair" && bucketOf(0.3) === "Fair" && bucketOf(0.4) === "Stretched", "buckets stay on tenths ±0.4");
 assert(JSON.stringify(JPM_VOL) === JSON.stringify([-2, -4, -6, -8, -10, -11, -12, -14]), "weekly JPM_VOL blend is unchanged");
 assert(JSON.stringify(VOL_SHIFT) === JSON.stringify({ jpm: 0, ms: 4, boa: -3, gs: 6 }), "weekly VOL_SHIFT blend is unchanged");
 assert(softVolSeriesDoc.seriesBreak === SERIES_BREAK && softVolSeriesDoc.seriesBreakLabel === SERIES_BREAK_LABEL, "series carries the 2026-11-02 break");
-assert(softVolSeriesDoc.points.length === 1 && softVolSeriesDoc.points[0].date === "2026-10-30", "daily series starts at the 2026-10-30 seed");
-assert(softVolSeriesDoc.points[0].softVol === 7.6 && softVolSeriesDoc.points[0].bucket === "Stretched" && softVolSeriesDoc.points[0].vix === 19.42 && softVolSeriesDoc.points[0].hv20 === 11.78 && softVolSeriesDoc.points[0].spx === 7580.07, "seed print is the reconstructable Oct 30 close");
-assert(softVolSeriesDoc.points[0].softVol === softVolOf(softVolSeriesDoc.points[0].vix, softVolSeriesDoc.points[0].hv20), "seed residual is VIX minus HV20");
-assert(softVolLatestDoc.session === "2026-10-30" && softVolLatestDoc.softVol === 7.6 && softVolLatestDoc.bucket === "Stretched" && softVolLatestDoc.seriesBreak === "2026-11-02" && softVolLatestDoc.chartScale === "-5..+15" && softVolLatestDoc.closed === true, "latest.json is the Oct 30 seed");
+assert(softVolSeed?.date === SOFT_VOL_FROZEN_SEED, "daily series keeps the 2026-10-30 seed as point 0");
+assert(softVolSeed.softVol === 7.6 && softVolSeed.bucket === "Stretched" && softVolSeed.vix === 19.42 && softVolSeed.hv20 === 11.78 && softVolSeed.spx === 7580.07, "seed print is the reconstructable Oct 30 close");
+assert(softVolSeed.softVol === softVolOf(softVolSeed.vix, softVolSeed.hv20), "seed residual is VIX minus HV20");
+assert(softVolSeriesDoc.points.length >= 1, "daily series has at least the seed");
+assert(
+  softVolSeriesDoc.points.every((point, index) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(point.date)) return false;
+    if (index > 0 && point.date <= softVolSeriesDoc.points[index - 1].date) return false;
+    if (!(point.vix >= 0 && point.vix <= 150)) return false;
+    if (!(point.hv20 > 0 && point.hv20 <= 150)) return false;
+    if (!(point.spx > 0)) return false;
+    if (!(Number.isFinite(point.softVol) && point.softVol >= -40 && point.softVol <= 80)) return false;
+    if (!["Soft Vol", "Fair", "Stretched"].includes(point.bucket)) return false;
+    if (point.softVol !== softVolOf(point.vix, point.hv20)) return false;
+    return true;
+  }),
+  "soft-vol points stay monotonic, unique, and in range",
+);
+assert(new Set(softVolSeriesDoc.points.map((point) => point.date)).size === softVolSeriesDoc.points.length, "soft-vol has no duplicate sessions");
+{
+  const { lastCompletedWeekday, US_MARKET_HOLIDAYS } = await import(pathToFileURL(join(root, "scripts/pull-breadth.mjs")).href);
+  const shiftIso = (iso, days) => {
+    const date = new Date(`${iso}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  };
+  const priorSession = (iso) => {
+    let cursor = shiftIso(iso, -1);
+    while ([0, 6].includes(new Date(`${cursor}T12:00:00Z`).getUTCDay()) || US_MARKET_HOLIDAYS.has(cursor)) {
+      cursor = shiftIso(cursor, -1);
+    }
+    return cursor;
+  };
+  const expected = lastCompletedWeekday();
+  const allowed = new Set([SOFT_VOL_FROZEN_SEED]);
+  let cursor = expected;
+  for (let age = 0; age <= 3; age += 1) {
+    allowed.add(cursor);
+    cursor = priorSession(cursor);
+  }
+  assert(allowed.has(softVolLast.date), `soft-vol latest ${softVolLast.date} is within 3 sessions of ${expected} or the frozen seed`);
+}
+assert(
+  softVolLatestDoc.session === softVolLast.date &&
+    softVolLatestDoc.softVol === softVolLast.softVol &&
+    softVolLatestDoc.bucket === softVolLast.bucket &&
+    softVolLatestDoc.seriesBreak === "2026-11-02" &&
+    softVolLatestDoc.chartScale === "-5..+15" &&
+    softVolLatestDoc.closed === true,
+  "latest.json matches the last series point and keeps the series break",
+);
 assert(!("uvDelta" in softVolLatestDoc) && !softVolSeriesDoc.points.some((point) => "uvDelta" in point), "Soft Vol does not store an underlying-vol change");
 validatePack(softVolSchema, softVolSchema, softVolSeriesDoc, "soft-vol.series");
 validatePack(softVolSchema, softVolSchema.$defs.latest, softVolLatestDoc, "soft-vol.latest");
-validatePack(softVolSchema, softVolSchema.$defs.close, softVolSeriesDoc.points[0], "soft-vol.seed");
+validatePack(softVolSchema, softVolSchema.$defs.close, softVolSeed, "soft-vol.seed");
 const softVolView = liveRead(softVolSeriesDoc, softVolLatestDoc);
-assert(softVolView.display === "+7.6" && softVolView.bucket === "Stretched" && softVolView.domain[0] === -5 && softVolView.domain[1] === 15, `live read ${softVolView.display} ${softVolView.bucket}`);
-assert(softVolView.position > softVolView.cuts[1] && softVolView.cuts[0] < softVolView.cuts[1], "Stretched +7.6 sits past the +0.4 band on the widened scale");
-assert(hubFact(softVolLatestDoc) === "Desk · Stretched +7.6 pts", `hub fact ${hubFact(softVolLatestDoc)}`);
+assert(softVolView.softVol === softVolLast.softVol && softVolView.bucket === softVolLast.bucket && softVolView.domain[0] === -5 && softVolView.domain[1] === 15, `live read ${softVolView.display} ${softVolView.bucket}`);
+assert(softVolView.cuts[0] < softVolView.cuts[1], "Soft / Fair / Stretched cuts stay ordered on the widened scale");
+assert(hubFact(softVolLatestDoc) === `Desk · ${softVolLatestDoc.bucket} ${softVolView.display} pts`, `hub fact ${hubFact(softVolLatestDoc)}`);
 assert(chartFacts()["soft-vol"] === "Desk · Soft Vol −1.2 pts", "weekly chart facts keep the filed Desk blend");
 assert(readFileSync(join(root, "src/positioning-hub.js"), "utf8").includes("fact(\"chart-soft-vol\", `${hubFact(softVolLatest)} · ${liveVol.seriesBreakLabel}`)"), "the hub chart tile shows the daily print and the series break");
-assert(tipLines(softVolSeriesDoc.points[0]).includes(SERIES_BREAK_LABEL) && !tipLines(softVolSeriesDoc.points[0]).some((line) => /WoW|week-over-week/i.test(line)), "hover names the series break and does not invent a week-over-week");
+assert(tipLines(softVolSeed).includes(SERIES_BREAK_LABEL) && !tipLines(softVolSeed).some((line) => /WoW|week-over-week/i.test(line)), "hover names the series break and does not invent a week-over-week");
 assert(softVolChart("desk", 7).display === "−1.2", "the weekly Desk blend helper still reads −1.2 for the filed weeks");
 const seededClose = buildSoftVolClose(undefined, { date: "2026-10-30", vix: 19.42, spxCloses: oct30Closes, recordedAt: "2026-10-30T15:00:00-05:00" });
 assert(seededClose.hv20 === 11.78 && seededClose.softVol === 7.6 && seededClose.bucket === "Stretched" && seededClose.spx === 7580.07, `buildSoftVolClose seed ${JSON.stringify(seededClose)}`);
 for (const [input, message] of [
   [{ date: "2026-10-29", vix: 19, spxCloses: oct30Closes }, "a close before the last session"],
-  [{ date: "2026-10-30", vix: 19, spxCloses: oct30Closes }, "the same session without replace-last"],
+  [{ date: softVolLast.date, vix: 19, spxCloses: oct30Closes }, "the same session without replace-last"],
   [{ date: "2026-11-01", vix: 19, spxCloses: oct30Closes }, "a Sunday close"],
-  [{ date: "2026-11-02", vix: 19, spxCloses: oct30Closes.slice(0, 20) }, "a window that is not 21 closes"],
+  [{ date: softVolLast.date === "2026-11-02" ? "2026-11-03" : "2026-11-02", vix: 19, spxCloses: oct30Closes.slice(0, 20) }, "a window that is not 21 closes"],
 ]) {
   let threw = false;
   try {
-    buildSoftVolClose(softVolSeriesDoc.points.at(-1), input);
+    buildSoftVolClose(softVolLast, input);
   } catch {
     threw = true;
   }
   assert(threw, `buildSoftVolClose refuses ${message}`);
 }
-const replaced = buildSoftVolClose(softVolSeriesDoc.points.at(-1), { date: "2026-10-30", vix: 19.42, spxCloses: oct30Closes, recordedAt: "2026-10-30T16:15:00-05:00", replaceLast: true });
+const replaced = buildSoftVolClose(softVolSeed, { date: "2026-10-30", vix: 19.42, spxCloses: oct30Closes, recordedAt: "2026-10-30T16:15:00-05:00", replaceLast: true });
 assert(replaced.date === "2026-10-30" && replaced.origin === "close-routine" && replaced.softVol === 7.6, "replace-last rewrites only the same session");
 let backdated = false;
 try {
-  buildSoftVolClose(softVolSeriesDoc.points.at(-1), { date: "2026-10-29", vix: 19.42, spxCloses: oct30Closes, replaceLast: true });
+  buildSoftVolClose(softVolLast, { date: "2026-10-29", vix: 19.42, spxCloses: oct30Closes, replaceLast: true });
 } catch {
   backdated = true;
 }
 assert(backdated, "replace-last still refuses a date before the last session");
 assert(packageJson.scripts["soft-vol:close"] === "node scripts/soft-vol-close.mjs" && existsSync(join(root, "scripts/soft-vol-close.mjs")), "npm run soft-vol:close appends a close");
 assert(readFileSync(join(root, "scripts/soft-vol-close.mjs"), "utf8").includes("re-commit"), "the close script tells a pre-close pass to re-commit after the official close");
+assert(readFileSync(join(root, "scripts/soft-vol-close.mjs"), "utf8").includes("--fetch"), "soft-vol:close can fetch official VIX and SPX closes");
 assert(softVolIndex.routine.command.startsWith("npm run soft-vol:close") && softVolIndex.routine.cadence.includes("3:30 CT"), "series index documents the cash-close routine");
 validatePack(softVolSchema, softVolSchema.$defs.close, softVolIndex.routine.example, "soft-vol.index.routine.example");
 assert(softVolIndex.routine.rules.some((rule) => rule.includes("shape")), "the routine example is marked as a shape");
@@ -2729,6 +2789,22 @@ assert(readFileSync(join(root, "scripts/breadth-nightly.mjs"), "utf8").includes(
 const sample = { id: "nysi", bars: [{ t: "2026-11-14", c: 1 }, { t: "2026-11-16", c: 2 }], asOf: "2026-11-16" };
 const extended = appendLevel(sample, [{ t: "2026-11-14", c: 1 }, { t: "2026-11-16", c: 2 }, { t: "2026-11-17", c: 3 }], "2026-11-17");
 if (extended.bars.at(-1).c !== 3 || extended.bars.length !== 3) throw new Error("append");
+const catchUp = appendLevel(
+  sample,
+  [
+    { t: "2026-11-14", c: 1 },
+    { t: "2026-11-16", c: 2 },
+    { t: "2026-11-17", c: 3 },
+    { t: "2026-11-18", c: 4 },
+    { t: "2026-11-19", c: 5 },
+    { t: "2026-11-20", c: 6 },
+    { t: "2026-11-21", c: 7 },
+  ],
+  "2026-11-21",
+);
+if (catchUp.bars.length !== 7 || catchUp.bars.map((bar) => bar.t).join() !== "2026-11-14,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-21") {
+  throw new Error("backfill");
+}
 let overlapFailed = false;
 try { appendLevel(sample, [{ t: "2026-11-16", c: 999 }], "2026-11-16"); } catch { overlapFailed = true; }
 if (!overlapFailed) throw new Error("overlap");
@@ -3232,7 +3308,11 @@ assert(mhAtWeek("vol-stress", 29).state === "empty" && mhAtWeek("vol-stress", 32
 assert(mhAtWeek("vol-stress", 36).state === "soft-extreme" && mhAtWeek("vol-stress", 44).state === "soft-extreme", "the 2.18 and 2.98 gauges are soft");
 assert(mhAtWeek("vol-stress", 44).tip.includes("2.98") && mhAtWeek("vol-stress", 44).tip.includes("close not appended"), "W44 uses the latest gauge and says the close is not appended");
 assert(mhAtWeek("mag7", 29).state === "crowded" && mhAtWeek("mag7", 44).state === "soft", "Mag 7 is crowded in July and soft at the Oct 30 oscillator");
-assert(mhAtWeek("credit", 42).state === "crowded-extreme" && mhAtWeek("credit", 44).state === "crowded", "stressed credit stays red");
+assert(
+  mhAtWeek("credit", 42).state === "crowded-extreme" &&
+    ["crowded", "crowded-extreme"].includes(mhAtWeek("credit", 44).state),
+  "stressed credit stays red",
+);
 assert(mhAtWeek("credit", 30).state === "mid", "tight credit without an extended Mag 7 is mid");
 assert(mhAtWeek("spx-ema", 32).state === "crowded-extreme" && mhAtWeek("spx-ema", 29).state === "crowded", "SPX above both weekly EMAs stays crowded");
 assert(mhAtWeek("spx-ema", 42).state === "mid", "the W42 dip under the 8-week EMA is mid, including through the VIX surge");

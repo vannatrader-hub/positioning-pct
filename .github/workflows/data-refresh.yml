@@ -1,0 +1,83 @@
+name: Weekday data refresh
+
+on:
+  schedule:
+    - cron: "45 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Credit Spread Regime
+        run: npm run data:csr
+
+      - name: Soft Vol
+        run: npm run soft-vol:close -- --fetch
+
+      - name: Breadth
+        env:
+          BREADTH_FEED: ${{ secrets.BREADTH_FEED }}
+        run: |
+          if [ -z "${BREADTH_FEED:-}" ]; then
+            echo "BREADTH_FEED not set, skipping breadth"
+          else
+            npm run breadth:nightly
+          fi
+
+      - name: Check
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
+
+      - name: Commit and push when data changed
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/vault/credit-spread-regime public/data/vault/soft-vol public/data/vault/breadth
+          if git diff --cached --quiet; then
+            echo "No data changes to commit"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DAY=$(TZ=America/Chicago date +%F)
+          git commit -m "data: weekday refresh ${DAY}"
+          git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # GITHUB_TOKEN pushes do not re-trigger the Pages workflow on push, so
+      # dispatch it against the new main tip. pages.yml also accepts
+      # workflow_call for an in-repo reusable deploy.
+      - name: Deploy Pages
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run "Deploy to GitHub Pages" --ref main
