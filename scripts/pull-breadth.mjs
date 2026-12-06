@@ -28,10 +28,12 @@ import { randomBytes } from "node:crypto";
 import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { normalizeBreadthFeed } from "./breadth-feed.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "public/data/vault/breadth");
-const feed = process.env.BREADTH_FEED;
+const feedCheck = normalizeBreadthFeed(process.env.BREADTH_FEED);
+const feed = feedCheck.value;
 const YEARS = 11;
 const OVERLAP_EPS = 0.005;
 /** Tip overlap: last N trading sessions of the committed series (inclusive of end). */
@@ -439,6 +441,10 @@ export function prepareBreadthWrites(dir, core, pct = {}, { now = new Date() } =
 }
 
 async function main() {
+  if (feedCheck.error) {
+    console.error(feedCheck.error);
+    process.exit(1);
+  }
   if (!feed) {
     console.error("Set BREADTH_FEED to the desk's end-of-day text feed (see README, Vault breadth wall).");
     process.exit(1);
