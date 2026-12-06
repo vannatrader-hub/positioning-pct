@@ -1,8 +1,8 @@
 {
   "schema": "desk-composite-soft-crowded v1",
   "date": "2026-12-05",
-  "generated_at": "2026-12-05T19:35:16-06:00",
-  "status": "initial baseline",
+  "generated_at": "2026-12-05T19:56:25-06:00",
+  "status": "new input",
   "no_new_input": false,
   "held_from": null,
   "bucket_labels": {
@@ -11,7 +11,7 @@
     "Crowded": "score >= 0.67"
   },
   "overall": {
-    "score": 0.3998,
+    "score": 0.3695,
     "bucket": "Soft"
   },
   "sectors": {
@@ -19,9 +19,9 @@
       "ticker": "XLF",
       "name": "Financial Select Sector SPDR Fund",
       "short": "Financials",
-      "score": 0.345,
+      "score": 0.37,
       "bucket": "Soft",
-      "as_of": "2026-11-05",
+      "as_of": "2026-11-10",
       "low_confidence": false,
       "single_bank": false,
       "banks": [
@@ -34,9 +34,9 @@
       "ticker": "XLK",
       "name": "Technology Select Sector SPDR Fund",
       "short": "Technology",
-      "score": 0.275,
+      "score": 0.265,
       "bucket": "Soft",
-      "as_of": "2026-11-05",
+      "as_of": "2026-11-10",
       "low_confidence": true,
       "single_bank": false,
       "banks": [
@@ -49,9 +49,9 @@
       "ticker": "XLE",
       "name": "Energy Select Sector SPDR Fund",
       "short": "Energy",
-      "score": 0.745,
+      "score": 0.725,
       "bucket": "Crowded",
-      "as_of": "2026-11-05",
+      "as_of": "2026-11-10",
       "low_confidence": false,
       "single_bank": false,
       "banks": [
@@ -64,9 +64,9 @@
       "ticker": "XLV",
       "name": "Health Care Select Sector SPDR Fund",
       "short": "Health Care",
-      "score": 0.56,
+      "score": 0.57,
       "bucket": "Neutral",
-      "as_of": "2026-11-03",
+      "as_of": "2026-11-10",
       "low_confidence": false,
       "single_bank": true,
       "banks": [
@@ -78,9 +78,9 @@
       "ticker": "XLI",
       "name": "Industrial Select Sector SPDR Fund",
       "short": "Industrials",
-      "score": 0.35,
+      "score": 0.27,
       "bucket": "Soft",
-      "as_of": "2026-11-05",
+      "as_of": "2026-11-10",
       "low_confidence": true,
       "single_bank": false,
       "banks": [
@@ -95,7 +95,7 @@
       "short": "Consumer Discretionary",
       "score": 0.385,
       "bucket": "Soft",
-      "as_of": "2026-11-05",
+      "as_of": "2026-11-10",
       "low_confidence": true,
       "single_bank": false,
       "banks": [
@@ -108,9 +108,9 @@
       "ticker": "XLP",
       "name": "Consumer Staples Select Sector SPDR Fund",
       "short": "Consumer Staples",
-      "score": 0.32,
-      "bucket": "Soft",
-      "as_of": "2026-11-03",
+      "score": 0.44,
+      "bucket": "Neutral",
+      "as_of": "2026-11-10",
       "low_confidence": false,
       "single_bank": true,
       "banks": [
@@ -122,9 +122,9 @@
       "ticker": "XLU",
       "name": "Utilities Select Sector SPDR Fund",
       "short": "Utilities",
-      "score": 0.51,
+      "score": 0.53,
       "bucket": "Neutral",
-      "as_of": "2026-11-03",
+      "as_of": "2026-11-10",
       "low_confidence": false,
       "single_bank": true,
       "banks": [
@@ -136,9 +136,9 @@
       "ticker": "XLB",
       "name": "Materials Select Sector SPDR Fund",
       "short": "Materials",
-      "score": 0.59,
+      "score": 0.63,
       "bucket": "Neutral",
-      "as_of": "2026-11-03",
+      "as_of": "2026-11-10",
       "low_confidence": false,
       "single_bank": true,
       "banks": [
@@ -162,9 +162,9 @@
       "ticker": "XLC",
       "name": "Communication Services Select Sector SPDR Fund",
       "short": "Communication Services",
-      "score": 0.31,
+      "score": 0.3,
       "bucket": "Soft",
-      "as_of": "2026-11-03",
+      "as_of": "2026-11-10",
       "low_confidence": false,
       "single_bank": true,
       "banks": [
