@@ -1,11 +1,12 @@
 /**
- * Landing: wires the weekly headline, the filed-print card, the New Today strip, and the example breadth pane.
+ * Landing: wires the weekly headline, the Soft↔Crowded composite tile, the New Today strip, and the example breadth pane.
  * The static HTML already shows the no-read deck, so a failed fetch leaves an honest page.
  */
 import "./theme.js";
 import { mountRailsPanes } from "./rails-pane.js";
-import { NEW_TODAY_FEED, PACK_INDEX, PACK_PRINTS, filedLine, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "./landing-week.js";
+import { NEW_TODAY_FEED, PACK_INDEX, PACK_PRINTS, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "./landing-week.js";
 import { resolveHref } from "./new-today-window.js";
+import { compositeOverall } from "./desk-composite.js";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -79,31 +80,45 @@ function paintNewToday(rows) {
   );
 }
 
-/** The filed-print card: repainted from the newest print so it never trails the Desk. */
-function paintFiled(line) {
-  const card = document.querySelector("[data-filed-card]");
-  if (!card || !line) return;
-  const part = (name) => card.querySelector(`[data-filed="${name}"]`);
+/** Soft↔Crowded tile from the sanitized desk composite. Blank stays blank. */
+function paintComposite(overall) {
+  const card = document.querySelector("[data-composite-card]");
+  if (!card) return;
+  const part = (name) => card.querySelector(`[data-composite="${name}"]`);
   const set = (name, text) => {
     const node = part(name);
-    if (node) node.textContent = text;
+    if (node) node.textContent = text ?? "";
   };
   card.classList.remove("glow-soft", "glow-crowded");
-  if (line.glow) card.classList.add(`glow-${line.glow}`);
-  set("value", line.display);
+  if (!overall || overall.score == null || !overall.bucket) {
+    set("value", "");
+    set("chip", "");
+    set("pctile", "");
+    set("note", "");
+    set("asof", "");
+    part("pin")?.style.setProperty("left", "0%");
+    return;
+  }
+  if (overall.tone === "soft" && overall.points != null && overall.points <= 24) card.classList.add("glow-soft");
+  if (overall.tone === "crowded" && overall.points != null && overall.points >= 90) card.classList.add("glow-crowded");
+  set("value", overall.display);
   const chip = part("chip");
   if (chip) {
-    chip.className = `chip ${line.tone}`;
-    chip.textContent = line.level.charAt(0).toUpperCase() + line.level.slice(1);
+    chip.className = `chip ${overall.tone}`;
+    chip.textContent = overall.bucket;
   }
-  part("pin")?.style.setProperty("left", `${line.points}%`);
-  set("pctile", line.pctile);
-  part("pctile")?.setAttribute("class", `pctile tone-${line.tone}`);
+  part("pin")?.style.setProperty("left", `${overall.points ?? 0}%`);
+  set("pctile", overall.display ? `${overall.display} · ${overall.bucket}` : "");
+  part("pctile")?.setAttribute("class", `pctile tone-${overall.tone}`);
   set(
-    "change",
-    line.delta === null ? "First filed print." : line.delta === 0 ? `Unchanged from the ${line.priorLabel} print.` : `${line.delta > 0 ? "▲" : "▼"} ${Math.abs(line.delta)} pts from the ${line.priorLabel} print.`,
+    "note",
+    overall.noNewInput
+      ? overall.heldFromLabel
+        ? `No new input · held from ${overall.heldFromLabel}`
+        : "No new input"
+      : "",
   );
-  set("asof", `${line.sourceLabel} · as of ${line.asOfLabel}`);
+  set("asof", overall.asOfLabel ? `Desk · as of ${overall.asOfLabel}` : "");
 }
 
 async function run() {
@@ -113,7 +128,7 @@ async function run() {
   const read = weeklyHeadline({ index, prints, today });
   paintMast(read);
   paintWeek(read);
-  paintFiled(filedLine(prints, today));
+  paintComposite(compositeOverall());
   paintNewToday(landingRows(feed?.items ?? []));
 }
 

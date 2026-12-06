@@ -1,8 +1,8 @@
 /**
- * Theme checks, run from check-site.mjs: one token layer (src/tokens.css), the two
- * self-hosted families (Figtree, DM Mono) with their license files, no serif in any
- * font stack, and zero hits for retired theme values in source, page heads and the
- * favicon. Also pins Soft/Crowded/mid contrast for the CSR table and legend.
+ * Theme checks, run from check-site.mjs: one token layer (src/tokens.css), the
+ * self-hosted Figtree face with its license file, no serif in any font stack,
+ * and zero hits for retired theme values in source, page heads and the favicon.
+ * Also pins Soft/Crowded/mid contrast for the CSR table and legend.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -132,19 +132,22 @@ export function checkTheme(assert) {
   }
   assert(!/<text\b/.test(read("public/favicon.svg")), "favicon is outlined, so it needs no font");
 
-  /* Two self-hosted families, each with its license, and no font CDN. */
+  /* One self-hosted family with its license, and no font CDN. */
   const fonts = readdirSync(join(root, "src/fonts")).sort();
-  assert(JSON.stringify(fonts) === JSON.stringify(["LICENSE-dm-mono.txt", "LICENSE-figtree.txt", "dm-mono-400.woff2", "dm-mono-500.woff2", "figtree-latin.woff2"]), `src/fonts ships Figtree and DM Mono only: ${fonts.join(", ")}`);
-  for (const license of ["LICENSE-dm-mono.txt", "LICENSE-figtree.txt"]) assert(read(`src/fonts/${license}`).includes("SIL OPEN FONT LICENSE"), `${license} is the OFL text`);
+  assert(JSON.stringify(fonts) === JSON.stringify(["LICENSE-figtree.txt", "figtree-latin.woff2"]), `src/fonts ships Figtree only: ${fonts.join(", ")}`);
+  assert(read("src/fonts/LICENSE-figtree.txt").includes("SIL OPEN FONT LICENSE"), "LICENSE-figtree.txt is the OFL text");
   const tokens = read("src/tokens.css");
-  assert((tokens.match(/font-display: swap;/g) ?? []).length === 3, "every @font-face swaps");
-  assert(/--font-body: Figtree,/.test(tokens) && /--font-display: Figtree,/.test(tokens) && /--font-mono: "DM Mono",/.test(tokens), "body and display set in Figtree, numbers in DM Mono");
+  assert((tokens.match(/font-display: swap;/g) ?? []).length === 1, "every @font-face swaps");
+  assert(/--font-body: Figtree,/.test(tokens) && /--font-display: Figtree,/.test(tokens) && /--font-mono: Figtree,/.test(tokens), "body, display, and mono stacks are Figtree");
+  assert(!/DM Mono|dm-mono/i.test(tokens), "token layer does not load a second face");
   for (const file of pages) assert(!/<link\b[^>]*href="(https?:)?\/\//i.test(read(file)), `${file} links no off-site stylesheet or font`);
   for (const file of code.filter((f) => f.endsWith(".css"))) assert(!/url\(\s*["']?(https?:)?\/\/|@import\s+url/i.test(read(file)), `${file} loads no off-site font or stylesheet`);
   for (const file of pages) {
     const html = read(file);
     if (!/href="\/src\/(styles|public)\.css"/.test(html)) continue;
     assert(html.includes('<link rel="preload" href="/src/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />'), `${file} preloads Figtree`);
+    /* Private entry pages keep their own head; Live pages drop the second face. */
+    if (!file.startsWith("m4c8q/")) assert(!/dm-mono/i.test(html), `${file} does not preload a second face`);
     assert(html.includes('<meta name="theme-color" content="#f6f7f7" />'), `${file} theme-color is the light page token`);
   }
 

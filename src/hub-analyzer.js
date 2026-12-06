@@ -117,7 +117,7 @@ function drawChart(host, view) {
   const beLeft = Math.min(Math.max(beX - beW / 2, plot.x), plot.x + plot.w - beW);
   root.append(
     svg("rect", { x: beLeft, y: plot.y - 18, width: beW, height: 16, rx: 4, fill: "var(--an-card)", stroke: "var(--an-line)" }),
-    svg("text", { x: beLeft + beW / 2, y: plot.y - 6.5, "text-anchor": "middle", fill: "var(--an-ink)", "font-size": "10", "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace" }, beLabel),
+    svg("text", { x: beLeft + beW / 2, y: plot.y - 6.5, "text-anchor": "middle", fill: "var(--an-ink)", "font-size": "10", "font-family": "Figtree, system-ui, sans-serif" }, beLabel),
   );
 
   root.append(
@@ -137,7 +137,7 @@ function drawChart(host, view) {
   if (spotNow) {
     root.append(
       svg("circle", { cx: spotX, cy: yOf(spotNow.v), r: 3.2, fill: "var(--an-now)", stroke: "var(--an-card)", "stroke-width": "1.5" }),
-      svg("text", { x: spotX + 8, y: yOf(spotNow.v) - 8, fill: "var(--an-ink)", "font-size": "11", "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace" }, `${money(view.spot)} → ${pnlText(spotNow.v)}`),
+      svg("text", { x: spotX + 8, y: yOf(spotNow.v) - 8, fill: "var(--an-ink)", "font-size": "11", "font-family": "Figtree, system-ui, sans-serif" }, `${money(view.spot)} → ${pnlText(spotNow.v)}`),
     );
   }
 
@@ -155,10 +155,10 @@ function drawChart(host, view) {
     [view.maxLoss, pnlText(view.maxLoss)],
   ];
   for (const [value, label] of yTicks) {
-    root.append(svg("text", { x: plot.x - 8, y: yOf(value) + 3.5, "text-anchor": "end", fill: "var(--an-meta)", "font-size": "11", "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace" }, label));
+    root.append(svg("text", { x: plot.x - 8, y: yOf(value) + 3.5, "text-anchor": "end", fill: "var(--an-meta)", "font-size": "11", "font-family": "Figtree, system-ui, sans-serif" }, label));
   }
   for (let s = view.xMin; s <= view.xMax + 0.01; s += view.xStep) {
-    root.append(svg("text", { x: xOf(s), y: plot.y + plot.h + 16, "text-anchor": "middle", fill: "var(--an-meta)", "font-size": "11", "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace" }, money(s, 0)));
+    root.append(svg("text", { x: xOf(s), y: plot.y + plot.h + 16, "text-anchor": "middle", fill: "var(--an-meta)", "font-size": "11", "font-family": "Figtree, system-ui, sans-serif" }, money(s, 0)));
   }
 
   const strikes = [

@@ -159,7 +159,7 @@ npm run svb:close -- --date 2026-11-02 --svb 1.92 --spx 6801.25 --uv-delta 2.10 
 
 `schema.json` is the shape, and `index.json` carries the same routine notes.
 
-Above the cards, a `Data as of` strip names each card's last committed session and how many sessions behind the desk day it is. It reads the committed files only and never stands in a quote for a missing one.
+Above the cards, a `Last Update` line shows the newest committed session across the wall feeds (America/Chicago, e.g. Dec 5, 2026). It reads the committed files only and never stands in a quote for a missing one.
 
 Credit Spread Regime (`src/vault-csr.js`) reads `public/data/vault/credit-spread-regime/csr.json`: FRED ICE BofA US High Yield OAS (`BAMLH0A0HYM2`) and US Corporate OAS (`BAMLC0A0CM`) in bps, the S&P 500 close (`SP500`), and the Cboe VIX close (`VIXCLS`), one column each, on S&P 500 sessions with OAS and VIX carried forward over gaps. `src/csr.js` scores the HY−IG excess spread (or HY alone): EMA 5, then Z against the trailing 252 sessions, percentile rank, 5-session momentum, and regimes Low (Z under −1), Normal, Elevated (1 and up), Stress (2 and up). `src/csr-chart.js` draws the pane on a canvas: per-session regime tint, zone fills, threshold lines, the glowing Z line, roll-over markers (red: Z 2 and up with the spread narrowing; green: Z −2 and down with it widening), and the SPX overlay with its own scale. The statistics panel is the last session. FRED serves the last three years of ICE BofA history, so Z starts one 252-session window after the first print. Refresh with `npm run data:csr`, then `npm run check`; the check recomputes the snapshot from the series and pins the Oct 29, 2026 panel (HY 326 / IG 89 / excess 237 / Z 1.85 Elevated, 95.2%, Risk-off).
 
@@ -222,4 +222,4 @@ If the site is not public yet, a repo admin opens **Settings → Pages → Build
 
 ## Fonts
 
-Figtree (SIL Open Font License) and DM Mono (SIL Open Font License), self-hosted as woff2. License texts are in `src/fonts/`.
+Figtree (SIL Open Font License), self-hosted as woff2. The license text is in `src/fonts/`. Numbers use `font-variant-numeric: tabular-nums` on the same face.

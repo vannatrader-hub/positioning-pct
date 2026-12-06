@@ -30,7 +30,7 @@ function textFiles(dir, out = []) {
 
 /** Built chunks whose every source is in node_modules, by the build manifest. */
 export function run({ assert, root }) {
-  assert(BANNED_NAMES.length === 19 && new Set(BANNED_NAMES).size === 19, `banned list has ${BANNED_NAMES.length} names`);
+  assert(BANNED_NAMES.length === 21 && new Set(BANNED_NAMES).size === 21, `banned list has ${BANNED_NAMES.length} names`);
   assert(PUBLIC_ONLY_NAMES.length === 2, `public-only list has ${PUBLIC_ONLY_NAMES.length} names`);
   for (const name of BANNED_NAMES) {
     assert(bannedName(`a ${name.toUpperCase()} note`) === name && publicBannedName(`a ${name} note`) === name, `banned scan catches ${name}`);

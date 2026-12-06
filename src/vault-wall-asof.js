@@ -1,19 +1,16 @@
 /**
- * Wall status strip: one line per card saying how old its committed data is.
- * Nothing here is a quote. Each line reads the same files the cards read and
- * names the last close or stamp in them.
+ * Wall status strip: a single Last Update from the newest date across the
+ * committed wall data files, shown in America/Chicago as "Dec 5, 2026".
  */
 
 import { onDeskReady } from "./when-mounted.js";
-import { isFamilySurface } from "./family-entry.js";
 
 const BASE = `${import.meta.env?.BASE_URL ?? "/"}data/vault/`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function dayLabel(iso) {
   const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
-  return `${DAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]} ${MONTHS[month - 1]} ${day}`;
+  return `${MONTHS[month - 1]} ${day}, ${year}`;
 }
 
 export function ctTime(stamp) {
@@ -52,56 +49,37 @@ export function freshness(iso, today) {
   return { tone: "stale", text: `${behind} sessions behind` };
 }
 
+/** Collect one YYYY-MM-DD per feed from the same files the wall cards read. */
 export function statusLines(files) {
   const lines = [];
   const { svbLatest, svbSeries, csr, mag7, breadth } = files;
   if (svbLatest && svbSeries) {
     const last = svbSeries.points.at(-1);
-    const family = isFamilySurface();
     lines.push({
       id: "spot-vol-beta",
-      name: family ? "Vol Stress" : "Vol Stress",
+      name: "Vol Stress",
       date: svbLatest.closed ? svbLatest.session : last.date,
-      text: family
-        ? svbLatest.closed
-          ? `Session close ${dayLabel(svbLatest.session)} · gauge and Vol Stress`
-          : `Gauge ${dayLabel(svbLatest.asOf)} ${ctTime(svbLatest.asOf)} · closes through ${dayLabel(last.date)}`
-        : `Closes through ${dayLabel(last.date)}`,
-      note: family ? (svbLatest.live ? "Live gauge" : "Committed gauge, live feed not wired") : "Committed",
     });
   }
   if (csr) {
-    lines.push({ id: "credit-spread-regime", name: "Credit Spread Regime", date: csr.asOf, text: `Daily closes through ${dayLabel(csr.asOf)}`, note: "Committed series" });
+    lines.push({ id: "credit-spread-regime", name: "Credit Spread Regime", date: csr.asOf });
   }
   if (mag7) {
-    const intraday = mag7.lastBar === "intraday";
-    lines.push({
-      id: "mag7",
-      name: "MAG7 Oscillator",
-      date: mag7.asOf.slice(0, 10),
-      text: intraday ? `Last bar ${dayLabel(mag7.asOf)} ${ctTime(mag7.asOf)}, intraday` : `Daily closes through ${dayLabel(mag7.asOf)}`,
-      note: intraday ? "Committed intraday bar, not a live quote" : "Committed series",
-    });
+    lines.push({ id: "mag7", name: "MAG7 Oscillator", date: mag7.asOf.slice(0, 10) });
   }
   if (breadth) {
-    const named = {
-      nysi: "NY Summation",
-      nasi: "Nasdaq Summation",
-      ncfd: "Nasdaq 5-day",
-      ndtw: "Nasdaq-100 20-day",
-      ncfi: "Nasdaq 50-day",
-      ncth: "Nasdaq 200-day",
-      nyhl: "NY Highs − Lows",
-      nyad: "NY Advance − Decline",
-    };
     for (const chart of breadth.charts ?? []) {
-      const name = named[chart.id];
-      if (!name) continue;
       const date = chart.asOf || breadth.asOf;
-      lines.push({ id: chart.id, name, date, text: `Daily closes through ${dayLabel(date)}`, note: "Committed series" });
+      if (date) lines.push({ id: chart.id, name: chart.id, date: date.slice(0, 10) });
     }
   }
   return lines;
+}
+
+/** Newest YYYY-MM-DD across the wall feeds, or "". */
+export function latestUpdateDate(lines) {
+  const dates = lines.map((line) => (typeof line.date === "string" ? line.date.slice(0, 10) : "")).filter(Boolean).sort();
+  return dates.at(-1) ?? "";
 }
 
 async function json(path) {
@@ -117,26 +95,6 @@ function el(tag, className, text) {
   return node;
 }
 
-function cardList() {
-  const cards = [...document.querySelectorAll("article.pchart[id]")].map((card) => [
-    card.id,
-    card.querySelector("h2")?.textContent?.trim() || card.id,
-  ]);
-  return cards.length
-    ? cards
-    : [
-        ["spot-vol-beta", "Vol Stress"],
-        ["credit-spread-regime", "Credit Spread Regime"],
-        ["mag7", "MAG7 Oscillator"],
-        ["nysi", "NY Summation"],
-        ["nasi", "Nasdaq Summation"],
-        ["ncfd", "Nasdaq 5-day"],
-        ["ndtw", "Nasdaq-100 20-day"],
-        ["ncfi", "Nasdaq 50-day"],
-        ["ncth", "Nasdaq 200-day"],
-      ];
-}
-
 async function render(host) {
   const settle = (promise) => promise.then((value) => value, () => null);
   const [svbLatest, svbSeries, csr, mag7, breadth] = await Promise.all([
@@ -147,26 +105,17 @@ async function render(host) {
     settle(json("breadth/index.json")),
   ]);
   const lines = statusLines({ svbLatest, svbSeries, csr, mag7, breadth });
+  const latest = latestUpdateDate(lines);
   const today = centralToday();
-  const list = el("ol", "wall-asof-list");
-  for (const [id, name] of cardList()) {
-    const line = lines.find((item) => item.id === id);
-    const item = el("li");
-    const link = el("a", "wall-asof-item");
-    link.href = `#${id}`;
-    link.append(el("strong", "", name));
-    if (!line) {
-      link.classList.add("is-missing");
-      link.append(el("span", "wall-asof-text", "Data did not load"), el("span", "wall-asof-age", "No reading shown"));
-    } else {
-      const age = freshness(line.date, today);
-      link.classList.add(`is-${age.tone}`);
-      link.append(el("span", "wall-asof-text", line.text), el("span", "wall-asof-age", `${age.text} · ${line.note}`));
-    }
-    item.append(link);
-    list.append(item);
+  host.replaceChildren();
+  if (!latest) {
+    host.append(el("p", "hint", "The wall status did not load. Each card still says how old its own data is."));
+    return;
   }
-  host.replaceChildren(list);
+  const age = freshness(latest, today);
+  const line = el("p", `wall-last-update is-${age.tone}`);
+  line.append(el("span", "wall-last-label", "Last Update:"), el("strong", "", dayLabel(latest)));
+  host.append(line);
 }
 
 if (typeof document !== "undefined") {

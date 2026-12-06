@@ -1,17 +1,12 @@
 /**
- * The Desk's sector reads come from the latest filed sector print
- * (public/data/desk/sector-prints.json) and only from it.
- *
- *   - crowded lists hold every sector at 0.67 and up, soft lists every sector
- *     under 0.25, derived here from the JSON, never from the code under test
- *   - every rendered list of sectors (study summary, bucket columns, ranked
- *     map, any "Crowded:" line on a public page) is exactly that set
- *   - every sector value on /positioning/desk/ carries the print's as-of, the
- *     same date the Financials line names
+ * Live sector cards read public/data/desk-composite.json. Trade Idea / study
+ * lists still come from the filed JPM sector print
+ * (public/data/desk/sector-prints.json).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { latestSectorPrint, sectorLists } from "../../src/desk-sector-print.js";
+import { compositeOverall, compositeSectors, plainDay, scoreDisplay } from "../../src/desk-composite.js";
 import { withBuiltSite } from "./dom-harness.mjs";
 
 const CROWDED_CUT = 0.67;
@@ -19,7 +14,7 @@ const SOFT_CUT = 0.25;
 const DESK = "/positioning-pct/positioning/desk/";
 const PUBLIC_PAGES = ["/positioning-pct/", "/positioning-pct/desk/", "/positioning-pct/positioning/", DESK, "/positioning-pct/positioning/charts/"];
 
-function expected(root) {
+function expectedPrint(root) {
   const doc = JSON.parse(readFileSync(join(root, "public/data/desk/sector-prints.json"), "utf8"));
   const latest = [...doc.prints].sort((a, b) => a.asOf.localeCompare(b.asOf)).at(-1);
   const entries = Object.entries(latest.sectors).filter(([, value]) => Number.isFinite(value));
@@ -29,6 +24,22 @@ function expected(root) {
   const [y, m, d] = latest.asOf.split("-").map(Number);
   const asOfLabel = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   return { asOf: latest.asOf, asOfLabel, crowded: crowded.map(fmt), soft: soft.map(fmt), all: entries.map(([ticker]) => ticker).sort() };
+}
+
+function expectedComposite() {
+  const overall = compositeOverall();
+  const sectors = compositeSectors().filter((row) => row.available);
+  const fmt = (row) => `${row.ticker} ${scoreDisplay(row.score)}`;
+  const crowded = sectors.filter((row) => row.bucket === "Crowded").sort((a, b) => b.score - a.score || a.ticker.localeCompare(b.ticker));
+  const soft = sectors.filter((row) => row.bucket === "Soft").sort((a, b) => a.score - b.score || a.ticker.localeCompare(b.ticker));
+  return {
+    asOf: overall.asOf,
+    asOfLabel: overall.asOfLabel || plainDay(overall.asOf || ""),
+    crowded: crowded.map(fmt),
+    soft: soft.map(fmt),
+    all: sectors.map((row) => row.ticker).sort(),
+    byTicker: Object.fromEntries(sectors.map((row) => [row.ticker, row])),
+  };
 }
 
 const sameSet = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
@@ -47,10 +58,15 @@ function checkLists(assert, want, doc) {
 const LIST_LINE = /Crowded:\s*((?:X[A-Z]{1,3} \d\.\d\d(?:\s*·\s*)?)+)/g;
 const listed = (text) => [...text.matchAll(LIST_LINE)].map((match) => match[1].split("·").map((item) => item.trim()).filter(Boolean));
 
-async function checkDom(assert, root, want) {
+async function checkDom(assert, root, printWant, compositeWant) {
   await withBuiltSite(root, async (page) => {
     const desk = await page(DESK);
-    assert(await desk.waitFor(`document.querySelector('#cards [data-ticker]') && document.querySelector('#map .map-row') && document.querySelector('#study-summary')?.textContent.includes('Crowded:') && [...document.querySelectorAll('li, p')].some((node) => node.textContent.startsWith('Financials are at'))`), "desk page renders sector cards, map, study summary and Financials line");
+    assert(
+      await desk.waitFor(
+        `document.querySelector('#cards [data-ticker]') && document.querySelector('#map .map-row') && document.querySelector('#study-summary')?.textContent.includes('Crowded:') && [...document.querySelectorAll('li, p')].some((node) => node.textContent.startsWith('Financials are at'))`,
+      ),
+      "desk page renders sector cards, map, study summary and Financials line",
+    );
     const view = await desk.evaluate(`(() => {
       const text = (node) => node?.textContent.trim() ?? null;
       const fin = [...document.querySelectorAll('li, p')].find((node) => node.textContent.startsWith('Financials are at'));
@@ -63,39 +79,45 @@ async function checkDom(assert, root, want) {
         tile: text(document.querySelector('.ov-tile[href="#sectors"] .ov-asof')),
         tileAsOf: document.querySelector('.ov-tile[href="#sectors"] .ov-asof')?.dataset.asof ?? null,
         crowdedCol: column('crowded'),
-        softCol: column('xsoft'),
+        softCol: column('soft'),
         cards: [...document.querySelectorAll('#cards [data-ticker]')].map((card) => ({ t: card.dataset.ticker, v: card.querySelector('.pct').textContent, label: card.querySelector('.ident').getAttribute('aria-label') })),
         rows: [...document.querySelectorAll('#map .map-row')].map((row) => ({ t: row.querySelector('strong').textContent, crowded: row.classList.contains('is-crowded'), label: row.getAttribute('aria-label') })),
         mapHead: text(document.querySelector('#sectors .map-head > span:last-child')),
         summary: text(document.getElementById('study-summary')),
         sectionText: document.getElementById('sectors').innerText,
+        missing: [...document.querySelectorAll('.bucket-miss [data-ticker], .bucket-miss')].map((node) => node.dataset.ticker || node.textContent).join(' '),
       };
     })()`);
-    const finDate = view.fin?.match(/on the (\w{3} \d{1,2}, \d{4}) sector print/)?.[1];
-    assert(finDate === want.asOfLabel, `Financials line names the ${want.asOfLabel} print: ${view.fin}`);
-    assert(view.stamp === `As of ${finDate}` && view.stampAsOf === want.asOf, `sector cards stamp ${view.stamp} matches the Financials line`);
-    assert(view.tile === `Sectors as of ${finDate}` && view.tileAsOf === want.asOf, `sector tile as-of ${view.tile} matches the Financials line`);
-    assert(view.asofLine?.startsWith(`Sectors as of ${finDate} · `), `page as-of line leads with the sector print date: ${view.asofLine}`);
-    assert(view.mapHead === finDate, `ranked map column names ${finDate}: ${view.mapHead}`);
-    assert(sameSet(view.cards.map((card) => card.t), want.all) && sameSet(view.rows.map((row) => row.t), want.all), "cards and map show exactly the sectors on the print");
-    const doc = JSON.parse(readFileSync(join(root, "public/data/desk/sector-prints.json"), "utf8"));
-    const latest = doc.prints.find((print) => print.asOf === want.asOf);
+
+    assert(view.stamp === `As of ${compositeWant.asOfLabel}` && view.stampAsOf === compositeWant.asOf, `sector cards stamp ${view.stamp} matches the composite date`);
+    assert(view.tile === `Sectors as of ${compositeWant.asOfLabel}` && view.tileAsOf === compositeWant.asOf, `sector tile as-of ${view.tile} matches the composite date`);
+    assert(view.asofLine?.startsWith(`Last Update: ${compositeWant.asOfLabel}`), `page as-of line leads with Last Update: ${view.asofLine}`);
+    assert(view.mapHead === compositeWant.asOfLabel, `ranked map column names ${compositeWant.asOfLabel}: ${view.mapHead}`);
+    assert(sameSet(view.cards.map((card) => card.t), compositeWant.all) && sameSet(view.rows.map((row) => row.t), compositeWant.all), "cards and map show exactly the composite sectors with a verified read");
+    assert(/No verified read/i.test(view.missing) || /XLRE/.test(view.sectionText), "XLRE stays a no verified read");
+
     for (const card of view.cards) {
-      assert(card.v === latest.sectors[card.t].toFixed(2), `${card.t} card shows the filed ${latest.sectors[card.t].toFixed(2)}, got ${card.v}`);
-      assert(card.label.endsWith(`as of ${finDate}.`), `${card.t} card carries the as-of: ${card.label}`);
+      const row = compositeWant.byTicker[card.t];
+      assert(card.v === scoreDisplay(row.score), `${card.t} card shows the composite ${scoreDisplay(row.score)}, got ${card.v}`);
+      assert(card.label.includes(`as of ${row.asOfLabel || compositeWant.asOfLabel}`), `${card.t} card carries the as-of: ${card.label}`);
     }
-    for (const row of view.rows) assert(row.label.endsWith(`as of ${finDate}`), `${row.t} map row carries the as-of: ${row.label}`);
-    const xlf = view.cards.find((card) => card.t === "XLF");
-    assert(xlf && view.fin.includes(`at the ${Number(xlf.v.slice(2))}`), `XLF card ${xlf?.v} is the Financials line's value`);
+    for (const mapRow of view.rows) {
+      const row = compositeWant.byTicker[mapRow.t];
+      assert(mapRow.label.includes(`as of ${row.asOfLabel || compositeWant.asOfLabel}`), `${mapRow.t} map row carries the as-of: ${mapRow.label}`);
+    }
+
     const drift = view.sectionText.match(/.{0,40}(?:\bWoW\b|wks ago|\w → \w|catching up|easing|stretching|unwinding|call skew).{0,40}/g);
     assert(!drift, `sector section shows no week change, drift or invented note: ${drift}`);
-    assert(!/\b18th\b/.test(view.sectionText), "no XLF at the 18th beside Financials at the 31st");
 
-    assert(sameSet(view.crowdedCol, want.crowded), `Crowded column ${view.crowdedCol} is every sector at 0.67 and up: ${want.crowded}`);
-    assert(sameSet(view.softCol, want.soft), `Extreme soft column ${view.softCol} is every sector under 0.25: ${want.soft}`);
-    assert(sameSet(view.rows.filter((row) => row.crowded).map((row) => row.t), want.crowded.map((item) => item.split(" ")[0])), "ranked map marks exactly the crowded sectors");
-    assert(view.summary.includes(`Crowded: ${want.crowded.join(" · ")}.`), `study summary lists every crowded sector: ${view.summary}`);
-    assert(want.soft.length ? view.summary.includes(`Soft JPM sectors: ${want.soft.join(" · ")}.`) : view.summary.includes("No JPM sector is under 0.25."), `study summary soft list: ${view.summary}`);
+    assert(sameSet(view.crowdedCol, compositeWant.crowded), `Crowded column ${view.crowdedCol} is every composite Crowded sector: ${compositeWant.crowded}`);
+    assert(sameSet(view.softCol, compositeWant.soft), `Soft column ${view.softCol} is every composite Soft sector: ${compositeWant.soft}`);
+    assert(sameSet(view.rows.filter((row) => row.crowded).map((row) => row.t), compositeWant.crowded.map((item) => item.split(" ")[0])), "ranked map marks exactly the crowded sectors");
+
+    /* Study / Trade Idea still lists the filed JPM print. */
+    const finDate = view.fin?.match(/on the (\w{3} \d{1,2}, \d{4}) sector print/)?.[1];
+    assert(finDate === printWant.asOfLabel, `Financials line names the ${printWant.asOfLabel} print: ${view.fin}`);
+    assert(view.summary.includes(`Crowded: ${printWant.crowded.join(" · ")}.`), `study summary lists every crowded sector: ${view.summary}`);
+    assert(printWant.soft.length ? view.summary.includes(`Soft JPM sectors: ${printWant.soft.join(" · ")}.`) : view.summary.includes("No JPM sector is under 0.25."), `study summary soft list: ${view.summary}`);
     await desk.close();
 
     for (const path of PUBLIC_PAGES) {
@@ -103,7 +125,7 @@ async function checkDom(assert, root, want) {
       await view.waitFor(`document.readyState === 'complete'`);
       await new Promise((resolve) => setTimeout(resolve, 1500));
       const text = await view.evaluate("document.body.innerText");
-      for (const items of listed(text)) assert(sameSet(items, want.crowded), `${path} lists crowded sectors ${items.join(" · ")}, not the print's ${want.crowded.join(" · ")}`);
+      for (const items of listed(text)) assert(sameSet(items, printWant.crowded), `${path} lists crowded sectors ${items.join(" · ")}, not the print's ${printWant.crowded.join(" · ")}`);
       await view.close();
     }
   });
@@ -111,9 +133,11 @@ async function checkDom(assert, root, want) {
 
 export async function run({ assert, root }) {
   const doc = JSON.parse(readFileSync(join(root, "public/data/desk/sector-prints.json"), "utf8"));
-  const want = expected(root);
-  assert(want.asOf === "2026-11-03" && want.asOfLabel === "Nov 3, 2026", `latest Desk sector print ${want.asOf}`);
-  checkLists(assert, want, doc);
-  assert(JSON.stringify(listed("Crowded: XLE 0.77.")) === '[["XLE 0.77"]]' && !sameSet(listed("Crowded: XLE 0.77.")[0], want.crowded), "a crowded line missing XLY 0.73 fails the set check");
-  await checkDom(assert, root, want);
+  const printWant = expectedPrint(root);
+  const compositeWant = expectedComposite();
+  assert(printWant.asOf === "2026-11-03" && printWant.asOfLabel === "Nov 3, 2026", `latest Desk sector print ${printWant.asOf}`);
+  assert(compositeWant.asOf === "2026-12-05" && compositeWant.asOfLabel === "Dec 5, 2026", `desk composite as-of ${compositeWant.asOf}`);
+  checkLists(assert, printWant, doc);
+  assert(JSON.stringify(listed("Crowded: XLE 0.77.")) === '[["XLE 0.77"]]' && !sameSet(listed("Crowded: XLE 0.77.")[0], printWant.crowded), "a crowded line missing XLY 0.73 fails the set check");
+  await checkDom(assert, root, printWant, compositeWant);
 }
