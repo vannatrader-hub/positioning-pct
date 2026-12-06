@@ -180,10 +180,21 @@ export function overlapWindowDates(endIso, sessions = OVERLAP_SESSIONS) {
  * Decide whether a committed vs feed mismatch is an accepted tip revision.
  * Returns { action: "match" | "revise", ... } or throws on hard failure.
  */
-export function resolveOverlap({ id, t, old, next, window }) {
+export function resolveOverlap({ id, t, old, next, window, zeroIsGap = false }) {
   if (closeEnough(old, next)) return { action: "match" };
   const delta = Math.abs(Number(old) - Number(next));
   const tol = revisionTolerance(id, old);
+  /*
+   * Daily advance/decline and new-high/low counts: the feed sometimes returns an
+   * exact 0 close for a session it has already served with a real value (seen on
+   * a half-day). Inside the tip window an exact-zero feed value against a
+   * non-zero committed value is a feed gap, not a revision: keep the committed
+   * value and say so, instead of failing the whole refresh. Anything else that
+   * exceeds tolerance still fails.
+   */
+  if (zeroIsGap && window.has(t) && Number(next) === 0 && Number(old) !== 0 && delta > tol) {
+    return { action: "keep", id, t, old: Number(old), new: 0 };
+  }
   if (!window.has(t)) {
     throw new Error(`${id} overlap ${t}: committed ${old} != feed ${next}`);
   }
@@ -194,6 +205,7 @@ export function resolveOverlap({ id, t, old, next, window }) {
 }
 
 export function formatRevisionLog(rev) {
+  if (rev.action === "keep") return `${rev.id} feed gap ${rev.t}: feed ${rev.new} ignored, kept committed ${rev.old}`;
   return `${rev.id} revision ${rev.t}: ${rev.old} → ${rev.new}`;
 }
 
@@ -320,8 +332,11 @@ export function appendCumulative(doc, daily, spxBySession, sessions, asOf) {
       old: committedDaily,
       next: feedDaily,
       window,
+      zeroIsGap: true,
     });
-    if (resolved.action === "revise") {
+    if (resolved.action === "keep") {
+      revisions.push(resolved);
+    } else if (resolved.action === "revise") {
       const adj = Number(feedDaily) - committedDaily;
       for (let j = i; j < bars.length; j += 1) {
         bars[j] = { t: bars[j].t, c: bars[j].c + adj };
