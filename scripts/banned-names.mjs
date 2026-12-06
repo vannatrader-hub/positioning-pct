@@ -19,6 +19,7 @@ const NAMES = [
   "RlpO",
   "V2FsbFN0SmVzdXM=",
   "RGFya3Jvb20=",
+  "U3Vic3RhY2s=",
   "SGFydG5ldHQ=",
   "U3RvY2tDaGFydHM=",
   "VHJhZGluZ1ZpZXc=",
@@ -31,6 +32,7 @@ const NAMES = [
   "Sm9lIEt1bmtsZQ==",
   "VW51c3VhbCBXaGFsZXM=",
   "VGhldGF8VHJhZGVz",
+  "bmV0bGlmeQ==",
 ];
 const PUBLIC_ONLY = ["ZmxvdyBzaG93", "bTRjOHE="];
 

@@ -823,7 +823,7 @@ walk(root);
 const css = readFileSync(join(root, "src/styles.css"), "utf8");
 assert(!css.includes("sparkline"), "stylesheet should not define a sparkline treatment");
 const page = readFileSync(join(root, "src/positioning.js"), "utf8");
-for (const level of ["extreme soft", "soft", "mid", "crowded"]) assert(page.includes(`level: "${level}"`), `sector bucket column ${level}`);
+for (const level of ["Soft", "Neutral", "Crowded"]) assert(page.includes(`level: "${level}"`), `sector bucket column ${level}`);
 for (const source of ["jpm", "ms", "gs", "boa", "desk"]) {
   const sectors = buildReading(source, 7, 4).sectors;
   for (const ticker of CANON) {
@@ -2073,11 +2073,29 @@ const vendorBan = /\bwsj\b|wall street journal|discord|fuzion|\bfzn\b/i;
 function vaultSectorLeak(raw) {
   for (const word of ["usSectors", "soft-crowded/prints.json"]) if (raw.includes(word)) return word;
   const escape = (value) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-  /* The published Desk print's own ticker:value pairs are not a leak; blank them before reading for Vault-only prints. */
+  /* The published Desk print and desk-composite scores are not a leak; blank them before reading for Vault-only prints. */
   let text = raw;
   for (const print of deskSectorDoc.prints) {
     for (const [ticker, value] of Object.entries(print.sectors)) {
       text = text.replace(new RegExp(`"?${ticker}"?\\s*:\\s*0?${escape(value.toFixed(2).slice(1))}(?!\\d)`, "g"), " ");
+    }
+  }
+  for (const [ticker, row] of Object.entries(deskCompositeDoc.sectors ?? {})) {
+    if (typeof row?.score !== "number") continue;
+    const display = row.score.toFixed(2);
+    const short = display.slice(1); /* ".35" form used in minified JSON */
+    text = text.replace(new RegExp(`"?${escape(ticker)}"?\\s*:\\s*0?${escape(short)}(?!\\d)`, "g"), " ");
+    text = text.replace(new RegExp(`(?:score|"score")\\s*:\\s*0?${escape(short)}(?!\\d)`, "g"), " ");
+    text = text.replace(new RegExp(`(?<!\\d)${escape(display)}(?!\\d)`, "g"), " ");
+    text = text.replace(new RegExp(`(?<![\\d.])${escape(short)}(?!\\d)`, "g"), " ");
+  }
+  if (typeof deskCompositeDoc.overall?.score === "number") {
+    const display = deskCompositeDoc.overall.score.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+    const variants = new Set([deskCompositeDoc.overall.score.toFixed(2), deskCompositeDoc.overall.score.toFixed(4), String(deskCompositeDoc.overall.score), display]);
+    for (const value of variants) {
+      const short = value.startsWith("0.") ? value.slice(1) : value;
+      text = text.replace(new RegExp(`(?:score|"score")\\s*:\\s*0?${escape(short)}(?!\\d)`, "g"), " ");
+      text = text.replace(new RegExp(`(?<![\\d.])${escape(short)}(?!\\d)`, "g"), " ");
     }
   }
   for (const print of basisDoc.prints.filter((item) => !DESK_SECTOR_DATES.has(item.asOf))) {
@@ -2095,6 +2113,7 @@ function vaultSectorLeak(raw) {
 const SECTOR_META = Object.fromEntries(SECTORS.map((meta) => [meta.ticker, meta]));
 /* The Desk publishes the latest sector print (public/data/desk/sector-prints.json); earlier sector prints stay in the Vault. */
 const deskSectorDoc = JSON.parse(readFileSync(join(root, "public/data/desk/sector-prints.json"), "utf8"));
+const deskCompositeDoc = JSON.parse(readFileSync(join(root, "public/data/desk-composite.json"), "utf8"));
 const DESK_SECTOR_DATES = new Set(deskSectorDoc.prints.map((print) => print.asOf));
 {
   const latest = [...basisDoc.prints].sort((a, b) => a.asOf.localeCompare(b.asOf)).at(-1);

@@ -6,7 +6,7 @@
  */
 import { bgAlpha, themeColors, zColor } from "./csr.js";
 
-const FONT = '"DM Mono", ui-monospace, monospace';
+const FONT = "Figtree, system-ui, sans-serif";
 const AXIS_RIGHT = 66;
 const AXIS_BOTTOM = 28;
 const MARKER_ROW = 56;

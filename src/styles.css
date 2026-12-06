@@ -1657,6 +1657,40 @@ input[type="range"]::-moz-range-thumb {
 }
 .mon-asof strong { color: var(--ink); font-weight: 750; }
 .sector-bar .sector-asof { margin: 0 0 0.25rem; }
+.sector-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.flag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--p-line);
+  background: var(--p-fill);
+  color: var(--p-meta);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.flag-chip.is-banks { color: var(--p-body); }
+.sector-card-asof { margin: 6px 0 0; font-size: 11px; color: var(--p-meta); }
+.wall-last-update {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+  font-size: 14px;
+  color: var(--p-body);
+  font-variant-numeric: tabular-nums;
+}
+.wall-last-update strong { color: var(--p-ink); font-weight: 650; }
+.wall-last-label { color: var(--p-meta); font-weight: 500; }
+.wall-last-update.is-stale strong { color: var(--gold-ink, var(--p-ink)); }
 .ov-asof { margin: 0.2rem 0 0; font-size: 12px; color: var(--muted); }
 .icard.is-print .mon-row { grid-template-columns: minmax(130px, 180px) minmax(0, 1fr) 52px 96px; }
 .icard.is-print .mon-scale > :last-child { text-align: right; line-height: 1.25; }
@@ -5594,7 +5628,7 @@ a.archive-item-title:hover { text-decoration: underline; }
 .bw-legend-text { font: 400 11px var(--font-mono); }
 .bw-buy-label { font: 500 11px var(--font-mono); letter-spacing: 0.04em; }
 .zone-label {
-  font: 500 10px/1 "DM Mono", ui-monospace, monospace;
+  font: 500 10px/1 Figtree, system-ui, sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   opacity: 1;

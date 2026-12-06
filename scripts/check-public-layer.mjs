@@ -184,10 +184,10 @@ export function checkPublicLayer(assert) {
   }
   assert(read("src/landing.js").includes('import "./theme.js"') && read("src/how-to-read.js").includes('import "./theme.js"'), "public pages wire the shared theme toggle");
 
-  /* On the Desk: one filed print plus two Example cards. Example values never pose as prints. */
+  /* On the Desk: Soft↔Crowded composite tile plus two Example cards. Example values never pose as prints. */
   const cards = landing.match(/<article class="scard[^"]*"[^>]*>/g) ?? [];
-  assert(cards.length === 3 && (landing.match(/<span class="stamp stamp-abs">Example<\/span>/g) ?? []).length === 3, "landing keeps the filed card, two Example cards, and the Example scale specimen");
-  for (const href of ["positioning/desk/#broad", "desk/#market-health", "desk/#ncfi"]) assert(landing.includes(`class="scard-link" href="${href}"`), `landing card opens ${href}`);
+  assert(cards.length === 3 && (landing.match(/<span class="stamp stamp-abs">Example<\/span>/g) ?? []).length === 3, "landing keeps the composite card, two Example cards, and the Example scale specimen");
+  for (const href of ["positioning/desk/#sectors", "desk/#market-health", "desk/#ncfi"]) assert(landing.includes(`class="scard-link" href="${href}"`), `landing card opens ${href}`);
   for (const file of PUBLIC_LAYER) {
     const copy = visibleCopy(read(file));
     assert(!/illustrative|\bsamples?\b|\btheme [ab]\b|\bdesk [ab]\b|sample series/i.test(copy), `${file} copy says Example, not sample or a lettered placeholder`);
@@ -198,15 +198,13 @@ export function checkPublicLayer(assert) {
   for (const card of exampleCards.filter((chunk) => chunk.includes(">Example</span>"))) {
     assert(!/class="blur"|>Last\b|as of/i.test(card), "an Example card shows no print-like latest value or as-of");
   }
-  const filedCard = exampleCards.find((chunk) => chunk.includes("data-filed-card")) ?? "";
-  assert(filedCard && !filedCard.includes(">Example</span>") && PACK_PRINTS === "data/desk/cross-asset-prints.json", "the filed card is real and reads the public desk prints file");
+  const compositeCard = exampleCards.find((chunk) => chunk.includes("data-composite-card")) ?? "";
+  assert(compositeCard && !compositeCard.includes(">Example</span>"), "the Soft↔Crowded tile is the desk composite card");
+  assert(read("src/landing.js").includes("compositeOverall") && read("src/landing.js").includes("desk-composite.js"), "landing paints the Soft↔Crowded tile from desk-composite");
+  assert(existsSync(join(root, "public/data/desk-composite.json")), "desk-composite.json is committed for the Live tile");
   const deskPrints = JSON.parse(read(`public/${PACK_PRINTS}`));
-  const staticValue = filedCard.match(/data-filed="value">([\d.]+)</)?.[1];
-  const staticAsOf = filedCard.match(/data-filed="asof">[^<]*as of ([A-Z][a-z]{2} \d{1,2}, \d{4})</)?.[1];
-  const filedMatch = deskPrints.prints.find((print) => filedLine({ ...deskPrints, prints: [print] }, print.asOf)?.asOfLabel === staticAsOf);
-  assert(filedMatch && (filedMatch.crossAsset[FILED_LINE]).toFixed(2) === staticValue, `static filed card (${staticValue}, ${staticAsOf}) is a filed ${FILED_LINE} print`);
   const nov = filedLine(deskPrints, "2026-12-05");
-  assert(nov.asOf === "2026-11-03" && nov.display === "0.66" && nov.level === "mid" && nov.delta === 0 && nov.priorLabel === "Oct 6, 2026", `filed line reads the Nov 3 print, got ${JSON.stringify(nov)}`);
+  assert(nov.asOf === "2026-11-03" && nov.display === "0.66" && nov.level === "mid" && nov.delta === 0 && nov.priorLabel === "Oct 6, 2026", `filed line helper still reads the Nov 3 print, got ${JSON.stringify(nov)}`);
   assert(filedLine(deskPrints, "2026-10-20").asOf === "2026-10-06" && filedLine(deskPrints, "2026-10-20").delta === null, "a print is not shown before its own date");
   assert(filedLine(deskPrints, "2026-09-01") === null && filedLine(null, "2026-12-05") === null, "no filed print, no card update");
   for (let points = 0; points <= 100; points += 1) {

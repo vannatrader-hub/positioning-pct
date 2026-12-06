@@ -17,7 +17,8 @@
     "pack:build": "node scripts/vault-pack-build.mjs",
     "new-today:pack": "node scripts/new-today-pack.mjs",
     "svb:close": "node scripts/svb-close.mjs",
-    "soft-vol:close": "node scripts/soft-vol-close.mjs"
+    "soft-vol:close": "node scripts/soft-vol-close.mjs",
+    "desk:composite": "node scripts/sanitize-desk-composite.mjs"
   },
   "engines": {
     "node": ">=20"

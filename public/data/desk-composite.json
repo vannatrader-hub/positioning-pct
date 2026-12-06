@@ -1,0 +1,176 @@
+{
+  "schema": "desk-composite-soft-crowded v1",
+  "date": "2026-12-05",
+  "generated_at": "2026-12-05T19:35:16-06:00",
+  "status": "initial baseline",
+  "no_new_input": false,
+  "held_from": null,
+  "bucket_labels": {
+    "Soft": "score < 0.40",
+    "Neutral": "0.40 <= score < 0.67 (methodology 'Fair')",
+    "Crowded": "score >= 0.67"
+  },
+  "overall": {
+    "score": 0.3998,
+    "bucket": "Soft"
+  },
+  "sectors": {
+    "XLF": {
+      "ticker": "XLF",
+      "name": "Financial Select Sector SPDR Fund",
+      "short": "Financials",
+      "score": 0.345,
+      "bucket": "Soft",
+      "as_of": "2026-11-05",
+      "low_confidence": false,
+      "single_bank": false,
+      "banks": [
+        "DB",
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLK": {
+      "ticker": "XLK",
+      "name": "Technology Select Sector SPDR Fund",
+      "short": "Technology",
+      "score": 0.275,
+      "bucket": "Soft",
+      "as_of": "2026-11-05",
+      "low_confidence": true,
+      "single_bank": false,
+      "banks": [
+        "DB",
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLE": {
+      "ticker": "XLE",
+      "name": "Energy Select Sector SPDR Fund",
+      "short": "Energy",
+      "score": 0.745,
+      "bucket": "Crowded",
+      "as_of": "2026-11-05",
+      "low_confidence": false,
+      "single_bank": false,
+      "banks": [
+        "DB",
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLV": {
+      "ticker": "XLV",
+      "name": "Health Care Select Sector SPDR Fund",
+      "short": "Health Care",
+      "score": 0.56,
+      "bucket": "Neutral",
+      "as_of": "2026-11-03",
+      "low_confidence": false,
+      "single_bank": true,
+      "banks": [
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLI": {
+      "ticker": "XLI",
+      "name": "Industrial Select Sector SPDR Fund",
+      "short": "Industrials",
+      "score": 0.35,
+      "bucket": "Soft",
+      "as_of": "2026-11-05",
+      "low_confidence": true,
+      "single_bank": false,
+      "banks": [
+        "DB",
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLY": {
+      "ticker": "XLY",
+      "name": "Consumer Discretionary Select Sector SPDR Fund",
+      "short": "Consumer Discretionary",
+      "score": 0.385,
+      "bucket": "Soft",
+      "as_of": "2026-11-05",
+      "low_confidence": true,
+      "single_bank": false,
+      "banks": [
+        "DB",
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLP": {
+      "ticker": "XLP",
+      "name": "Consumer Staples Select Sector SPDR Fund",
+      "short": "Consumer Staples",
+      "score": 0.32,
+      "bucket": "Soft",
+      "as_of": "2026-11-03",
+      "low_confidence": false,
+      "single_bank": true,
+      "banks": [
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLU": {
+      "ticker": "XLU",
+      "name": "Utilities Select Sector SPDR Fund",
+      "short": "Utilities",
+      "score": 0.51,
+      "bucket": "Neutral",
+      "as_of": "2026-11-03",
+      "low_confidence": false,
+      "single_bank": true,
+      "banks": [
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLB": {
+      "ticker": "XLB",
+      "name": "Materials Select Sector SPDR Fund",
+      "short": "Materials",
+      "score": 0.59,
+      "bucket": "Neutral",
+      "as_of": "2026-11-03",
+      "low_confidence": false,
+      "single_bank": true,
+      "banks": [
+        "JPM"
+      ],
+      "no_verified_read": false
+    },
+    "XLRE": {
+      "ticker": "XLRE",
+      "name": "Real Estate Select Sector SPDR Fund",
+      "short": "Real Estate",
+      "score": null,
+      "bucket": null,
+      "as_of": null,
+      "low_confidence": false,
+      "single_bank": false,
+      "banks": [],
+      "no_verified_read": true
+    },
+    "XLC": {
+      "ticker": "XLC",
+      "name": "Communication Services Select Sector SPDR Fund",
+      "short": "Communication Services",
+      "score": 0.31,
+      "bucket": "Soft",
+      "as_of": "2026-11-03",
+      "low_confidence": false,
+      "single_bank": true,
+      "banks": [
+        "JPM"
+      ],
+      "no_verified_read": false
+    }
+  }
+}

@@ -11,7 +11,6 @@
     <meta name="theme-color" content="#f6f7f7" />
     <link rel="icon" href="%BASE_URL%favicon.svg" />
     <link rel="preload" href="/src/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/src/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin />
     <script>(function(){var h=location.hash.slice(1);if(!h)return;var own=" main mast mast-live hero-h this-week week-meta week-h week-note week-cta new-today nt-h nt-rows on-the-desk desk-h how-to-read rd-h straight-talk pair-h cta-h ";if(own.indexOf(" "+h+" ")<0)location.replace("%BASE_URL%desk/"+location.hash)})();</script>
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/public.css" />
@@ -114,21 +113,21 @@
           </div>
           <div class="samples">
             <div>
-              <a class="scard-link" href="positioning/desk/#broad" aria-label="Open broad equity positioning on the Desk">
-                <article class="scard" data-filed-card>
-                  <span class="src">Bank print</span>
-                  <h3>Broad equity positioning</h3>
-                  <p class="desc">The Equities line of the cross-asset positioning monitor, as a percentile since 2016.</p>
-                  <div class="big"><span data-filed="value">0.66</span><small>percentile</small></div>
-                  <div class="chiprow"><span class="chip mid" data-filed="chip">Mid</span></div>
-                  <div class="scard-meter"><div class="meter"><i></i><i></i><i></i><span class="pin" data-filed="pin" style="left: 66%"></span></div><div class="meter-ends"><span>Soft</span><span>Crowded</span></div></div>
-                  <p class="pctile tone-mid" data-filed="pctile">66th %ile</p>
-                  <p class="foot" data-filed="change">Unchanged from the Oct 6, 2026 print.</p>
-                  <p class="filed-asof" data-filed="asof">J.P. Morgan Flows &amp; Liquidity · as of Nov 3, 2026</p>
+              <a class="scard-link" href="positioning/desk/#sectors" aria-label="Open Soft to Crowded desk composite on the Desk">
+                <article class="scard" data-composite-card>
+                  <span class="src">Desk</span>
+                  <h3>Soft ↔ Crowded</h3>
+                  <p class="desc">Desk composite across the bank reads on the Soft ↔ Crowded scale.</p>
+                  <div class="big"><span data-composite="value"></span><small>score</small></div>
+                  <div class="chiprow"><span class="chip" data-composite="chip"></span></div>
+                  <div class="scard-meter"><div class="meter"><i></i><i></i><i></i><span class="pin" data-composite="pin" style="left: 0%"></span></div><div class="meter-ends"><span>Soft</span><span>Crowded</span></div></div>
+                  <p class="pctile" data-composite="pctile"></p>
+                  <p class="foot" data-composite="note"></p>
+                  <p class="filed-asof" data-composite="asof"></p>
                   <p class="open-live">Open on the Desk <span class="arr" aria-hidden="true">→</span></p>
                 </article>
               </a>
-              <p class="cap"><span class="kicker">Soft ↔ Crowded card · filed print</span>A real print with its own as-of date. Very crowded cards glow red and very soft ones glow green; this one sits mid, so it doesn't glow.</p>
+              <p class="cap"><span class="kicker">Soft ↔ Crowded · Desk composite</span>Overall score and bucket from the sanitized desk composite. Extreme Soft or Crowded cards glow; blank stays blank.</p>
             </div>
             <div>
               <a class="scard-link" href="desk/#market-health" aria-label="Open the Market Health board on the Desk">

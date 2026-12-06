@@ -4,6 +4,7 @@ import softVolLatest from "../public/data/vault/soft-vol/latest.json" with { typ
 import { formatSigned, liveRead } from "./soft-vol.js";
 import { renderStudy } from "./study.js";
 import { latestSectorPrint, sectorLists } from "./desk-sector-print.js";
+import { compositeOverall, compositeSectors } from "./desk-composite.js";
 import { HOUSES, INDICATORS, SECTIONS, leanOf, median, readFiled, readMonitorLine, readMonitorPrint } from "./desk.js";
 import crossAssetPrints from "../public/data/desk/cross-asset-prints.json" with { type: "json" };
 import { crossAssetPrint } from "./basis-prints.js";
@@ -133,37 +134,60 @@ function bar({ pct, caption, ends = ["Soft", "Crowded"], crowded = false, label 
 }
 
 function isCrowdedSector(sector) {
-  return sector.level === "crowded";
+  return String(sector.level ?? "").toLowerCase() === "crowded";
 }
 
 const SECTOR_PRINT = latestSectorPrint();
-/* Only J.P. Morgan files a US sector print; All reads that house by default. */
-const SECTOR_PRINT_SOURCES = new Set(["all", "jpm"]);
+const COMPOSITE = compositeOverall();
+const COMPOSITE_SECTORS = compositeSectors();
 
-/** Sector cards from the latest filed sector print: its values and its as-of, nothing from the weekly series. */
-function sectorReading(sourceId) {
-  const filed = SECTOR_PRINT_SOURCES.has(sourceId);
-  const onPrint = new Map(SECTOR_PRINT.sectors.map((sector) => [sector.ticker, sector]));
+/** Sector cards from the sanitized desk composite. Blank stays blank. */
+function sectorReading() {
+  const byTicker = new Map(COMPOSITE_SECTORS.map((sector) => [sector.ticker, sector]));
   const sectors = {};
   for (const meta of SECTORS) {
-    const print = filed ? onPrint.get(meta.ticker) : null;
-    if (!print) {
-      sectors[meta.ticker] = { ...meta, available: false, points: null, display: "—", unavailable: "Not on the print" };
+    const row = byTicker.get(meta.ticker);
+    if (!row || row.noVerifiedRead || !row.available) {
+      sectors[meta.ticker] = {
+        ...meta,
+        available: false,
+        points: null,
+        display: "—",
+        unavailable: "No verified read",
+        noVerifiedRead: true,
+        lowConfidence: false,
+        singleBank: false,
+        banks: [],
+        asOfLabel: "",
+      };
       continue;
     }
-    const ile = `${ordinal(print.points)} %ile`;
+    const ile = Number.isFinite(row.points) ? `${ordinal(row.points)} %ile` : "";
     sectors[meta.ticker] = {
       ...meta,
       available: true,
-      points: print.points,
-      display: print.display,
-      level: print.level,
-      tone: print.level === "extreme soft" ? "soft" : print.level,
+      points: row.points,
+      display: row.display || "—",
+      level: row.bucket,
+      tone: row.tone,
       ile,
-      caption: `${ile} · ${print.level}`,
+      caption: [ile, row.bucket].filter(Boolean).join(" · "),
+      lowConfidence: row.lowConfidence,
+      singleBank: row.singleBank,
+      banks: row.banks,
+      asOfLabel: row.asOfLabel,
+      noVerifiedRead: false,
     };
   }
-  return { filed, asOf: SECTOR_PRINT.asOf, asOfLabel: SECTOR_PRINT.asOfLabel, sourceLabel: SECTOR_PRINT.sourceLabel, sectors };
+  return {
+    filed: true,
+    asOf: COMPOSITE?.asOf ?? null,
+    asOfLabel: COMPOSITE?.asOfLabel ?? "",
+    sourceLabel: "Desk",
+    noNewInput: Boolean(COMPOSITE?.noNewInput),
+    heldFromLabel: COMPOSITE?.heldFromLabel ?? "",
+    sectors,
+  };
 }
 
 function statusPill(text, tone) {
@@ -174,22 +198,29 @@ function statusPill(text, tone) {
   return status;
 }
 
-/** Four columns on the Soft ↔ Crowded scale, keyed to the level each card's status pill names. */
+/** Three columns on the Soft ↔ Crowded composite scale. */
 export const BUCKETS = [
-  { level: "extreme soft", title: "Extreme soft", range: "under 0.25", tone: "xsoft" },
-  { level: "soft", title: "Soft", range: "0.25 – 0.39", tone: "soft" },
-  { level: "mid", title: "Mid", range: "0.40 – 0.66", tone: "mid" },
-  { level: "crowded", title: "Crowded", range: "0.67 and up", tone: "crowded" },
+  { level: "Soft", title: "Soft", range: "score < 0.40", tone: "soft" },
+  { level: "Neutral", title: "Neutral", range: "0.40 – 0.66", tone: "mid" },
+  { level: "Crowded", title: "Crowded", range: "0.67 and up", tone: "crowded" },
 ];
 
 function missingRow(sector) {
   const row = el("div", "bucket-miss");
   row.dataset.ticker = sector.ticker;
-  row.setAttribute("aria-label", `${sector.ticker} has no reading: ${sector.short} is not on the ${SECTOR_PRINT.asOfLabel} print.`);
+  row.setAttribute("aria-label", `${sector.ticker} has no reading: ${sector.unavailable}.`);
   const id = el("span", "map-id");
   id.append(el("strong", "", sector.ticker), el("span", "", sector.short));
-  row.append(id, statusPill(sector.unavailable, "none"));
+  row.append(id, statusPill(sector.unavailable || "No verified read", "none"));
   return row;
+}
+
+function flagChips(sector) {
+  const wrap = el("p", "sector-flags");
+  if (sector.lowConfidence) wrap.append(el("span", "flag-chip", "Low confidence"));
+  if (sector.singleBank) wrap.append(el("span", "flag-chip", "Single bank"));
+  if (sector.banks?.length) wrap.append(el("span", "flag-chip is-banks", sector.banks.join(" · ")));
+  return wrap.childNodes.length ? wrap : null;
 }
 
 function sectorCard(sector, selected) {
@@ -204,9 +235,10 @@ function sectorCard(sector, selected) {
   ident.type = "button";
   ident.title = sector.name;
   ident.setAttribute("aria-pressed", selected ? "true" : "false");
+  const asOf = sector.asOfLabel || COMPOSITE?.asOfLabel || "";
   ident.setAttribute(
     "aria-label",
-    `${sector.ticker}, ${sector.name}, ${sector.display} positioning percentile, ${sector.level}, as of ${SECTOR_PRINT.asOfLabel}.`,
+    `${sector.ticker}, ${sector.name}, score ${sector.display}, ${sector.level}${asOf ? `, as of ${asOf}` : ""}.`,
   );
   const names = el("span");
   names.append(el("span", "ticker", sector.ticker), el("span", "fund", sector.short));
@@ -218,9 +250,10 @@ function sectorCard(sector, selected) {
   const figure = el("div", "figure");
   figure.append(
     el("p", "pct", sector.display),
-    el("p", "pct-kicker", "positioning percentile"),
+    el("p", "pct-kicker", "composite score"),
     statusPill(sector.level, sector.tone),
   );
+  const flags = flagChips(sector);
   body.append(
     figure,
     bar({
@@ -230,6 +263,8 @@ function sectorCard(sector, selected) {
       label: `${sector.ticker}, ${sector.caption}. Soft on the left, crowded on the right.`,
     }),
   );
+  if (flags) body.append(flags);
+  if (sector.asOfLabel) body.append(el("p", "mon-asof sector-card-asof", `As of ${sector.asOfLabel}`));
   body.addEventListener("click", () => feature(sector.ticker));
 
   card.append(top, body);
@@ -277,7 +312,7 @@ function mapRow(sector) {
   button.append(id, barCell, stat);
   button.setAttribute(
     "aria-label",
-    `${sector.ticker} ${sector.short}, ${sector.ile}, ${sector.level}, as of ${SECTOR_PRINT.asOfLabel}`,
+    `${sector.ticker} ${sector.short}, ${sector.ile}, ${sector.level}${sector.asOfLabel ? `, as of ${sector.asOfLabel}` : ""}`,
   );
   return button;
 }
@@ -717,19 +752,25 @@ function featuredTicker(reading) {
 
 function renderSectors(body, reading, reads, count) {
   const bar = el("div", "sector-bar");
-  const stamp = el("p", "mon-asof sector-asof", `As of ${reading.asOfLabel}`);
+  const stamp = el("p", "mon-asof sector-asof", reading.asOfLabel ? `As of ${reading.asOfLabel}` : "");
   stamp.id = "sector-asof";
-  stamp.dataset.asof = reading.asOf;
-  const label = SOURCES.find((source) => source.id === state.source)?.label ?? state.source;
+  if (reading.asOf) stamp.dataset.asof = reading.asOf;
   const note = el(
     "p",
     "hint sector-source",
-    reading.filed
-      ? `Sector cards read the latest filed ${reading.sourceLabel} US sector print, grouped by where each sits on the Soft ↔ Crowded scale. The large number is the positioning percentile on that print.`
-      : `No ${label} US sector print is filed. Sector cards read the ${reading.sourceLabel} print; pick All or JPM to see them.`,
+    "Sector cards read the Desk Soft ↔ Crowded composite. The large number is the composite score; chips mark low confidence, a single bank, and contributing bank labels.",
   );
   note.id = "cards-blurb";
   bar.append(stamp, note);
+  if (reading.noNewInput) {
+    bar.append(
+      el(
+        "p",
+        "hint sector-held",
+        reading.heldFromLabel ? `No new input · held from ${reading.heldFromLabel}` : "No new input",
+      ),
+    );
+  }
   body.replaceChildren(bar);
 
   const printed = CANON.filter((ticker) => reading.sectors[ticker].available);
@@ -748,7 +789,7 @@ function renderSectors(body, reading, reads, count) {
     body.append(cards);
     if (missing.length) {
       const unprinted = el("div", "bucket-missing");
-      unprinted.append(el("span", "bucket-missing-label", "No print"), ...missing.map((ticker) => missingRow(reading.sectors[ticker])));
+      unprinted.append(el("span", "bucket-missing-label", "No verified read"), ...missing.map((ticker) => missingRow(reading.sectors[ticker])));
       body.append(unprinted);
     }
   }
@@ -869,8 +910,10 @@ function paint() {
   );
   const gaugeVisible = showAll || state.source === "desk";
 
-  document.getElementById("asof-line").textContent =
-    `Sectors as of ${SECTOR_PRINT.asOfLabel} · Vol gauge week of ${reading.weekLabel} · ${showAll ? "All sources" : reading.sourceLabel}`;
+  const sectorPrint = sectorReading();
+  document.getElementById("asof-line").textContent = sectorPrint.asOfLabel
+    ? `Last Update: ${sectorPrint.asOfLabel}${sectorPrint.noNewInput ? (sectorPrint.heldFromLabel ? ` · No new input · held from ${sectorPrint.heldFromLabel}` : " · No new input") : ""} · ${showAll ? "All sources" : reading.sourceLabel}`
+    : `Vol gauge week of ${reading.weekLabel} · ${showAll ? "All sources" : reading.sourceLabel}`;
   document.getElementById("history-date").textContent = reading.weekLabel;
 
   const range = document.getElementById("week");
@@ -884,7 +927,6 @@ function paint() {
     button.tabIndex = on ? 0 : -1;
   }
 
-  const sectorPrint = sectorReading(state.source);
   const printedSectors = CANON.filter((ticker) => sectorPrint.sectors[ticker].available);
   const sectorPcts = printedSectors.map((ticker) => sectorPrint.sectors[ticker].points);
   const tiles = [];
