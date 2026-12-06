@@ -2962,6 +2962,22 @@ console.log("ok");`,
   const cumNext = appendCumulative(cumDoc, cumDaily, cumSpx, cumSessions, "2026-11-16");
   assert(cumNext.bars.at(-1).c === 1098 && cumNext.revisions[0]?.old === -299 && cumNext.revisions[0]?.new === -302, "NYHL tip daily revision -299 → -302 is accepted and cascaded");
 
+  {
+    /* Feed gap: an exact-zero daily from the feed inside the tip window keeps the committed value; non-zero oversize still fails. */
+    const gapDaily = cumDaily.map((bar) => (bar.t === "2026-11-13" ? { t: bar.t, c: 0 } : bar));
+    const gapNext = appendCumulative(cumDoc, gapDaily, cumSpx, cumSessions, "2026-11-16");
+    const gapKept = gapNext.revisions.find((rev) => rev.action === "keep");
+    assert(gapKept?.t === "2026-11-13" && gapKept.old === 100 && gapKept.new === 0, "an exact-zero feed daily inside the tip window is kept as committed and logged as a feed gap");
+    assert(gapNext.bars.map((bar) => bar.c).join() === cumNext.bars.map((bar) => bar.c).join(), "feed gap leaves every committed level and later revision unchanged");
+    let bigFailed = false;
+    try {
+      appendCumulative(cumDoc, cumDaily.map((bar) => (bar.t === "2026-11-13" ? { t: bar.t, c: 9999 } : bar)), cumSpx, cumSessions, "2026-11-16");
+    } catch {
+      bigFailed = true;
+    }
+    assert(bigFailed, "a non-zero oversize feed revision still aborts");
+  }
+
   const breadthDir = join(root, "public/data/vault/breadth");
   const scratch = mkdtempSync(join(tmpdir(), "breadth-atomic-"));
   try {
