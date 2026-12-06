@@ -14,9 +14,17 @@ export function plainDay(iso) {
   return `${MONTHS[month - 1]} ${day}, ${year}`;
 }
 
+/** Half-up rounding on the decimal value (0.615 → 0.62), not toFixed's binary rounding. */
+export function roundHalfUp(value, places = 2) {
+  const sign = value < 0 ? -1 : 1;
+  const shifted = Math.round(Number(`${Math.abs(value)}e${places}`));
+  return sign * Number(`${shifted}e-${places}`);
+}
+
+/** Composite score for display: always 2 decimals. Raw values stay in the JSON. */
 export function scoreDisplay(score) {
   if (typeof score !== "number" || !Number.isFinite(score)) return "";
-  return score.toFixed(2);
+  return roundHalfUp(score, 2).toFixed(2);
 }
 
 export function bucketTone(bucket) {
