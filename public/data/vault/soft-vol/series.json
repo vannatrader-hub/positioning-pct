@@ -19,6 +19,236 @@
       "softVol": 7.6,
       "bucket": "Stretched",
       "origin": "seed"
+    },
+    {
+      "date": "2026-11-02",
+      "vix": 21.15,
+      "hv20": 11.52,
+      "spx": 7541.4,
+      "softVol": 9.6,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-03",
+      "vix": 20.83,
+      "hv20": 11.37,
+      "spx": 7568.92,
+      "softVol": 9.5,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-04",
+      "vix": 16.61,
+      "hv20": 12.92,
+      "spx": 7688.62,
+      "softVol": 3.7,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-05",
+      "vix": 28.18,
+      "hv20": 20.22,
+      "spx": 7353.73,
+      "softVol": 8,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-06",
+      "vix": 25.64,
+      "hv20": 20.08,
+      "spx": 7376.86,
+      "softVol": 5.6,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-09",
+      "vix": 19.92,
+      "hv20": 22.11,
+      "spx": 7549.94,
+      "softVol": -2.2,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-10",
+      "vix": 19.46,
+      "hv20": 22.12,
+      "spx": 7520.93,
+      "softVol": -2.7,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-11",
+      "vix": 17.49,
+      "hv20": 22.43,
+      "spx": 7619.38,
+      "softVol": -4.9,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-12",
+      "vix": 18.7,
+      "hv20": 22.4,
+      "spx": 7592.4,
+      "softVol": -3.7,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-13",
+      "vix": 19.3,
+      "hv20": 22.13,
+      "spx": 7561.67,
+      "softVol": -2.8,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-16",
+      "vix": 22.91,
+      "hv20": 23.01,
+      "spx": 7416.59,
+      "softVol": -0.1,
+      "bucket": "Fair",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-17",
+      "vix": 25.46,
+      "hv20": 23.13,
+      "spx": 7340.53,
+      "softVol": 2.3,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-18",
+      "vix": 24.56,
+      "hv20": 22.93,
+      "spx": 7323.63,
+      "softVol": 1.6,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-19",
+      "vix": 28.44,
+      "hv20": 23.55,
+      "spx": 7175.83,
+      "softVol": 4.9,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-20",
+      "vix": 35.89,
+      "hv20": 26.53,
+      "spx": 6910.39,
+      "softVol": 9.4,
+      "bucket": "Stretched",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-23",
+      "vix": 26.62,
+      "hv20": 31.96,
+      "spx": 7237.17,
+      "softVol": -5.3,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-24",
+      "vix": 26.36,
+      "hv20": 31.79,
+      "spx": 7201.09,
+      "softVol": -5.4,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-25",
+      "vix": 28.29,
+      "hv20": 31.71,
+      "spx": 7182.78,
+      "softVol": -3.4,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-27",
+      "vix": 23.81,
+      "hv20": 32.47,
+      "spx": 7297.49,
+      "softVol": -8.7,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-11-30",
+      "vix": 21.96,
+      "hv20": 32.09,
+      "spx": 7344.73,
+      "softVol": -10.1,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-12-01",
+      "vix": 19.26,
+      "hv20": 32.23,
+      "spx": 7404.2,
+      "softVol": -13,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-12-02",
+      "vix": 18.38,
+      "hv20": 32.19,
+      "spx": 7401.26,
+      "softVol": -13.8,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-12-03",
+      "vix": 18.46,
+      "hv20": 31.58,
+      "spx": 7405.98,
+      "softVol": -13.1,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-05T20:05:14-06:00"
     }
   ]
 }
