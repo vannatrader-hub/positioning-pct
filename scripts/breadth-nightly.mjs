@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertFeedFresh, commitBreadthWrites, formatBreadthBody } from "./pull-breadth.mjs";
+import { normalizeBreadthFeed } from "./breadth-feed.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "public/data/vault/breadth");
@@ -27,6 +28,15 @@ function run(script) {
   if (result.status !== 0) {
     process.exit(result.status ?? 1);
   }
+}
+
+{
+  const feedCheck = normalizeBreadthFeed(process.env.BREADTH_FEED);
+  if (feedCheck.error) {
+    console.error(feedCheck.error);
+    process.exit(1);
+  }
+  process.env.BREADTH_FEED = feedCheck.value;
 }
 
 if (!process.env.BREADTH_FEED) {
