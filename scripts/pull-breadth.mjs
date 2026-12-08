@@ -192,7 +192,13 @@ export function resolveOverlap({ id, t, old, next, window, zeroIsGap = false }) 
    * value and say so, instead of failing the whole refresh. Anything else that
    * exceeds tolerance still fails.
    */
-  if (zeroIsGap && window.has(t) && Number(next) === 0 && Number(old) !== 0 && delta > tol) {
+  /*
+   * The gap is a property of the feed bar, not of how recent it is: once the
+   * date ages out of the tip window the same 0 would otherwise hard-fail as an
+   * older-drift overlap. Keep committed for NYAD/NYHL exact-zero gaps anywhere
+   * in the compared history. Never rewrite the committed level.
+   */
+  if (zeroIsGap && Number(next) === 0 && Number(old) !== 0 && delta > tol) {
     return { action: "keep", id, t, old: Number(old), new: 0 };
   }
   if (!window.has(t)) {

@@ -2896,6 +2896,7 @@ console.log("ok");`,
     appendCumulative,
     appendLevel,
     formatRevisionLog,
+    overlapWindowDates,
     prepareBreadthWrites,
     commitBreadthWrites,
   } = await import(pathToFileURL(join(root, "scripts/pull-breadth.mjs")).href);
@@ -3022,6 +3023,64 @@ console.log("ok");`,
       bigFailed = true;
     }
     assert(bigFailed, "a non-zero oversize feed revision still aborts");
+  }
+
+  {
+    /* Same feed gap after it ages out of the 5-session tip window: still keep committed, no cascade. */
+    const agedDoc = {
+      id: "nyad",
+      asOf: "2026-12-04",
+      bars: [
+        { t: "2026-11-20", c: 1000 },
+        { t: "2026-11-23", c: 1100 },
+        { t: "2026-11-24", c: 1200 },
+        { t: "2026-11-25", c: 1300 },
+        { t: "2026-11-27", c: 2772 },
+        { t: "2026-11-30", c: 2872 },
+        { t: "2026-12-01", c: 2972 },
+        { t: "2026-12-02", c: 3072 },
+        { t: "2026-12-03", c: 3172 },
+        { t: "2026-12-04", c: 3272 },
+      ],
+      spx: [
+        { t: "2026-11-20", c: 7000 },
+        { t: "2026-11-23", c: 7010 },
+        { t: "2026-11-24", c: 7020 },
+        { t: "2026-11-25", c: 7030 },
+        { t: "2026-11-27", c: 7040 },
+        { t: "2026-11-30", c: 7050 },
+        { t: "2026-12-01", c: 7060 },
+        { t: "2026-12-02", c: 7070 },
+        { t: "2026-12-03", c: 7080 },
+        { t: "2026-12-04", c: 7090 },
+      ],
+    };
+    const agedDaily = [
+      { t: "2026-11-23", c: 100 },
+      { t: "2026-11-24", c: 100 },
+      { t: "2026-11-25", c: 100 },
+      { t: "2026-11-27", c: 0 },
+      { t: "2026-11-30", c: 100 },
+      { t: "2026-12-01", c: 100 },
+      { t: "2026-12-02", c: 100 },
+      { t: "2026-12-03", c: 100 },
+      { t: "2026-12-04", c: 100 },
+    ];
+    const agedWindow = overlapWindowDates("2026-12-04");
+    assert(!agedWindow.has("2026-11-27"), "Nov 27 is outside the 5-session tip window ending Dec 4");
+    const agedSessions = new Set(agedDoc.bars.map((bar) => bar.t));
+    const agedSpx = new Map(agedDoc.spx.map((bar) => [bar.t, bar.c]));
+    const agedNext = appendCumulative(agedDoc, agedDaily, agedSpx, agedSessions, "2026-12-04");
+    const agedKept = agedNext.revisions.find((rev) => rev.action === "keep");
+    assert(agedKept?.t === "2026-11-27" && agedKept.old === 1472 && agedKept.new === 0, "an exact-zero NYAD feed daily older than the tip window is kept as committed");
+    assert(agedNext.bars.map((bar) => bar.c).join() === agedDoc.bars.map((bar) => bar.c).join(), "an older feed gap does not shift later NYAD levels");
+    let agedBig = false;
+    try {
+      appendCumulative(agedDoc, agedDaily.map((bar) => (bar.t === "2026-11-27" ? { t: bar.t, c: 9999 } : bar)), agedSpx, agedSessions, "2026-12-04");
+    } catch {
+      agedBig = true;
+    }
+    assert(agedBig, "a non-zero oversized NYAD revision older than the tip window still aborts");
   }
 
   const breadthDir = join(root, "public/data/vault/breadth");
