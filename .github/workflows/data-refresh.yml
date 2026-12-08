@@ -52,6 +52,12 @@ jobs:
             npm run breadth:nightly
           fi
 
+      # Mag 7 row on the Dashboard Market Health board and the Vault wall.
+      # A quote-feed hiccup keeps the committed closes rather than failing the run.
+      - name: MAG7 Oscillator
+        continue-on-error: true
+        run: node scripts/vault-mag7-seed.mjs
+
       - name: Check
         run: npm run check
 
@@ -65,7 +71,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/vault/credit-spread-regime public/data/vault/soft-vol public/data/vault/breadth
+          git add public/data/vault/credit-spread-regime public/data/vault/soft-vol public/data/vault/breadth public/data/vault/mag7
           if git diff --cached --quiet; then
             echo "No data changes to commit"
             echo "pushed=false" >> "$GITHUB_OUTPUT"

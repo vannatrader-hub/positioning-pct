@@ -1,0 +1,30 @@
+{
+  "sku": "desk-brief",
+  "house": "Desk",
+  "title": "Desk positioning is Soft with 30.1 pts of cushion to Crowded. Credit is still in STRESS.",
+  "asOf": "2026-12-05",
+  "publishedAt": "2026-12-08T01:46:39-06:00",
+  "inputsAsOf": {
+    "composite": "2026-12-05",
+    "credit": "2026-12-04",
+    "softVol": "2026-12-03",
+    "breadth": "2026-12-07"
+  },
+  "lede": "The Desk Composite reads 0.37 Soft on the live Dec 5 file (stored 0.3695) and is Stretching. That leaves 30.1 pts of cushion before the 0.67 Crowded line. On Nov 2, the composite was 0.73 Crowded with no cushion left. Energy is the only crowded sector, and credit is still STRESS as of Dec 4: high yield 355 bp, investment grade 94 bp, z 2.45.",
+  "whatChanged": [
+    "Overall went from Crowded to Soft and is Stretching. On Nov 2: 0.73 Crowded (stored 0.7287). Since then: 0.58 Neutral on Nov 9 (Unwinding), 0.40 Soft on Nov 30 (0.3998, Stretching), and 0.37 Soft on the live Dec 5 file (0.3695, Stretching).",
+    "The cushion to the 0.67 Crowded line went from 0 pts on Nov 2 (composite already Crowded at 0.73) to 30.1 pts on the live Dec 5 file.",
+    "The sector board moved toward Soft. Now Energy is the only crowded sector (0.73), and Technology is 0.27 Soft. The board uses JPM's Nov 10 print and a second bank's Nov 5 sector board, and it has been unchanged since Nov 16.",
+    "Credit is still STRESS. As of Dec 4: high yield 355 bp, investment grade 94 bp, z 2.45. High yield was 348 bp on Dec 3 and 344 bp on Oct 30.",
+    "Vol is calm on the desk gauge, but that reading is dated. Soft Vol as of Dec 3 was -13.1, in the Soft Vol bucket, with VIX at 18.46 against 31.58 realized. No Soft Vol close is filed for Dec 4 or Dec 7. Breadth as of Dec 7: NYSI -432.08 and NASI -648.40, both still below zero and up from Nov 24 (NYSI -617.90, NASI -856.18)."
+  ],
+  "report": [
+    "Positioning. The Desk Composite overall is 0.37 Soft (stored 0.3695, live file dated Dec 5) and is Stretching, meaning it is moving further from the middle and deeper into Soft. It blends 15 bank inputs from 7 banks, and the banks disagree: GS sentiment 0.76 (as of Dec 4) against GS systematic macro 0.05 (Dec 4), JPM CTA 0.19 (Nov 30) and Nomura systematic 0.04 (Dec 1). The composite flags mixed signals, with medium confidence.",
+    "Cushion. Cushion to Crowded is 30.1 pts: the 0.67 Crowded line minus 0.3695 (live Dec 5). On Nov 2, the composite was 0.73 Crowded, so the cushion was 0 pts.",
+    "Sector board (live Dec 5 file). Soft: Technology 0.27, Industrials 0.27, Communication Services 0.30, Financials 0.37, Consumer Discretionary 0.39. Neutral: Staples 0.44, Utilities 0.53, Health Care 0.57, Materials 0.63. Crowded: Energy 0.73. Real Estate is unprinted.",
+    "Where the banks disagree. Consumer Discretionary: JPM 0.73 Crowded (Nov 10) vs a second bank 0.04 Soft (Nov 5). Technology: JPM 0.46 Neutral (Nov 10) vs a second bank 0.07 Soft (Nov 5). Industrials: JPM 0.43 Neutral (Nov 10) vs a second bank 0.11 Soft (Nov 5). Both banks agree on Energy: JPM 0.73 (Nov 10) and a second bank 0.72 (Nov 5), both Crowded.",
+    "Credit. As of Dec 4: high yield 355 bp (348 bp on Dec 3), investment grade 94 bp (93 bp on Dec 3), excess 261 bp. z is 2.45, which is STRESS.",
+    "Vol. Soft Vol as of Dec 3 was -13.1, Soft Vol bucket. VIX closed at 18.46 against 31.58 realized. No Soft Vol close is filed for Dec 4 or Dec 7. VIX was 21.67 on Dec 4.",
+    "Breadth. As of Dec 7: NYSI -432.08 (Dec 4: -433.13) and NASI -648.40 (Dec 4: -654.84). Both are still below zero and up from Nov 24 (NYSI -617.90, NASI -856.18)."
+  ]
+}

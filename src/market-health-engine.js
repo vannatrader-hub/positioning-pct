@@ -22,7 +22,9 @@ import { isoWeek, isoWeekRange } from "./iso-week.js";
 import { buildOscillator } from "./mag7-osc.js";
 
 export const MARKET_HEALTH_YEAR = 2026;
+/** The filed W29–W44 board. The live board rolls: the latest MARKET_HEALTH_SPAN weeks through the newest committed print. */
 export const MARKET_HEALTH_WEEKS = [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44];
+export const MARKET_HEALTH_SPAN = 16;
 
 export const MARKET_HEALTH_STATES = {
   soft: { state: "soft", name: "Soft", voice: "Buy index / possible bottom" },
@@ -143,6 +145,36 @@ function priorWeekKey(key) {
   const [year, month, day] = start.split("-").map(Number);
   const prev = new Date(Date.UTC(year, month - 1, day - 1));
   return isoWeek(prev.toISOString().slice(0, 10));
+}
+
+function weekNumber(key) {
+  return Number(key.slice(-2));
+}
+
+/** The newest session date across the live vault rows. Proxies and Demo never move the board. */
+export function marketHealthAsOf(docs = {}) {
+  const dates = [];
+  const push = (value) => {
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) dates.push(value.slice(0, 10));
+  };
+  const csrDates = docs.csr?.series?.t;
+  if (Array.isArray(csrDates)) push(csrDates.at(-1));
+  for (const id of ["nysi", "nasi", "ncfd", "ndtw", "ncfi", "ncth", "nyad", "nyhl", "spx"]) push(docs[id]?.bars?.at(-1)?.t);
+  push(docs.svbSeries?.points?.at(-1)?.date);
+  push(docs.svbLatest?.session);
+  push(docs.mag7?.dates?.at(-1));
+  return dates.length ? dates.sort().at(-1) : null;
+}
+
+/**
+ * ISO week keys for the board: the `span` weeks ending at the week of `asOf`,
+ * oldest first. Without a date the board stays on the filed W29–W44.
+ */
+export function marketHealthWeekKeys(asOf, span = MARKET_HEALTH_SPAN) {
+  if (!asOf) return MARKET_HEALTH_WEEKS.map(marketHealthWeekKey);
+  const keys = [isoWeek(asOf)];
+  while (keys.length < span) keys.unshift(priorWeekKey(keys[0]));
+  return keys;
 }
 
 function indexByWeek(dates) {
@@ -519,7 +551,9 @@ function demoCell(label, week) {
  * and the breadth files. Missing files leave that row empty. Proxies and the
  * Put/Call Demo row do not depend on those files.
  */
-export function buildMarketHealth(docs = {}) {
+export function buildMarketHealth(docs = {}, options = {}) {
+  const asOf = marketHealthAsOf(docs);
+  const keys = options.weeks ? options.weeks.map(marketHealthWeekKey) : marketHealthWeekKeys(asOf);
   const credit = creditWeeks(docs.csr);
   const svb = svbWeeks(docs.svbSeries, docs.svbLatest);
   const mag7 = mag7Weeks(docs.mag7);
@@ -534,8 +568,8 @@ export function buildMarketHealth(docs = {}) {
   const spx = spxWeeks(docs.spx);
 
   const rows = MARKET_HEALTH_ROWS.map((row) => {
-    const cells = MARKET_HEALTH_WEEKS.map((week) => {
-      const key = marketHealthWeekKey(week);
+    const cells = keys.map((key) => {
+      const week = weekNumber(key);
       if (row.id === "global-fund") return globalFundCell(row.label, week, key);
       if (row.id === "sharpies") return sharpiesCell(row.label, week, key);
       if (row.id === "naaim") return naaimCell(row.label, week, key);
@@ -601,5 +635,5 @@ export function buildMarketHealth(docs = {}) {
     return { ...row, cells };
   });
 
-  return { weeks: MARKET_HEALTH_WEEKS, rows };
+  return { weeks: keys.map(weekNumber), keys, asOf, rows };
 }

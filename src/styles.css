@@ -4565,22 +4565,6 @@ a.archive-item-title:hover { text-decoration: underline; }
   color: var(--muted);
 }
 
-.svb-formula {
-  margin: 8px 0 0;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.svb-inputs {
-  margin: 2px 0 0;
-  font-size: 12.5px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .svb-desk .status { margin-top: 10px; }
 
 .svb-agree,
@@ -7282,4 +7266,98 @@ a.nt-row:hover .nt-arrow { background: var(--ink); color: var(--p-on-ink); }
 
 @media (max-width: 720px) {
   .flow-show-grid { grid-template-columns: 1fr; }
+}
+
+/* Desk brief narrative: the Desk Writer's Live copy, one quiet card (src/desk-narrative.js). */
+.dnar {
+  margin: 28px 0;
+  padding: 22px 24px 18px;
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  border-radius: var(--r-card-dense, 14px);
+  max-width: 100%;
+}
+.dnar-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.dnar-pill { font-size: 12px; }
+.dnar-eye {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--p-meta);
+  font-variant-numeric: tabular-nums;
+}
+.dnar-title {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--p-ink);
+  max-width: 46ch;
+}
+.dnar-lede {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--p-body);
+  max-width: 78ch;
+}
+.dnar-folds {
+  margin-top: 14px;
+  border-top: 1px solid var(--p-line);
+}
+.dnar-fold { border-bottom: 1px solid var(--p-line); }
+.dnar-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--p-ink);
+}
+.dnar-sum::-webkit-details-marker { display: none; }
+.dnar-sum:focus-visible { outline: 2px solid var(--p-ink); outline-offset: 2px; border-radius: 4px; }
+.dnar-chev {
+  width: 8px;
+  height: 8px;
+  border-right: 1.6px solid var(--p-meta);
+  border-bottom: 1.6px solid var(--p-meta);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s ease;
+}
+.dnar-fold[open] .dnar-chev { transform: rotate(-135deg) translateY(-1px); }
+.dnar-list,
+.dnar-report {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--p-body);
+  max-width: 82ch;
+  font-variant-numeric: tabular-nums;
+}
+.dnar-list { padding-left: 18px; }
+.dnar-list li + li { margin-top: 6px; }
+.dnar-report p { margin: 0; }
+.dnar-report p + p { margin-top: 8px; }
+.dnar-kw { color: var(--p-ink); font-weight: 650; }
+.dnar-inputs {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--p-meta);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .dnar { padding: 18px 16px 14px; margin: 22px 0; }
+  .dnar-lede { font-size: 14.5px; }
 }

@@ -19,17 +19,10 @@ const DIAL_GOLD = "var(--gold, #6e5340)";
 const DIAL_TRACK = "rgba(var(--p-shade, 24, 28, 31), 0.12)";
 const DIAL_NEEDLE = "var(--p-ink, #181c1f)";
 const DIAL_HUB = "var(--p-card, #fff)";
-export const DESK_BETA = -0.7;
-export const FORMULA = "UV_Δ − (−0.70 × SPX%)";
-export const FORMULA_LABEL = "desk estimate";
+export const ESTIMATE_LABEL = "desk estimate";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-export function deskEstimate(uvDelta, spxPct, beta = DESK_BETA) {
-  const value = uvDelta - beta * spxPct;
-  return Math.round(value * 100) / 100;
-}
 
 export function signalOn(value, level = SIGNAL) {
   return Number.isFinite(value) && value >= level;
@@ -217,8 +210,8 @@ export function closeEvent(point, level = SIGNAL) {
  * The next close for series.json, built the way the weekday close routine
  * writes it. Throws when the input would rewrite history or skip a check.
  */
-export function buildClose(previous, input, beta = DESK_BETA) {
-  const { date, svb, spx, uvDelta, vixCloseMove, recordedAt } = input;
+export function buildClose(previous, input) {
+  const { date, svb, spx, estimate, vixCloseMove, recordedAt } = input;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) throw new Error("date must be YYYY-MM-DD");
   const [year, month, day] = date.split("-").map(Number);
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
@@ -234,11 +227,10 @@ export function buildClose(previous, input, beta = DESK_BETA) {
   }
   point.origin = "close-routine";
   if (recordedAt) point.recordedAt = recordedAt;
-  if (uvDelta !== undefined) {
-    if (!Number.isFinite(uvDelta) || Math.abs(uvDelta) > 20) throw new Error("uvDelta must be in vol points");
-    const spxPct = closeSpxPct(point, previous);
-    if (spxPct === null) throw new Error("the desk estimate needs a prior SPX close");
-    point.estimate = { uvDelta: round2(uvDelta), spxPct, value: deskEstimate(uvDelta, spxPct, beta) };
+  if (estimate !== undefined) {
+    if (!Number.isFinite(estimate) || Math.abs(estimate) > 20) throw new Error("estimate must be the desk estimate close, -20 to 20");
+    if (closeSpxPct(point, previous) === null) throw new Error("a desk estimate close needs a prior SPX close");
+    point.estimate = { value: round2(estimate) };
   }
   return point;
 }
@@ -251,7 +243,7 @@ export function closeRows(series, count = 10) {
     .slice(-count)
     .map((point) => {
       const previous = points[points.indexOf(point) - 1];
-      const spxPct = point.estimate?.spxPct ?? closeSpxPct(point, previous);
+      const spxPct = closeSpxPct(point, previous);
       const event = closeEvent(point, level);
       return {
         date: point.date,
@@ -273,17 +265,15 @@ export function closeRows(series, count = 10) {
 
 export function readout(latest, series) {
   const level = series.signal ?? SIGNAL;
-  const estimate = deskEstimate(latest.uvDelta, latest.spxPct, series.deskBeta ?? DESK_BETA);
+  const estimate = round2(latest.estimate);
   const last = series.points[series.points.length - 1];
   const gaugeOn = signalOn(latest.gauge, level);
   return {
     gauge: formatSvb(latest.gauge),
     estimate: formatSvb(estimate),
     estimateValue: estimate,
-    formula: series.formula,
-    formulaLabel: series.formulaLabel,
+    estimateLabel: ESTIMATE_LABEL,
     agreement: signalAgreement(latest.gauge, estimate, level),
-    inputs: `UV Δ ${formatSvb(latest.uvDelta)} · SPX ${formatPct(latest.spxPct)}`,
     session: `SPX ${formatSpx(latest.spx)} · ${formatPct(latest.spxPct)} on the session`,
     sessionPlain: sessionPlain(latest.spx, latest.spxPct),
     gaugeOn,
@@ -350,10 +340,7 @@ function svbBody(series, view) {
   const desk = el("div", "svb-desk");
   const est = el("p", view.estimateOn ? "svb-est is-signal" : "svb-est", view.estimate);
   est.dataset.svbEstimate = view.estimate;
-  desk.append(est, el("p", "svb-kicker", view.formulaLabel));
-  const formula = el("p", "svb-formula", view.formula);
-  formula.dataset.svbFormula = view.formula;
-  desk.append(formula, el("p", "svb-inputs", view.inputs), statusPill(view.estimateOn ? "At or above 2" : "Below 2", view.estimateOn ? "signal" : "mid"));
+  desk.append(est, el("p", "svb-kicker", view.estimateLabel), statusPill(view.estimateOn ? "At or above 2" : "Below 2", view.estimateOn ? "signal" : "mid"));
   read.append(primary, desk);
 
   const body = el("div", "pchart-body");
@@ -409,7 +396,7 @@ function closesBlock(series) {
   const latest = el("div", "svb-close-latest");
   latest.append(
     closeFigure("Gauge close", last.gauge, last.gaugeOn, "Gauge"),
-    closeFigure(`${series.formulaLabel ?? FORMULA_LABEL} close`, last.estimate, last.estimateOn, last.estimate === "—" ? "Inputs not recorded for this close" : series.formula),
+    closeFigure(`${ESTIMATE_LABEL} close`, last.estimate, last.estimateOn, last.estimate === "—" ? "Not recorded for this close" : "Desk"),
   );
   const stamp = el("div", "svb-close-stamp");
   stamp.append(
@@ -453,8 +440,8 @@ function closesBlock(series) {
       "p",
       "svb-closes-hint",
       seeded
-        ? `${seeded} of the last ${rows.length} closes are seeded: committed with the wall before the close routine wrote a session. Closes from the routine land on top and earlier points are never rewritten. Desk estimate is ${series.formula}; ≥ 2 on the gauge close is the band, and a formal vol event needs a VIX close move of 2 points or more.`
-        : `Desk estimate is ${series.formula}; ≥ 2 on the gauge close is the band, and a formal vol event needs a VIX close move of 2 points or more.`,
+        ? `${seeded} of the last ${rows.length} closes are seeded: committed with the wall before the close routine wrote a session. Closes from the routine land on top and earlier points are never rewritten. ≥ 2 on the gauge close is the band, and a formal vol event needs a VIX close move of 2 points or more.`
+        : `≥ 2 on the gauge close is the band, and a formal vol event needs a VIX close move of 2 points or more.`,
     ),
   );
   return wrap;
@@ -493,7 +480,7 @@ async function load(card) {
   const series = await seriesRes.json();
   const latest = await latestRes.json();
   if (series.sku !== "spot-vol-beta" || !Array.isArray(series.points) || series.points.length < 2) throw new Error("series is not a close line");
-  if (typeof latest.gauge !== "number" || typeof latest.uvDelta !== "number" || typeof latest.spxPct !== "number") throw new Error("gauge is missing inputs");
+  if (typeof latest.gauge !== "number" || typeof latest.estimate !== "number" || typeof latest.spxPct !== "number") throw new Error("gauge is missing its desk estimate");
   const view = readout(latest, series);
   const family = isFamilySurface();
   const body = family ? svbBody(series, view) : publicBody(series, view);
