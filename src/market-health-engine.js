@@ -100,7 +100,7 @@ export const NAAIM_PROXIES = [
 
 export const MARKET_HEALTH_ROWS = [
   { id: "soft-vol", label: "Soft Vol", kind: "live" },
-  { id: "vol-stress", label: "Vol Stress", kind: "live" },
+  { id: "vol-stress", label: "Desk Vol Gauge", kind: "live" },
   { id: "mag7", label: "Mag 7", kind: "live" },
   { id: "credit", label: "Credit / CSR", kind: "live" },
   { id: "global-fund", label: "Global fund", kind: "proxy", mark: "Proxy" },
@@ -163,6 +163,8 @@ export function marketHealthAsOf(docs = {}) {
   push(docs.svbSeries?.points?.at(-1)?.date);
   push(docs.svbLatest?.session);
   push(docs.mag7?.dates?.at(-1));
+  const deskVol = (docs.deskVol?.points ?? []).filter((point) => point.value !== null && point.gap !== true);
+  push(deskVol.at(-1)?.date);
   return dates.length ? dates.sort().at(-1) : null;
 }
 
@@ -381,6 +383,37 @@ function svbWeeks(series, latest) {
   return out;
 }
 
+/**
+ * Desk Vol Gauge weekly reads (public/data/vault/vol-stress/series.json): one
+ * close per session, gaps kept as gaps. A week is read at its last session: a
+ * marked gap there leaves the week empty, never filled from an earlier day.
+ */
+function deskVolWeeks(doc, after = null) {
+  const all = doc?.points ?? [];
+  // Only sessions after the committed gauge's last session: older gauge closes are never replaced.
+  const points = after ? all.filter((point) => point.date > after) : all;
+  if (!points.length) return new Map();
+  const valued = points.filter((point) => point.value !== null && point.gap !== true && Number.isFinite(point.value));
+  const weeks = indexByWeek(points.map((point) => point.date));
+  const valuedWeeks = indexByWeek(valued.map((point) => point.date));
+  const out = new Map();
+  for (const [key, hit] of weeks) {
+    const point = points[hit.index];
+    if (point.value === null || point.gap === true) {
+      out.set(key, { date: point.date, gap: true });
+      continue;
+    }
+    const prev = valuedWeeks.get(priorWeekKey(key));
+    out.set(key, {
+      date: point.date,
+      value: point.value,
+      wow: prev ? point.value - valued[prev.index].value : null,
+      gap: false,
+    });
+  }
+  return out;
+}
+
 function mag7Weeks(doc) {
   if (!doc?.dates?.length) return { map: new Map(), params: null };
   const osc = buildOscillator(doc);
@@ -556,6 +589,8 @@ export function buildMarketHealth(docs = {}, options = {}) {
   const keys = options.weeks ? options.weeks.map(marketHealthWeekKey) : marketHealthWeekKeys(asOf);
   const credit = creditWeeks(docs.csr);
   const svb = svbWeeks(docs.svbSeries, docs.svbLatest);
+  const gaugeDates = [...(docs.svbSeries?.points ?? []).map((point) => point.date), docs.svbLatest?.session].filter((date) => typeof date === "string").sort();
+  const deskVol = deskVolWeeks(docs.deskVol, gaugeDates.at(-1) ?? null);
   const mag7 = mag7Weeks(docs.mag7);
   const nysi = breadthWeeks(docs.nysi, bucketSummation);
   const nasi = breadthWeeks(docs.nasi, bucketSummation);
@@ -592,6 +627,12 @@ export function buildMarketHealth(docs = {}, options = {}) {
         return withBias(row.id, base, flags, row.label, week, facts.join(" · "));
       }
       if (row.id === "vol-stress") {
+        const deskRow = deskVol.get(key);
+        if (deskRow?.gap) return gapCell(row.label, week);
+        if (deskRow) {
+          const base = bucketSvb({ svb: deskRow.value, wow: deskRow.wow });
+          return withBias(row.id, base, flags, row.label, week, `desk estimate ${fmt(deskRow.value)} · ${deskRow.date}`);
+        }
         if (!svbRow) return gapCell(row.label, week);
         const base = bucketSvb(svbRow);
         const facts = [`gauge ${fmt(svbRow.svb)}`, svbRow.date];

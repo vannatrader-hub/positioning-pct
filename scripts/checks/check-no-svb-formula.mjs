@@ -28,8 +28,22 @@ const FORMULA_TOKENS = [
 /** A "formula" field is fine on other cards (Soft Vol); never on a Spot Vol Beta document. */
 const SVB_ONLY_TOKENS = [/"formula"\s*:/, /"formula"\s*,/];
 
-/** The coefficient itself: a negative 0.7 / .70 in any spelling. */
-const BETA_VALUE = /(?:^|[^\d.])[-−]\s*0?\.70?(?![\d])/;
+/**
+ * The coefficient itself. A stored reading can be −0.7 too (the Desk Vol Gauge
+ * series reads −0.7 on 2026-12-07), so a bare number is not enough: the
+ * coefficient counts only when it is named as one (a beta / coefficient key,
+ * "beta =" or "beta of"), or multiplied by an SPX move inside a formula.
+ */
+const COEFFICIENT_PATTERNS = [
+  /"?[\w-]*(?:beta|coefficient)[\w-]*"?\s*[:=]\s*[-−]\s*0?\.70?(?![\d])/i,
+  /\b(?:beta|coefficient)\b(?:\s+(?:of|is|was|=|:))?\s*\(?\s*[-−]\s*0?\.70?(?![\d])/i,
+  /[-−]\s*0?\.70?\s*[×*]\s*(?:\(?\s*)?(?:SPX|spx)/,
+  /(?:SPX|spx)\s*%?\s*[×*]\s*\(?\s*[-−]\s*0?\.70?(?![\d])/,
+];
+
+export function hasCoefficient(text) {
+  return COEFFICIENT_PATTERNS.some((pattern) => pattern.test(text));
+}
 
 const TEXT = new Set([".js", ".mjs", ".json", ".html", ".css", ".md", ".txt", ".svg", ".map"]);
 
@@ -49,19 +63,20 @@ function scan(root, files, { beta }) {
     const text = readFileSync(file, "utf8");
     for (const pattern of FORMULA_TOKENS) if (pattern.test(text)) hits.push(`${relative(root, file)}: ${pattern}`);
     if (beta(file, text)) {
-      if (BETA_VALUE.test(text)) hits.push(`${relative(root, file)}: coefficient value`);
+      if (hasCoefficient(text)) hits.push(`${relative(root, file)}: coefficient value`);
       for (const pattern of SVB_ONLY_TOKENS) if (pattern.test(text)) hits.push(`${relative(root, file)}: ${pattern}`);
     }
   }
   return hits;
 }
 
-const isSvbFile = (file, text) => /spot-vol-beta|vault-svb|svb-close/.test(file) || text.includes("spot-vol-beta/");
+const isSvbFile = (file, text) => /spot-vol-beta|vol-stress|vault-svb|svb-close/.test(file) || text.includes("spot-vol-beta/") || text.includes("vol-stress/");
 
 export function scanSource(root) {
   const files = [
     ...walk(join(root, "src")),
     ...walk(join(root, "public/data/vault/spot-vol-beta")),
+    ...walk(join(root, "public/data/vault/vol-stress")),
     join(root, "scripts/svb-close.mjs"),
     join(root, "README.md"),
     join(root, "DATA_GAPS.md"),
@@ -80,7 +95,15 @@ export async function run({ assert, root }) {
   assert(source.hits.length === 0, `the vol gauge formula or its coefficient is in the source: ${source.hits.join("; ")}`);
   const planted = scan(root, [join(root, "public/data/vault/spot-vol-beta/series.json")], { beta: () => true });
   assert(planted.length === 0, "the series file is clean before the planted-value self-test");
-  assert(BETA_VALUE.test('"k": -0.70') && BETA_VALUE.test("−.7)") && !BETA_VALUE.test('"svb": 0.7') && !BETA_VALUE.test("-0.71"), "the coefficient pattern catches -0.70 / −.7 and spares 0.7 and -0.71");
+  assert(hasCoefficient('{"deskBeta": -0.7}') && hasCoefficient("beta = −0.70") && hasCoefficient("UV change − (−0.70 × SPX%)") && hasCoefficient("SPX% * -0.7"), "a planted coefficient is caught by key or by its SPX multiplication");
+  assert(!hasCoefficient('{"date": "2026-12-07", "value": -0.7}') && !hasCoefficient('{"svb": 0.7}') && !hasCoefficient('{"deskBeta": -0.71}'), "a stored reading of -0.7, a positive 0.7, and -0.71 are not the coefficient");
+  const gauge = join(root, "public/data/vault/vol-stress/series.json");
+  if (existsSync(gauge)) {
+    const doc = JSON.parse(readFileSync(gauge, "utf8"));
+    const keys = new Set([...Object.keys(doc), ...doc.points.flatMap((point) => Object.keys(point))]);
+    assert(![...keys].some((key) => /beta|formula|coefficient|uv/i.test(key)), `the Desk Vol Gauge series carries no beta or formula field: ${[...keys]}`);
+    assert(doc.points.every((point) => /^\d{4}-\d{2}-\d{2}$/.test(point.date) && (Number.isFinite(point.value) || (point.value === null && point.gap === true))), "every Desk Vol Gauge point is a dated value or a marked gap");
+  }
 
   const outDir = mkdtempSync(join(tmpdir(), "pct-svb-"));
   try {

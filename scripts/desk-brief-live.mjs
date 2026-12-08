@@ -21,10 +21,24 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "public/data/desk/brief.json");
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** "2026-12-04 (origin/main …)" → "2026-12-04"; anything without a leading date is dropped. */
+/**
+ * "2026-12-04 (origin/main …)" → "2026-12-04"; "generated 2026-12-08 02:41 CT (…)" → "2026-12-08".
+ * The first ISO date in the text, or null when there is none. Never inferred from other words.
+ */
 function dateOnly(value) {
-  const match = typeof value === "string" ? value.match(/^(\d{4}-\d{2}-\d{2})/) : null;
+  const match = typeof value === "string" ? value.match(/(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)/) : null;
   return match ? match[1] : null;
+}
+
+const COMPOSITE_KEYS = ["deskCompositeLive", "deskCompositeFinal"];
+
+/** The writer's own as-of for the live composite: deskCompositeLive (older editions) or deskCompositeFinal (current). */
+export function compositeAsOf(dataAsOf = {}) {
+  for (const key of COMPOSITE_KEYS) {
+    const date = dateOnly(dataAsOf?.[key]);
+    if (date) return { key, date };
+  }
+  return null;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -44,18 +58,20 @@ export function vaultOnlyPrints(rootDir = root) {
 /** Drop sentences that name a Vault-only print date together with one of its values. */
 export function publicSentences(paragraph, prints) {
   const sentences = paragraph.split(/(?<=[.!?])\s+/).filter(Boolean);
-  const kept = sentences.filter((sentence) => !prints.some((print) => new RegExp(`\\b${print.label}\\b`).test(sentence) && print.values.some((value) => new RegExp(`(?<![\\d.])0?${value.slice(1).replace(".", "\\.")}(?!\\d)`).test(sentence))));
-  return { text: kept.join(" ").trim(), dropped: sentences.length - kept.length };
+  const isDropped = (sentence) => prints.some((print) => new RegExp(`\\b${print.label}\\b`).test(sentence) && print.values.some((value) => new RegExp(`(?<![\\d.])0?${value.slice(1).replace(".", "\\.")}(?!\\d)`).test(sentence)));
+  const kept = sentences.filter((sentence) => !isDropped(sentence));
+  return { text: kept.join(" ").trim(), dropped: sentences.length - kept.length, droppedSentences: sentences.filter(isDropped) };
 }
 
 export function liveBrief(source, prints = []) {
   const live = source?.live;
   if (!live?.headline || !live?.lede) throw new Error("desk writer file has no live headline and lede");
-  const asOf = dateOnly(source.dataAsOf?.deskCompositeLive);
-  if (!asOf) throw new Error("desk writer file has no dated live composite");
+  const composite = compositeAsOf(source.dataAsOf);
+  if (!composite) throw new Error(`desk writer file has no dated live composite (looked for ${COMPOSITE_KEYS.join(", ")})`);
+  const asOf = composite.date;
   const inputs = {};
   for (const [key, from] of [
-    ["composite", "deskCompositeLive"],
+    ["composite", composite.key],
     ["credit", "creditCSR"],
     ["softVol", "softVol"],
     ["breadth", "breadth"],
@@ -64,21 +80,23 @@ export function liveBrief(source, prints = []) {
     if (date) inputs[key] = date;
   }
   let dropped = 0;
-  const text = (value) => {
+  const droppedSentences = [];
+  const text = (value, where) => {
     const out = publicSentences(String(value).trim(), prints);
     dropped += out.dropped;
+    for (const sentence of out.droppedSentences) droppedSentences.push(`${where}: ${sentence}`);
     return out.text;
   };
   const brief = {
     sku: "desk-brief",
     house: "Desk",
-    title: text(live.headline),
+    title: text(live.headline, "title"),
     asOf,
     publishedAt: source.generatedAt,
     inputsAsOf: inputs,
-    lede: text(live.lede),
-    whatChanged: (live.whatChanged ?? []).map(text).filter(Boolean),
-    report: (live.report ?? []).map(text).filter(Boolean),
+    lede: text(live.lede, "lede"),
+    whatChanged: (live.whatChanged ?? []).map((value, index) => text(value, `whatChanged[${index}]`)).filter(Boolean),
+    report: (live.report ?? []).map((value, index) => text(value, `report[${index}]`)).filter(Boolean),
   };
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(brief.publishedAt ?? "")) throw new Error("generatedAt must carry a UTC offset");
   const body = JSON.stringify(brief);
@@ -87,6 +105,7 @@ export function liveBrief(source, prints = []) {
   if (/\/workspace|\/home\/|origin\/main|\.json\b|https?:\/\//i.test(body)) throw new Error("live copy carries a path, a git ref, or a URL");
   if (!ISO.test(brief.asOf)) throw new Error("asOf must be YYYY-MM-DD");
   Object.defineProperty(brief, "dropped", { value: dropped, enumerable: false });
+  Object.defineProperty(brief, "droppedSentences", { value: droppedSentences, enumerable: false });
   return brief;
 }
 
@@ -100,6 +119,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const brief = liveBrief(JSON.parse(readFileSync(from, "utf8")), vaultOnlyPrints());
     writeFileSync(out, `${JSON.stringify(brief, null, 2)}\n`);
     console.log(`desk brief · as of ${brief.asOf} · ${brief.whatChanged.length} changes · ${brief.report.length} report paragraphs · ${brief.dropped} Vault-only sentence(s) left out`);
+    for (const sentence of brief.droppedSentences) console.log(`  dropped ${sentence}`);
   } catch (error) {
     console.error(`desk-brief ${error.message}`);
     process.exit(1);

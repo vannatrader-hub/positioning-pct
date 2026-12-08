@@ -162,7 +162,15 @@ export function signalAgreement(gauge, estimate, level = SIGNAL) {
   return "Gauge and desk estimate are both below 2.";
 }
 
-export function spotVolTip(point, level = SIGNAL, name = "Vol Stress") {
+/** Visible card name on Live (CEO, Dec 8, 2026). The Family wall keeps its own heading. */
+export const CARD_NAME = "Desk Vol Gauge";
+const FAMILY_CARD_NAME = "Vol Stress";
+
+export function cardName(doc = globalThis.document) {
+  return isFamilySurface(doc) ? FAMILY_CARD_NAME : CARD_NAME;
+}
+
+export function spotVolTip(point, level = SIGNAL, name = cardName()) {
   const lines = [
     formatSession(point.date),
     `${name} ${formatSvb(point.svb)}`,
@@ -314,7 +322,7 @@ function publicBody(series, view) {
   const read = el("div", "svb-read is-public");
   const num = el("p", view.estimateOn ? "svb-est is-signal" : "svb-est", view.estimate);
   num.dataset.svbEstimate = view.estimate;
-  num.setAttribute("aria-label", `Vol Stress ${view.estimate}`);
+  num.setAttribute("aria-label", `${cardName()} ${view.estimate}`);
   const figure = el("div", "svb-public-figure");
   figure.append(
     num,
@@ -355,7 +363,7 @@ function closePlate(series, level) {
   const plate = el("div", "svb-plot");
   const legend = el("div", "legend");
   const line = el("span");
-  line.append(swatch("svb-sw-line"), document.createTextNode("Vol Stress"));
+  line.append(swatch("svb-sw-line"), document.createTextNode(cardName()));
   const spx = el("span");
   spx.append(swatch("svb-sw-spx"), document.createTextNode("SPX"));
   const band = el("span");
@@ -450,8 +458,8 @@ function closesBlock(series) {
 function chartSpec(series) {
   const level = series.signal ?? SIGNAL;
   return {
-    label: `Vol Stress daily closes, ${formatSession(series.points[0].date)} through ${formatSession(series.points.at(-1).date)}. Last close ${formatSvb(series.points.at(-1).svb)}. S&P 500 on its own scale. Dashed line at ${formatSvb(level)}.`,
-    axisLabel: "Vol Stress",
+    label: `${cardName()} daily closes, ${formatSession(series.points[0].date)} through ${formatSession(series.points.at(-1).date)}. Last close ${formatSvb(series.points.at(-1).svb)}. S&P 500 on its own scale. Dashed line at ${formatSvb(level)}.`,
+    axisLabel: cardName(),
     overlayLabel: "SPX",
     endLabel: `${formatSession(series.points.at(-1).date).replace(/, \d{4}$/, "")} · ${formatSvb(series.points.at(-1).svb)}`,
     labels: axisTicks(series.points),
@@ -499,7 +507,7 @@ if (typeof document !== "undefined") {
     load(card).catch((error) => {
       console.error(error);
       const status = card.querySelector("#svb-status");
-      if (status) status.textContent = "Vol Stress did not load. Refresh to try again.";
+      if (status) status.textContent = `${cardName()} did not load. Refresh to try again.`;
     });
   });
 }

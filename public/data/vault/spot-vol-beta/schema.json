@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vannatrader-hub.github.io/positioning-pct/data/vault/spot-vol-beta/schema.json",
-  "title": "Spot Vol Beta daily closes",
+  "title": "Desk Vol Gauge daily closes",
   "description": "Append one object to points at each session close. One point per cash session, dates ascending. Each close carries the primary gauge close (svb) and, when it was recorded, the desk estimate close. The intraday gauge is a separate document (latest) and is not a close until it is appended. Card labels stay desk and bank names.",
   "type": "object",
   "additionalProperties": false,
@@ -62,7 +62,7 @@
           "type": "number",
           "minimum": -8,
           "maximum": 12,
-          "description": "Spot Vol Beta gauge at the session close. The primary reading."
+          "description": "Desk Vol Gauge at the session close. The primary reading."
         },
         "spx": {
           "type": "number",
@@ -108,7 +108,7 @@
       "description": "One session close. svb is the primary gauge at the close. estimate is the desk estimate close at the same session. origin says how the close entered the file."
     },
     "latest": {
-      "title": "Spot Vol Beta gauge",
+      "title": "Desk Vol Gauge",
       "description": "Primary gauge for the wall, plus the desk estimate and the session SPX move. Replace this file through the session. Append the close to the series only when the session is done.",
       "type": "object",
       "additionalProperties": false,

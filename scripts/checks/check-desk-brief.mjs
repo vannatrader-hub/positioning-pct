@@ -55,6 +55,24 @@ export async function run({ assert, root }) {
   }
   assert(refused, "the publisher refuses copy with a path");
 
+  const current = {
+    ...fixture,
+    generatedAt: "2026-12-08T02:51:02-06:00",
+    dataAsOf: { deskCompositeFinal: "generated 2026-12-08 02:49 CT (correction run); overall 0.392 Soft, Unwinding", creditCSR: "2026-12-04 (main)" },
+  };
+  const currentBrief = liveBrief(current, []);
+  assert(currentBrief.asOf === "2026-12-08" && currentBrief.inputsAsOf.composite === "2026-12-08" && currentBrief.publishedAt === "2026-12-08T02:51:02-06:00", `deskCompositeFinal gives the composite's own date: ${currentBrief.asOf}`);
+  assert(liveBrief({ ...current, dataAsOf: { deskCompositeLive: "2026-12-05", deskCompositeFinal: "generated 2026-12-08 02:49 CT" } }).asOf === "2026-12-05", "the older deskCompositeLive key still wins when both are present");
+  let undated = false;
+  try {
+    liveBrief({ ...current, dataAsOf: { deskCompositeFinal: "correction run, no date given" } });
+  } catch (error) {
+    undated = /no dated live composite/.test(error.message);
+  }
+  assert(undated, "no date in the writer's composite as-of is refused, never guessed");
+  const logged = liveBrief({ ...fixture, live: { ...fixture.live, lede: "Lede 0.37. On Oct 6, Energy was 0.69. Credit is STRESS." } }, [{ label: "Oct 6", values: ["0.69"] }]);
+  assert(JSON.stringify(logged.droppedSentences) === '["lede: On Oct 6, Energy was 0.69."]', `the publisher reports each dropped sentence: ${JSON.stringify(logged.droppedSentences)}`);
+
   const view = briefView(brief);
   assert(view.eyebrow === `Desk brief · as of ${briefDate(brief.asOf)}` && view.title === brief.title, `brief view ${view.eyebrow}`);
   assert(briefDate("2026-12-05") === "Sat Dec 5, 2026" && briefDate(null) === null, "brief dates read Sat Dec 5, 2026");

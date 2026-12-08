@@ -1,6 +1,6 @@
 {
   "sku": "spot-vol-beta",
-  "title": "Spot Vol Beta",
+  "title": "Desk Vol Gauge",
   "schema": "schema.json",
   "series": "series.json",
   "latest": "latest.json",

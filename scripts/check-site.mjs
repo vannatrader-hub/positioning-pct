@@ -904,7 +904,7 @@ for (const id of ["spot-vol-beta", "credit-spread-regime", "mag7", "nysi", "nasi
 assert(homePage.includes('src="/src/vault-wall.js"') && homePage.includes('src="/src/vault-breadth.js"'), "Dashboard runs the wall widgets");
 const mhLabels = [
   "Soft Vol",
-  "Vol Stress",
+  "Desk Vol Gauge",
   "Mag 7",
   "Credit / CSR",
   "Global fund",
@@ -2457,7 +2457,7 @@ assert(marked.svb >= 2 && marked.vixCloseMove < 2, "October close is the band wi
 assert(quiet.svb === 1.84 && quiet.svb < 2, "the Oct 29 close sits under the band");
 assert(spotVolTip(formal).includes("Possible bottom") && spotVolTip(formal).some((line) => line.startsWith("Formal vol event")), "hover names the band and a formal vol event");
 assert(spotVolTip(marked).includes("Possible bottom") && !spotVolTip(marked).some((line) => line.startsWith("Formal")), "hover marks the band without calling a short VIX move formal");
-assert(!spotVolTip(quiet).includes("Possible bottom") && spotVolTip(quiet)[1] === "Vol Stress 1.84" && spotVolTip(quiet)[2].startsWith("S&P 500 "), "hover on a quiet close is the date, Vol Stress, and the S&P 500");
+assert(!spotVolTip(quiet).includes("Possible bottom") && spotVolTip(quiet)[1] === "Desk Vol Gauge 1.84" && spotVolTip(quiet)[2].startsWith("S&P 500 "), "hover on a quiet close is the date, Desk Vol Gauge, and the S&P 500");
 assert(svbSeries.points.some((point) => point.svb >= svbSeries.signal) && svbSeries.note.includes("possible-bottom") && svbSeries.note.includes("prior SPX close"), "the series can paint the band and carries the house read");
 const ticks = axisTicks(svbSeries.points).filter(Boolean);
 const lastTick = `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(svbLast.date.slice(5, 7)) - 1]} ${Number(svbLast.date.slice(8))}`;
@@ -2512,7 +2512,7 @@ const svbIndex = JSON.parse(readFileSync(join(svbDir, "index.json"), "utf8"));
 assert(svbIndex.routine?.cadence.includes("3:30 PM CT") && svbIndex.routine.command.startsWith("npm run svb:close"), "series index documents the weekday 3:30 CT close routine");
 const publicWall = readFileSync(join(root, PUBLIC_DESK), "utf8");
 const volPage = readFileSync(join(root, "vol/index.html"), "utf8");
-assert(publicWall.includes(">Vol Stress</h2>") && publicWall.includes("NY Highs − Lows") && publicWall.includes("NY Advance − Decline"), "the public Dashboard wall names Vol Stress, NY highs−lows, and advance−decline");
+assert(publicWall.includes(">Desk Vol Gauge</h2>") && publicWall.includes("NY Highs − Lows") && publicWall.includes("NY Advance − Decline"), "the public Dashboard wall names Desk Vol Gauge, NY highs−lows, and advance−decline");
 assert(!/Spot Vol Beta|UV_|desk estimate|svb-dial/i.test(publicWall + volPage), "the public wall hides the gauge, the formula, and the old name");
 assert(!publicWall.includes("on the day") && !publicWall.includes("MA(8)"), "the public wall does not ship the breadth status strip");
 assert(publicWall.includes('data-surface="public"') && volPage.includes('data-surface="public"'), "Dashboard and /vol/ mark the public surface for the tip-sheet chip");
