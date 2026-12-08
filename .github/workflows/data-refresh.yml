@@ -2,6 +2,9 @@ name: Weekday data refresh
 
 on:
   schedule:
+    # FRED posts the ICE BofA OAS series overnight, after the evening run, so a
+    # second weekday pass in the morning picks up the prior session's credit print.
+    - cron: "15 13 * * 1-5"
     - cron: "45 22 * * 1-5"
   workflow_dispatch:
 
