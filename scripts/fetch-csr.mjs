@@ -3,13 +3,15 @@
  *
  * ICE BofA OAS (HY BAMLH0A0HYM2, IG BAMLC0A0CM) and the Cboe VIX close are
  * carried forward onto S&P 500 sessions (FRED SP500), so the Z window counts
- * equity sessions. FRED serves the most recent three years of ICE BofA history.
+ * equity sessions, and the series stops at the newest date where both HY and IG
+ * have posted (see csr-build.mjs). FRED serves the most recent three years of ICE BofA history.
  *
  *   node scripts/fetch-csr.mjs
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildCsrSeries } from "./csr-build.mjs";
 import { CSR_PARAMS, csrPanel, csrSeries } from "../src/csr.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,20 +45,11 @@ async function fred(id) {
 }
 
 const data = Object.fromEntries(await Promise.all(Object.entries(SERIES).map(async ([key, spec]) => [key, await fred(spec.id)])));
-const start = [...data.hy.keys()].sort()[0];
-const sessions = [...data.spx.keys()].filter((date) => date >= start).sort();
-
-const series = { t: [], hy: [], ig: [], spx: [], vix: [] };
-const last = {};
-for (const date of sessions) {
-  for (const key of ["hy", "ig", "vix"]) if (data[key].has(date)) last[key] = data[key].get(date);
-  if (last.hy === undefined || last.ig === undefined) continue;
-  series.t.push(date);
-  series.hy.push(Math.round(last.hy * SERIES.hy.scale));
-  series.ig.push(Math.round(last.ig * SERIES.ig.scale));
-  series.spx.push(Number(data.spx.get(date).toFixed(2)));
-  series.vix.push(last.vix === undefined ? null : Number(last.vix.toFixed(2)));
-}
+const { series, latest } = buildCsrSeries(data, { hy: SERIES.hy.scale, ig: SERIES.ig.scale });
+if (!series.t.length) throw new Error("csr: no sessions after aligning HY/IG to S&P 500 closes");
+console.log(`fred latest · HY ${latest.hy} · IG ${latest.ig} · SP500 ${latest.spx} · VIX ${latest.vix} · csr through ${series.t[series.t.length - 1]}`);
+const ageDays = Math.round((Date.now() - Date.parse(`${series.t[series.t.length - 1]}T00:00:00Z`)) / 864e5);
+if (ageDays > 4) console.log(`::warning::csr is ${ageDays} days behind (newest HY/IG print ${latest.lastOas}); check the FRED OAS series`);
 
 const panel = csrPanel(csrSeries({ series }));
 const doc = {
