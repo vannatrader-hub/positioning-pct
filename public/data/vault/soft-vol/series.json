@@ -249,6 +249,26 @@
       "bucket": "Soft Vol",
       "origin": "close-routine",
       "recordedAt": "2026-12-05T20:05:14-06:00"
+    },
+    {
+      "date": "2026-12-04",
+      "vix": 21.67,
+      "hv20": 27.8,
+      "spx": 7297.07,
+      "softVol": -6.1,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-09T01:08:39-06:00"
+    },
+    {
+      "date": "2026-12-07",
+      "vix": 23.26,
+      "hv20": 27.98,
+      "spx": 7222.54,
+      "softVol": -4.7,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-09T01:08:39-06:00"
     }
   ]
 }
