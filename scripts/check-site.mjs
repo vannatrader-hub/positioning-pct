@@ -62,7 +62,7 @@ import {
   weekMark,
 } from "../src/pct-charts.js";
 import { columnMoves, isoWeek, isoWeekRange, packFrame } from "../src/vault-pack-frame.js";
-import { FORMULA, axisTicks, buildClose, closeEvent, closeRows, closeSpxPct, deskEstimate, formatSvb, gaugeFraction, readout, spotVolTip } from "../src/vault-svb.js";
+import { ESTIMATE_LABEL, axisTicks, buildClose, closeEvent, closeRows, closeSpxPct, formatSvb, gaugeFraction, readout, spotVolTip } from "../src/vault-svb.js";
 import { JPM, JPM_VOL, VOL_SHIFT } from "../src/series.js";
 import {
   SERIES_BREAK,
@@ -663,8 +663,8 @@ for (const iso of WEEKS) {
   assert(!/Data from|TBD|—/.test(text), `as-of must name the series week, got ${text}`);
 }
 assert(chartsPage.includes('id="sectors-asof"') && chartsPage.includes('id="sectors-week"'), "sectors card has an as-of line and a week slider");
-assert(chartsPage.includes(latestAsOf), "sectors card as-of matches the latest series Friday");
-assert(chartsPage.includes(`aria-valuetext="${latestAsOf}"`), "sectors week slider names the same as-of string");
+assert(chartsPage.includes('id="sectors-asof" aria-live="polite">Reading the sector weeks…</p>') && !/As of W\d+ · \w{3} \w{3} \d/.test(chartsPage), "sectors card ships a neutral fallback, never a hard-coded week");
+assert(chartsPage.includes('aria-valuetext="Loading"'), "sectors week slider has no hard-coded as-of before the series paints");
 assert(!chartsPage.includes("Data from"), "charts page has no Data from placeholder");
 const chartsScript = readFileSync(join(root, "src/charts.js"), "utf8");
 const chartSvg = readFileSync(join(root, "src/chart-svg.js"), "utf8");
@@ -904,7 +904,7 @@ for (const id of ["spot-vol-beta", "credit-spread-regime", "mag7", "nysi", "nasi
 assert(homePage.includes('src="/src/vault-wall.js"') && homePage.includes('src="/src/vault-breadth.js"'), "Dashboard runs the wall widgets");
 const mhLabels = [
   "Soft Vol",
-  "Vol Stress",
+  "Desk Vol Gauge",
   "Mag 7",
   "Credit / CSR",
   "Global fund",
@@ -923,7 +923,7 @@ const mhLabels = [
 ];
 assert(JSON.stringify(MARKET_HEALTH_ROWS.map((row) => row.label)) === JSON.stringify(mhLabels), "Market Health rows stay in the locked order");
 assert(MARKET_HEALTH_WEEKS.length >= 12 && MARKET_HEALTH_WEEKS.length <= 16, "Market Health shows about 12 to 16 ISO weeks");
-assert(JSON.stringify(MARKET_HEALTH_WEEKS) === JSON.stringify([29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]), "Market Health stays on W29–W44");
+assert(JSON.stringify(MARKET_HEALTH_WEEKS) === JSON.stringify([29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]), "the filed Market Health board stays on W29–W44");
 assert(MARKET_HEALTH_STATES.soft.state === "soft" && MARKET_HEALTH_STATES["soft-extreme"].name === "Soft", "soft cells keep the buy-index name");
 assert(MARKET_HEALTH_STATES.crowded.voice === "Crowded / don’t add" && MARKET_HEALTH_STATES.mid.name === "Mid", "crowded and mid keep the locked voice");
 assert(JSON.stringify(BUYABLE_ROWS) === JSON.stringify(["soft-vol", "vol-stress"]), "only Soft Vol and Vol Stress take the index-buy lean");
@@ -932,7 +932,7 @@ const mhAt = homePage.indexOf('id="market-health"');
 const tilesAt = homePage.indexOf('class="tile-grid"');
 const wallAt = homePage.indexOf('id="wall"');
 assert(pulseAt !== -1 && mhAt > pulseAt && tilesAt > mhAt && wallAt > tilesAt, "Market Health sits below the Pulse read and above the tiles");
-assert(homePage.includes("MARKET HEALTH SNAPSHOT · as of Fri Oct 30, 2026 close CT"), "snapshot eyebrow keeps the Fri Oct 30 as-of");
+assert(homePage.includes('<p class="mh-eye" id="mh-eye">MARKET HEALTH SNAPSHOT · reading the latest close…</p>') && !/MARKET HEALTH SNAPSHOT · as of \w{3} \w{3} \d/.test(homePage) && !homePage.includes("through the Fri Oct 30"), "snapshot eyebrow is neutral until the board stamps the newest print");
 assert(!homePage.includes("Demo pattern"), "the snapshot no longer calls the whole board a demo pattern");
 assert(homePage.includes("Green = buy index funds / possible bottom · Grey = mid · Red = crowded / don’t add."), "snapshot one-liner uses the buy-index voice");
 assert(homePage.includes("Buy index / possible bottom") && homePage.includes(">Mid<") && homePage.includes("Crowded / don’t add"), "snapshot pills use the buy-index voice");
@@ -2276,8 +2276,13 @@ assert(["close", "intraday"].includes(oscDoc.lastBar), `oscillator lastBar ${osc
 const osc = buildOscillator(oscDoc);
 const oscLast = osc.values.length - 1;
 const oscPanel = panelAt(osc, oscLast);
-assert(oscPanel.valueText === "−4.58%" && oscPanel.signal === "BEARISH" && oscPanel.breadth === 29, `MAG7 panel ${oscPanel.valueText} ${oscPanel.signal} ${oscPanel.breadth}% should read −4.58% BEARISH 29%`);
-assert(oscPanel.mode === "MAG7" && oscPanel.type === "Momentum" && oscPanel.threshold === "±2%" && oscPanel.breadthUp === 2, "MAG7 panel mode, type, threshold, 2 of 7 up");
+if (oscDoc.asOf === "2026-10-30T12:35:00-05:00") {
+  assert(oscPanel.valueText === "−4.58%" && oscPanel.signal === "BEARISH" && oscPanel.breadth === 29, `MAG7 panel ${oscPanel.valueText} ${oscPanel.signal} ${oscPanel.breadth}% should read −4.58% BEARISH 29%`);
+  assert(oscPanel.breadthUp === 2, "MAG7 panel 2 of 7 up on the Oct 30 calibration bar");
+} else {
+  assert(oscDoc.lastBar === "close" && oscPanel.valueText === `${fmtPct(oscDoc.snapshot.value)}%` && oscPanel.signal === oscDoc.snapshot.signal, `MAG7 panel ${oscPanel.valueText} ${oscPanel.signal} reads the seeded close snapshot`);
+}
+assert(oscPanel.mode === "MAG7" && oscPanel.type === "Momentum" && oscPanel.threshold === "±2%" && Number.isInteger(oscPanel.breadthUp), "MAG7 panel mode, type, threshold, names up");
 assert(
   JSON.stringify(oscDoc.snapshot) === JSON.stringify({ value: oscPanel.valueRounded, signal: oscPanel.signal, breadth: oscPanel.breadth, mode: oscPanel.mode, type: oscPanel.type }),
   "oscillator snapshot matches the computed last bar",
@@ -2389,7 +2394,7 @@ assert(readFileSync(join(root, "src/vault-gate.js"), "utf8").includes('new Custo
 const svbJs = readFileSync(join(root, "src/vault-svb.js"), "utf8");
 assert(wallJs.includes('import "./vault-svb.js"'), "the wall mounts Spot Vol Beta");
 assert(svbJs.includes("data/vault/spot-vol-beta/") && svbJs.includes("drawDualLine") && svbJs.includes('new CustomEvent("vault-open")') === false, "Spot Vol Beta loads its series and does not mint a second gate event");
-assert(svbJs.includes("onDeskReady") && svbJs.includes("FORMULA") && svbJs.includes("publicBody") && svbJs.includes('getElementById("spot-vol-beta")'), "Vol Stress mounts on the desk and keeps the formula off the public card");
+assert(svbJs.includes("onDeskReady") && svbJs.includes("ESTIMATE_LABEL") && svbJs.includes("publicBody") && svbJs.includes('getElementById("spot-vol-beta")'), "Vol Stress mounts on the desk and ships no formula or coefficient");
 assert(svbJs.indexOf('"pct svb-gauge') < svbJs.indexOf('"svb-desk"'), "the gauge renders before the desk estimate");
 assert(css.includes(".svb-plot") && css.includes(".svb-gauge") && css.includes(".svb-desk"), "Spot Vol Beta has a gauge, a desk estimate, and a chart plate");
 assert(svbJs.includes('class: "svb-dial"') && svbJs.includes('class: "svb-needle"') && svbJs.includes("svbDial("), "Spot Vol Beta paints the live reading on a dial with a needle");
@@ -2410,7 +2415,7 @@ assert(svbSchema.description.includes("Append one object"), "schema tells a writ
 assert(svbSchema.$defs.latest.description.includes("Primary gauge"), "schema names the gauge document");
 validatePack(svbSchema, svbSchema, svbSeries, "svb");
 validatePack(svbSchema, svbSchema.$defs.latest, svbLatest, "svb.latest");
-assert(svbSeries.formula === FORMULA && svbSeries.formulaLabel === "desk estimate" && svbSeries.deskBeta === -0.7 && svbSeries.signal === 2, "desk estimate formula is the locked line");
+assert(!("formula" in svbSeries) && !("formulaLabel" in svbSeries) && !("deskBeta" in svbSeries) && svbSeries.signal === 2 && ESTIMATE_LABEL === "desk estimate", "the series ships the desk estimate close only, never its formula or coefficient");
 assert(JSON.parse(readFileSync(join(svbDir, "index.json"), "utf8")).append.includes("one point"), "series index says to append one point per session");
 const svbDates = svbSeries.points.map((point) => point.date);
 assert(new Set(svbDates).size === svbDates.length, "one Spot Vol Beta point per session");
@@ -2439,7 +2444,7 @@ if (svbCalibration) {
   assert(svbView.gauge === "2.98" && svbView.estimate === "2.57", `readout ${svbView.gauge} / ${svbView.estimate}`);
   assert(formatSvb(svbView.estimateValue) === "2.57", "desk estimate rounds to 2.57");
   assert(Math.abs(svbLatest.gauge - svbView.estimateValue - 0.41) < 0.001, "gauge and desk estimate keep the calibration gap");
-  assert(svbView.inputs === "UV Δ 3.41 · SPX −1.20%" && svbView.formula === FORMULA, "desk estimate shows its inputs");
+  assert(!("inputs" in svbView) && !("formula" in svbView) && !("uvDelta" in svbLatest) && svbLatest.estimate === 2.57, "the desk estimate is a stored number with no inputs or formula");
   assert(svbView.agreement === "Gauge and desk estimate are both at or above 2.", svbView.agreement);
   assert(svbView.formalWait.includes("VIX close"), "an intraday print at or above 2 waits on the VIX close");
   assert(svbView.session.includes("6,791.91") && svbView.session.includes("−1.20%"), `session line ${svbView.session}`);
@@ -2452,7 +2457,7 @@ assert(marked.svb >= 2 && marked.vixCloseMove < 2, "October close is the band wi
 assert(quiet.svb === 1.84 && quiet.svb < 2, "the Oct 29 close sits under the band");
 assert(spotVolTip(formal).includes("Possible bottom") && spotVolTip(formal).some((line) => line.startsWith("Formal vol event")), "hover names the band and a formal vol event");
 assert(spotVolTip(marked).includes("Possible bottom") && !spotVolTip(marked).some((line) => line.startsWith("Formal")), "hover marks the band without calling a short VIX move formal");
-assert(!spotVolTip(quiet).includes("Possible bottom") && spotVolTip(quiet)[1] === "Vol Stress 1.84" && spotVolTip(quiet)[2].startsWith("S&P 500 "), "hover on a quiet close is the date, Vol Stress, and the S&P 500");
+assert(!spotVolTip(quiet).includes("Possible bottom") && spotVolTip(quiet)[1] === "Desk Vol Gauge 1.84" && spotVolTip(quiet)[2].startsWith("S&P 500 "), "hover on a quiet close is the date, Desk Vol Gauge, and the S&P 500");
 assert(svbSeries.points.some((point) => point.svb >= svbSeries.signal) && svbSeries.note.includes("possible-bottom") && svbSeries.note.includes("prior SPX close"), "the series can paint the band and carries the house read");
 const ticks = axisTicks(svbSeries.points).filter(Boolean);
 const lastTick = `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(svbLast.date.slice(5, 7)) - 1]} ${Number(svbLast.date.slice(8))}`;
@@ -2462,13 +2467,13 @@ assert(ticks[0] === "Aug 3" && ticks.at(-1).startsWith(lastTick) && ticks.length
 const svbCloseDef = svbSchema.$defs.close;
 assert(JSON.stringify(svbCloseDef.required) === '["date","svb","spx","origin"]', `close requires ${svbCloseDef.required}`);
 assert(JSON.stringify(svbCloseDef.properties.origin.enum) === '["seed","close-routine"]', "close origin is seed or close-routine");
-assert(JSON.stringify(svbCloseDef.properties.estimate.required) === '["uvDelta","spxPct","value"]', "desk estimate close keeps its inputs");
+assert(JSON.stringify(svbCloseDef.properties.estimate.required) === '["value"]' && JSON.stringify(Object.keys(svbCloseDef.properties.estimate.properties)) === '["value"]', "desk estimate close stores only its value");
 assert(svbCloseDef.properties.vixCloseMove.description.includes("Close-based"), "formal vol event is close-based");
 svbSeries.points.forEach((point, index) => {
   const where = `svb close ${point.date}`;
   if (point.estimate) {
-    assert(point.estimate.value === deskEstimate(point.estimate.uvDelta, point.estimate.spxPct, svbSeries.deskBeta), `${where} desk estimate ${point.estimate.value} is not ${FORMULA}`);
-    assert(index > 0 && point.estimate.spxPct === closeSpxPct(point, svbSeries.points[index - 1]), `${where} SPX % ${point.estimate.spxPct} does not match the prior close`);
+    assert(JSON.stringify(Object.keys(point.estimate)) === '["value"]' && Number.isFinite(point.estimate.value), `${where} desk estimate stores only its value`);
+    assert(index > 0 && closeSpxPct(point, svbSeries.points[index - 1]) !== null, `${where} desk estimate close has a prior SPX close`);
   }
   if (point.origin === "close-routine") {
     assert(point.estimate && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(point.recordedAt ?? ""), `${where} routine close carries the desk estimate and recordedAt`);
@@ -2483,10 +2488,10 @@ assert(oct29 && oct29.gauge === "1.84" && oct29.estimate === "1.47" && oct29.spx
 assert(oct29.origin === "Seeded" && oct29.seeded, "seeded closes are labelled Seeded");
 assert(closeEvent(formal).label === "Formal vol event" && closeEvent(marked).label === "≥ 2 · no formal event" && closeEvent(quiet).label === "Below 2", "close read follows the ≥ 2 band and the VIX close rule");
 assert(closeEvent({ svb: 1.2, vixCloseMove: 2.5 }).label === "VIX close +2 · gauge under 2", "a VIX close move without the band is not a formal vol event");
-const builtClose = buildClose({ date: "2026-10-30", svb: 2.71, spx: 6801.2 }, { date: "2026-11-02", svb: 1.92, spx: 6801.25, uvDelta: 2.1, vixCloseMove: 1.4, recordedAt: "2026-11-02T15:55:00-06:00" });
+const builtClose = buildClose({ date: "2026-10-30", svb: 2.71, spx: 6801.2 }, { date: "2026-11-02", svb: 1.92, spx: 6801.25, estimate: 2.1, vixCloseMove: 1.4, recordedAt: "2026-11-02T15:55:00-06:00" });
 assert(
   JSON.stringify(builtClose) ===
-    '{"date":"2026-11-02","svb":1.92,"spx":6801.25,"vixCloseMove":1.4,"origin":"close-routine","recordedAt":"2026-11-02T15:55:00-06:00","estimate":{"uvDelta":2.1,"spxPct":0,"value":2.1}}',
+    '{"date":"2026-11-02","svb":1.92,"spx":6801.25,"vixCloseMove":1.4,"origin":"close-routine","recordedAt":"2026-11-02T15:55:00-06:00","estimate":{"value":2.1}}',
   `buildClose ${JSON.stringify(builtClose)}`,
 );
 for (const [input, message] of [
@@ -2507,7 +2512,7 @@ const svbIndex = JSON.parse(readFileSync(join(svbDir, "index.json"), "utf8"));
 assert(svbIndex.routine?.cadence.includes("3:30 PM CT") && svbIndex.routine.command.startsWith("npm run svb:close"), "series index documents the weekday 3:30 CT close routine");
 const publicWall = readFileSync(join(root, PUBLIC_DESK), "utf8");
 const volPage = readFileSync(join(root, "vol/index.html"), "utf8");
-assert(publicWall.includes(">Vol Stress</h2>") && publicWall.includes("NY Highs − Lows") && publicWall.includes("NY Advance − Decline"), "the public Dashboard wall names Vol Stress, NY highs−lows, and advance−decline");
+assert(publicWall.includes(">Desk Vol Gauge</h2>") && publicWall.includes("NY Highs − Lows") && publicWall.includes("NY Advance − Decline"), "the public Dashboard wall names Desk Vol Gauge, NY highs−lows, and advance−decline");
 assert(!/Spot Vol Beta|UV_|desk estimate|svb-dial/i.test(publicWall + volPage), "the public wall hides the gauge, the formula, and the old name");
 assert(!publicWall.includes("on the day") && !publicWall.includes("MA(8)"), "the public wall does not ship the breadth status strip");
 assert(publicWall.includes('data-surface="public"') && volPage.includes('data-surface="public"'), "Dashboard and /vol/ mark the public surface for the tip-sheet chip");
@@ -2526,7 +2531,7 @@ assert(!readFileSync(join(root, "positioning/desk/index.html"), "utf8").includes
 const ideasPage = readFileSync(join(root, "positioning/ideas/index.html"), "utf8");
 assert(viteConfig.includes('"positioning/ideas/index.html"') && ideasPage.includes('id="pack"') && ideasPage.includes('data-public="1"'), "trade ideas render on the public Dashboard");
 validatePack(svbSchema, svbCloseDef, svbIndex.routine.example, "svb.index.routine.example");
-assert(svbIndex.routine.example.origin === "close-routine" && svbIndex.routine.example.estimate.value === deskEstimate(svbIndex.routine.example.estimate.uvDelta, svbIndex.routine.example.estimate.spxPct), "routine example is a valid close");
+assert(svbIndex.routine.example.origin === "close-routine" && JSON.stringify(Object.keys(svbIndex.routine.example.estimate)) === '["value"]' && !svbIndex.routine.command.includes("uv-delta"), "routine example is a valid close with no estimate inputs");
 const packageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 assert(packageJson.scripts["svb:close"] === "node scripts/svb-close.mjs" && existsSync(join(root, "scripts/svb-close.mjs")), "npm run svb:close appends a close");
 
@@ -3435,7 +3440,7 @@ const mhDocs = {
   nyhl: breadthDocs.nyhl,
   spx: breadthSpx,
 };
-const mhBoard = buildMarketHealth(mhDocs);
+const mhBoard = buildMarketHealth(mhDocs, { weeks: MARKET_HEALTH_WEEKS });
 const mhRow = (id) => mhBoard.rows.find((row) => row.id === id);
 const mhAtWeek = (id, week) => mhRow(id).cells[MARKET_HEALTH_WEEKS.indexOf(week)];
 assert(mhBoard.rows.length === 17 && mhBoard.rows.every((row) => row.cells.length === 16), "the engine paints 17 rows and 16 weeks");

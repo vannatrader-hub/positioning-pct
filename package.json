@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/checks/check-no-svb-formula.mjs --dist",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "check": "node scripts/check-site.mjs",
     "check:copy": "node scripts/check-copy-unchanged.mjs",

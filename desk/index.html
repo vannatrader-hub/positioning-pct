@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/src/styles.css" />
     <link rel="stylesheet" href="/src/public-top.css" />
     <script type="module" src="/src/theme.js"></script>
+    <script type="module" src="/src/desk-narrative.js"></script>
   </head>
   <body data-surface="public">
     <a class="skip" href="#content">Skip to content</a>
@@ -49,12 +50,16 @@
           <p class="tagline-sub">Public reads, the desk, the charts, and the vol wall. One surface, open as you land.</p>
         </section>
 
+        <section class="dnar" id="desk-brief-desk" data-desk-narrative aria-busy="true" aria-label="Desk brief">
+          <p class="hint">Reading the desk brief…</p>
+        </section>
+
         <section class="pulse" id="pulse-pack" data-pulse="pack" data-desk-href="../positioning/desk/#themes" data-desk-line="jpm" aria-busy="true" aria-label="Soft to Crowded desk read">
           <p class="hint">Reading the desk…</p>
         </section>
 
         <section class="mh" id="market-health" aria-labelledby="mh-title">
-          <p class="mh-eye">MARKET HEALTH SNAPSHOT · as of Fri Oct 30, 2026 close CT</p>
+          <p class="mh-eye" id="mh-eye">MARKET HEALTH SNAPSHOT · reading the latest close…</p>
           <h2 class="mh-title" id="mh-title">Soft ↔ Crowded — weekly board</h2>
           <p class="mh-sub" id="mh-legend-line">Green = buy index funds / possible bottom · Grey = mid · Red = crowded / don’t add.</p>
           <ul class="mh-leg">
@@ -64,7 +69,7 @@
           </ul>
           <div class="mh-card">
             <table class="mh-board" id="mh-board" aria-describedby="mh-legend-line mh-note">
-              <caption class="visually-hidden">Weekly Soft, Mid, and Crowded through the Fri Oct 30, 2026 close. Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, Sharpies, and NAAIM are as-of Desk proxies, not percentiles.</caption>
+              <caption class="visually-hidden">Weekly Soft, Mid, and Crowded by ISO week. Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, Sharpies, and NAAIM are as-of Desk proxies, not percentiles.</caption>
             </table>
             <p class="mh-tip" id="mh-tip" aria-live="polite">Hover a box — Row · W{n} · Soft|Mid|Crowded</p>
           </div>
@@ -142,10 +147,10 @@
               <h2 id="wall-title">Vol · Credit · Momentum</h2>
               <span class="section-count">Public wall</span>
             </div>
-                        <p class="hint">Vol Stress, credit, mega-cap momentum, and breadth. Hover a chart to read a session.</p>
+                        <p class="hint">Desk Vol Gauge, credit, mega-cap momentum, and breadth. Hover a chart to read a session.</p>
           </div>
           <nav class="subnav" aria-label="Desk wall">
-            <a href="#spot-vol-beta">Vol Stress</a>
+            <a href="#spot-vol-beta">Desk Vol Gauge</a>
             <a href="#credit-spread-regime">Credit Spread Regime</a>
             <a href="#mag7">MAG7 Oscillator</a>
             <a href="#nysi">NY Summation</a>
@@ -175,11 +180,11 @@
                   <span class="basis svb-asof" id="svb-asof"></span>
                   <span class="house h-desk">Desk</span>
                 </div>
-                <h2 id="svb-title">Vol Stress</h2>
+                <h2 id="svb-title">Desk Vol Gauge</h2>
                 <p class="wall-sub">Today's read. At or above 2, the desk watches for a possible bottom.</p>
               </header>
               <div id="svb-body">
-                <p class="hint" id="svb-status">Loading Vol Stress…</p>
+                <p class="hint" id="svb-status">Loading Desk Vol Gauge…</p>
               </div>
             </article>
 

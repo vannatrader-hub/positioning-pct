@@ -15,6 +15,7 @@ const VAULT_FILES = {
   csr: "credit-spread-regime/csr.json",
   svbSeries: "spot-vol-beta/series.json",
   svbLatest: "spot-vol-beta/latest.json",
+  deskVol: "vol-stress/series.json",
   mag7: "mag7/oscillator.json",
   nysi: "breadth/nysi.json",
   nasi: "breadth/nasi.json",
@@ -47,6 +48,30 @@ async function loadVault() {
     }),
   );
   return Object.fromEntries(entries);
+}
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Mon Dec 7, 2026" for a YYYY-MM-DD session date. */
+export function sessionLabel(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso ?? "")) return null;
+  const [year, month, day] = iso.split("-").map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return `${DAYS[weekday]} ${MONTHS[month - 1]} ${day}, ${year}`;
+}
+
+export const MARKET_HEALTH_CAPTION_TAIL =
+  "Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, Sharpies, and NAAIM are as-of Desk proxies, not percentiles.";
+
+/** Eyebrow and caption copy from the newest committed print on the board. */
+export function marketHealthStamp(asOf) {
+  const label = sessionLabel(asOf);
+  if (!label) return { eye: "MARKET HEALTH SNAPSHOT · no committed print yet", caption: `Weekly Soft, Mid, and Crowded by ISO week. ${MARKET_HEALTH_CAPTION_TAIL}` };
+  return {
+    eye: `MARKET HEALTH SNAPSHOT · as of ${label} close CT`,
+    caption: `Weekly Soft, Mid, and Crowded through the ${label} close. ${MARKET_HEALTH_CAPTION_TAIL}`,
+  };
 }
 
 export function renderMarketHealth(board, doc = document) {
@@ -99,7 +124,12 @@ export function renderMarketHealth(board, doc = document) {
     body.append(tr);
   }
 
-  table.append(cols, head, body);
+  const stamp = marketHealthStamp(board.asOf);
+  const caption = el(doc, "caption", "visually-hidden", stamp.caption);
+  table.querySelector("caption")?.remove();
+  table.append(caption, cols, head, body);
+  const eye = doc.getElementById("mh-eye");
+  if (eye) eye.textContent = stamp.eye;
 
   const show = (node) => {
     if (!tip) return;

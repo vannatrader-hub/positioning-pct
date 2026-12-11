@@ -47,23 +47,21 @@ A search of this repo, its git history, and the 2026-11-01 research note found n
 
 To grow the window toward about three months, each new Friday needs its own recorded JPM sector percentile (one number per printed sector that week). A carry-forward applies only to a later Friday that has no fresh print, and only by copying a filed Desk freeze, the way W44 copies W43. It cannot be run backward to invent W29–W41. Soft vol needs the same kind of recorded residual if that chart lengthens with the weeks. MS, GS, and BoA lengthen only from their own prints, or from a desk lock that the current offsets still apply. Each new pack is a separate document: the pack schema caps a chart snapshot at eight weeks, and the read and the six chart articles are written by hand. `src/desk.js` is locked to the same eight weeks, so a longer `WEEKS` list also needs a real value for every indicator on every new week.
 
-## Spot Vol Beta — CSR does not feed the formula
+## Spot Vol Beta — CSR does not feed the desk estimate
 
 `public/data/vault/spot-vol-beta/series.json` already runs 2026-08-03 through 2026-10-29 (63 session closes), about three months. The chart’s first axis label is Aug 3. Earlier points were not rewritten.
 
-The desk estimate in `src/vault-svb.js` is `UV_Δ − (−0.70 × SPX%)`. That number is the estimate close. It is not the gauge (`svb`), which the schema requires on every point. The Oct 30 gauge file keeps them apart: gauge 2.98, desk estimate 2.57. The schema says not to fill the estimate from the gauge. The gauge is not filled from the formula either.
+The desk estimate is stored as a value only; its method is not shipped. That number is the estimate close. It is not the gauge (`svb`), which the schema requires on every point. The Oct 30 gauge file keeps them apart: gauge 2.98, desk estimate 2.57. The schema says not to fill the estimate from the gauge, and the gauge is not filled from the estimate.
 
 `public/data/vault/credit-spread-regime/csr.json` does have SPX and VIX closes from 2023-10-31 through 2026-10-29. Those columns were compared with the 63 committed Spot Vol Beta closes. They are not the same history:
 
 - SPX level matches on 0 of 63 dates. On 2026-10-29 the credit file’s SPX close is 7720.39 and the Spot Vol Beta close is 6874.40.
 - Daily SPX percent over the 62 sessions after the first close: correlation −0.17, same sign on 26 of 62 days.
-- On the 10 closes that store `uvDelta`, correlation with the credit file’s VIX close-to-close change is 0.14.
 - The four stored VIX close moves do not match that VIX change. 2026-09-02 is +1.6 in this series and −1.14 in the credit file. 2026-09-03 is +2.6 and −0.88. 2026-09-04 is +2.1 and +0.21. 2026-10-12 is +1.4 and +0.37.
-- Correlation of the gauge with the formula applied to the credit file’s VIX change and SPX percent is −0.03.
 
-Prepending those closes would splice a different SPX path onto the line and would invent the gauge. No estimate was added on closes that do not already store `uvDelta`. The credit file itself was not edited. Its SPX and VIX history is already the long series behind the Credit Spread Regime card.
+Prepending those closes would splice a different SPX path onto the line and would invent the gauge. No estimate was added on closes that do not already store one. The credit file itself was not edited. Its SPX and VIX history is already the long series behind the Credit Spread Regime card.
 
-To start the Spot Vol Beta line before 2026-08-03, each weekday session needs a recorded gauge close and an SPX close on the same scale as the existing overlay. Store `uvDelta` only when that input was written down at the close. Do not substitute the credit file’s VIX change. Store a VIX close move only when that move was recorded for this series.
+To start the Spot Vol Beta line before 2026-08-03, each weekday session needs a recorded gauge close and an SPX close on the same scale as the existing overlay. Store a desk estimate close only when it was written down at the close. Do not substitute the credit file’s VIX change. Store a VIX close move only when that move was recorded for this series.
 
 ## Market Health color board
 

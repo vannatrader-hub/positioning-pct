@@ -22,7 +22,9 @@ import { isoWeek, isoWeekRange } from "./iso-week.js";
 import { buildOscillator } from "./mag7-osc.js";
 
 export const MARKET_HEALTH_YEAR = 2026;
+/** The filed W29–W44 board. The live board rolls: the latest MARKET_HEALTH_SPAN weeks through the newest committed print. */
 export const MARKET_HEALTH_WEEKS = [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44];
+export const MARKET_HEALTH_SPAN = 16;
 
 export const MARKET_HEALTH_STATES = {
   soft: { state: "soft", name: "Soft", voice: "Buy index / possible bottom" },
@@ -98,7 +100,7 @@ export const NAAIM_PROXIES = [
 
 export const MARKET_HEALTH_ROWS = [
   { id: "soft-vol", label: "Soft Vol", kind: "live" },
-  { id: "vol-stress", label: "Vol Stress", kind: "live" },
+  { id: "vol-stress", label: "Desk Vol Gauge", kind: "live" },
   { id: "mag7", label: "Mag 7", kind: "live" },
   { id: "credit", label: "Credit / CSR", kind: "live" },
   { id: "global-fund", label: "Global fund", kind: "proxy", mark: "Proxy" },
@@ -143,6 +145,38 @@ function priorWeekKey(key) {
   const [year, month, day] = start.split("-").map(Number);
   const prev = new Date(Date.UTC(year, month - 1, day - 1));
   return isoWeek(prev.toISOString().slice(0, 10));
+}
+
+function weekNumber(key) {
+  return Number(key.slice(-2));
+}
+
+/** The newest session date across the live vault rows. Proxies and Demo never move the board. */
+export function marketHealthAsOf(docs = {}) {
+  const dates = [];
+  const push = (value) => {
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) dates.push(value.slice(0, 10));
+  };
+  const csrDates = docs.csr?.series?.t;
+  if (Array.isArray(csrDates)) push(csrDates.at(-1));
+  for (const id of ["nysi", "nasi", "ncfd", "ndtw", "ncfi", "ncth", "nyad", "nyhl", "spx"]) push(docs[id]?.bars?.at(-1)?.t);
+  push(docs.svbSeries?.points?.at(-1)?.date);
+  push(docs.svbLatest?.session);
+  push(docs.mag7?.dates?.at(-1));
+  const deskVol = (docs.deskVol?.points ?? []).filter((point) => point.value !== null && point.gap !== true);
+  push(deskVol.at(-1)?.date);
+  return dates.length ? dates.sort().at(-1) : null;
+}
+
+/**
+ * ISO week keys for the board: the `span` weeks ending at the week of `asOf`,
+ * oldest first. Without a date the board stays on the filed W29–W44.
+ */
+export function marketHealthWeekKeys(asOf, span = MARKET_HEALTH_SPAN) {
+  if (!asOf) return MARKET_HEALTH_WEEKS.map(marketHealthWeekKey);
+  const keys = [isoWeek(asOf)];
+  while (keys.length < span) keys.unshift(priorWeekKey(keys[0]));
+  return keys;
 }
 
 function indexByWeek(dates) {
@@ -349,6 +383,37 @@ function svbWeeks(series, latest) {
   return out;
 }
 
+/**
+ * Desk Vol Gauge weekly reads (public/data/vault/vol-stress/series.json): one
+ * close per session, gaps kept as gaps. A week is read at its last session: a
+ * marked gap there leaves the week empty, never filled from an earlier day.
+ */
+function deskVolWeeks(doc, after = null) {
+  const all = doc?.points ?? [];
+  // Only sessions after the committed gauge's last session: older gauge closes are never replaced.
+  const points = after ? all.filter((point) => point.date > after) : all;
+  if (!points.length) return new Map();
+  const valued = points.filter((point) => point.value !== null && point.gap !== true && Number.isFinite(point.value));
+  const weeks = indexByWeek(points.map((point) => point.date));
+  const valuedWeeks = indexByWeek(valued.map((point) => point.date));
+  const out = new Map();
+  for (const [key, hit] of weeks) {
+    const point = points[hit.index];
+    if (point.value === null || point.gap === true) {
+      out.set(key, { date: point.date, gap: true });
+      continue;
+    }
+    const prev = valuedWeeks.get(priorWeekKey(key));
+    out.set(key, {
+      date: point.date,
+      value: point.value,
+      wow: prev ? point.value - valued[prev.index].value : null,
+      gap: false,
+    });
+  }
+  return out;
+}
+
 function mag7Weeks(doc) {
   if (!doc?.dates?.length) return { map: new Map(), params: null };
   const osc = buildOscillator(doc);
@@ -519,9 +584,13 @@ function demoCell(label, week) {
  * and the breadth files. Missing files leave that row empty. Proxies and the
  * Put/Call Demo row do not depend on those files.
  */
-export function buildMarketHealth(docs = {}) {
+export function buildMarketHealth(docs = {}, options = {}) {
+  const asOf = marketHealthAsOf(docs);
+  const keys = options.weeks ? options.weeks.map(marketHealthWeekKey) : marketHealthWeekKeys(asOf);
   const credit = creditWeeks(docs.csr);
   const svb = svbWeeks(docs.svbSeries, docs.svbLatest);
+  const gaugeDates = [...(docs.svbSeries?.points ?? []).map((point) => point.date), docs.svbLatest?.session].filter((date) => typeof date === "string").sort();
+  const deskVol = deskVolWeeks(docs.deskVol, gaugeDates.at(-1) ?? null);
   const mag7 = mag7Weeks(docs.mag7);
   const nysi = breadthWeeks(docs.nysi, bucketSummation);
   const nasi = breadthWeeks(docs.nasi, bucketSummation);
@@ -534,8 +603,8 @@ export function buildMarketHealth(docs = {}) {
   const spx = spxWeeks(docs.spx);
 
   const rows = MARKET_HEALTH_ROWS.map((row) => {
-    const cells = MARKET_HEALTH_WEEKS.map((week) => {
-      const key = marketHealthWeekKey(week);
+    const cells = keys.map((key) => {
+      const week = weekNumber(key);
       if (row.id === "global-fund") return globalFundCell(row.label, week, key);
       if (row.id === "sharpies") return sharpiesCell(row.label, week, key);
       if (row.id === "naaim") return naaimCell(row.label, week, key);
@@ -558,6 +627,12 @@ export function buildMarketHealth(docs = {}) {
         return withBias(row.id, base, flags, row.label, week, facts.join(" · "));
       }
       if (row.id === "vol-stress") {
+        const deskRow = deskVol.get(key);
+        if (deskRow?.gap) return gapCell(row.label, week);
+        if (deskRow) {
+          const base = bucketSvb({ svb: deskRow.value, wow: deskRow.wow });
+          return withBias(row.id, base, flags, row.label, week, `desk estimate ${fmt(deskRow.value)} · ${deskRow.date}`);
+        }
         if (!svbRow) return gapCell(row.label, week);
         const base = bucketSvb(svbRow);
         const facts = [`gauge ${fmt(svbRow.svb)}`, svbRow.date];
@@ -601,5 +676,5 @@ export function buildMarketHealth(docs = {}) {
     return { ...row, cells };
   });
 
-  return { weeks: MARKET_HEALTH_WEEKS, rows };
+  return { weeks: keys.map(weekNumber), keys, asOf, rows };
 }

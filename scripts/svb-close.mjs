@@ -2,11 +2,11 @@
 /**
  * Appends one Spot Vol Beta session close for the Vault wall.
  *
- *   npm run svb:close -- --date 2026-11-02 --svb 1.92 --spx 6801.25 --uv-delta 2.10 --vix-move 1.4
+ *   npm run svb:close -- --date 2026-11-02 --svb 1.92 --spx 6801.25 --estimate 2.2 --vix-move 1.4
  *
  * --svb       Spot Vol Beta gauge at the close (primary reading)
  * --spx       SPX close
- * --uv-delta  underlying vol change at the close, for the desk estimate close
+ * --estimate  desk estimate close, as recorded at the close
  * --vix-move  VIX close-to-close move in points; 2 or more is a formal vol event
  * --recorded-at  ISO time with offset; defaults to now in Central time
  * --dir       data folder; defaults to public/data/vault/spot-vol-beta
@@ -20,7 +20,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildClose, formatSession } from "../src/vault-svb.js";
+import { buildClose, closeSpxPct, formatSession } from "../src/vault-svb.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -81,7 +81,8 @@ function main() {
   const series = JSON.parse(readFileSync(seriesPath, "utf8"));
   const latest = JSON.parse(readFileSync(latestPath, "utf8"));
 
-  if (args["uv-delta"] === undefined) throw new Error("--uv-delta is required: every routine close stores the desk estimate beside the gauge");
+  if (args["uv-delta"] !== undefined) throw new Error("--uv-delta is retired: pass the recorded desk estimate close with --estimate");
+  if (args.estimate === undefined) throw new Error("--estimate is required: every routine close stores the desk estimate close beside the gauge");
   const recordedAt = args["recorded-at"] ?? centralNow();
   const point = buildClose(
     series.points.at(-1),
@@ -89,11 +90,10 @@ function main() {
       date: args.date,
       svb: num(args, "svb"),
       spx: num(args, "spx"),
-      uvDelta: num(args, "uv-delta"),
+      estimate: num(args, "estimate"),
       vixCloseMove: num(args, "vix-move"),
       recordedAt,
     },
-    series.deskBeta,
   );
 
   const time = recordedAt.slice(11, 16);
@@ -104,8 +104,8 @@ function main() {
     asOfLabel: `${formatSession(point.date, { weekday: true })} · ${time} CT · session close`,
     closed: true,
     gauge: point.svb,
-    uvDelta: point.estimate.uvDelta,
-    spxPct: point.estimate.spxPct,
+    estimate: point.estimate.value,
+    spxPct: closeSpxPct(point, series.points.at(-1)),
     spx: point.spx,
   };
 
