@@ -4,7 +4,7 @@
   "sourceLabel": "Desk",
   "provider": "FRED",
   "asOf": "2026-12-10",
-  "updatedAt": "2026-12-12T06:32:58Z",
+  "updatedAt": "2026-12-12T11:58:44Z",
   "calendar": "S&P 500 sessions; ICE BofA OAS and VIX carried forward on sessions without a print",
   "units": {
     "hy": "bps",

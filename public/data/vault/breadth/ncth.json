@@ -6,7 +6,7 @@
   "kind": "pct-above-ma",
   "window": 200,
   "universe": "nasdaq-comp",
-  "universeCount": 2557,
+  "universeCount": 2556,
   "asOf": "2026-12-11",
   "period": "1D",
   "defaultRangeMonths": 60,
