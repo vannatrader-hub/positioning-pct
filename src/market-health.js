@@ -13,8 +13,6 @@ const BASE = `${import.meta.env?.BASE_URL ?? "/"}data/vault/`;
 
 const VAULT_FILES = {
   csr: "credit-spread-regime/csr.json",
-  svbSeries: "spot-vol-beta/series.json",
-  svbLatest: "spot-vol-beta/latest.json",
   deskVol: "vol-stress/series.json",
   mag7: "mag7/oscillator.json",
   nysi: "breadth/nysi.json",

@@ -4487,6 +4487,23 @@ a.archive-item-title:hover { text-decoration: underline; }
   line-height: 0.9;
 }
 
+.svb-est.svb-gauge-value.is-green { color: var(--mh-soft); }
+.svb-est.svb-gauge-value.is-red { color: var(--mh-crowded); }
+.svb-read.is-gauge { margin-bottom: 4px; }
+.svb-sw-green { background: var(--mh-soft); }
+.svb-sw-red { background: var(--mh-crowded); }
+.svb-signal-label { font-weight: 700; }
+
+.status.lv-green {
+  background: color-mix(in srgb, var(--mh-soft) 14%, transparent);
+  color: var(--mh-soft);
+}
+
+.status.lv-red {
+  background: color-mix(in srgb, var(--mh-crowded) 14%, transparent);
+  color: var(--mh-crowded);
+}
+
 .svb-sw-event {
   background: repeating-linear-gradient(135deg, var(--gold), var(--gold) 2px, var(--p-card) 2px, var(--p-card) 3.5px);
 }

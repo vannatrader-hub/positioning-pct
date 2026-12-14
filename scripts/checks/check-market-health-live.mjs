@@ -12,8 +12,6 @@ import { isoWeek } from "../../src/iso-week.js";
 
 const FILES = {
   csr: "credit-spread-regime/csr.json",
-  svbSeries: "spot-vol-beta/series.json",
-  svbLatest: "spot-vol-beta/latest.json",
   mag7: "mag7/oscillator.json",
   nysi: "breadth/nysi.json",
   nasi: "breadth/nasi.json",
@@ -29,7 +27,7 @@ const FILES = {
 
 export async function run({ assert, root }) {
   const docs = Object.fromEntries(Object.entries(FILES).map(([key, path]) => [key, JSON.parse(readFileSync(join(root, "public/data/vault", path), "utf8"))]));
-  const newest = [docs.csr.series.t.at(-1), ...["nysi", "nasi", "ncfd", "ndtw", "ncfi", "ncth", "nyad", "nyhl", "spx"].map((id) => docs[id].bars.at(-1).t), docs.svbSeries.points.at(-1).date, docs.svbLatest.session, docs.mag7.dates.at(-1)]
+  const newest = [docs.csr.series.t.at(-1), ...["nysi", "nasi", "ncfd", "ndtw", "ncfi", "ncth", "nyad", "nyhl", "spx"].map((id) => docs[id].bars.at(-1).t), docs.deskVol.points.filter((point) => point.value !== null).at(-1).date, docs.mag7.dates.at(-1)]
     .map((date) => date.slice(0, 10))
     .sort()
     .at(-1);
@@ -43,28 +41,33 @@ export async function run({ assert, root }) {
     const want = isoWeek(docs[id === "spx-ema" ? "spx" : id].bars.at(-1).t);
     assert(want !== board.keys.at(-1) || row.cells.at(-1).kind === "live", `${id} paints its newest week ${want}`);
   }
-  /* Desk Vol Gauge row: committed gauge closes through the gauge's last session, then the Desk Vol Gauge series; gaps stay gaps. */
-  const gaugeEnd = [docs.svbSeries.points.at(-1).date, docs.svbLatest.session].sort().at(-1);
+  /* Desk Vol Gauge row: the Desk Vol Gauge series only, one read per ISO week at its last session; a marked gap leaves the week empty. */
   const volStress = board.rows.find((row) => row.id === "vol-stress");
-  const withoutDeskVol = buildMarketHealth({ ...docs, deskVol: null });
-  const gaugeOnly = withoutDeskVol.rows.find((row) => row.id === "vol-stress");
   board.keys.forEach((key, index) => {
     const cell = volStress.cells[index];
-    const later = docs.deskVol.points.filter((point) => point.date > gaugeEnd && isoWeek(point.date) === key);
-    if (!later.length) {
-      assert(JSON.stringify(cell) === JSON.stringify(gaugeOnly.cells[index]), `${key} keeps the committed gauge close`);
+    const inWeek = docs.deskVol.points.filter((point) => isoWeek(point.date) === key);
+    if (!inWeek.length) {
+      assert(cell.kind === "gap", `${key} has no Desk Vol Gauge session and stays empty`);
       return;
     }
-    const last = later.at(-1);
+    const last = inWeek.at(-1);
     if (last.gap === true || last.value === null) assert(cell.kind === "gap", `${key} ends on a marked gap (${last.date}) and stays empty`);
-    else assert(cell.kind === "live" && cell.tip.includes(`desk estimate`) && cell.tip.includes(last.date), `${key} reads the Desk Vol Gauge close ${last.date}: ${cell.tip}`);
+    else assert(cell.kind === "live" && cell.tip.includes(last.date) && cell.tip.includes(`close ${String(last.value).replace("-", "−")}`), `${key} reads the Desk Vol Gauge close ${last.date}: ${cell.tip}`);
   });
-  const gaugeWeeksLater = board.keys.filter((key, index) => gaugeOnly.cells[index].kind !== "gap" && key > isoWeek(gaugeEnd));
-  assert(gaugeWeeksLater.length === 0, "the committed gauge has no week after its last session");
   const deskVolLast = docs.deskVol.points.filter((point) => point.value !== null).at(-1);
   const lastWeekCell = volStress.cells[board.keys.indexOf(isoWeek(deskVolLast.date))];
   assert(lastWeekCell && lastWeekCell.kind === "live" && lastWeekCell.tip.includes(deskVolLast.date), `the Desk Vol Gauge row reaches ${deskVolLast.date}`);
   assert(volStress.label === "Desk Vol Gauge", `Market Health row is named ${volStress.label}`);
+  /* Never spliced: the older committed gauge, even when handed to the engine, changes nothing. */
+  const oldGauge = {
+    svbSeries: JSON.parse(readFileSync(join(root, "public/data/vault/spot-vol-beta/series.json"), "utf8")),
+    svbLatest: JSON.parse(readFileSync(join(root, "public/data/vault/spot-vol-beta/latest.json"), "utf8")),
+  };
+  const withOld = buildMarketHealth({ ...docs, ...oldGauge });
+  assert(JSON.stringify(withOld.rows.find((row) => row.id === "vol-stress")) === JSON.stringify(volStress), "the Desk Vol Gauge row ignores the older committed gauge");
+  assert(JSON.stringify(withOld.rows) === JSON.stringify(board.rows) && withOld.asOf === board.asOf, "no Market Health row reads the older committed gauge");
+  const withoutVol = buildMarketHealth({ ...docs, deskVol: null });
+  assert(withoutVol.rows.find((row) => row.id === "vol-stress").cells.every((cell) => cell.kind === "gap"), "without the Desk Vol Gauge series the row is empty, not backfilled from another gauge");
 
   const keys = marketHealthWeekKeys("2027-01-05", 4);
   assert(JSON.stringify(keys) === '["2026-W51","2026-W52","2026-W53","2027-W01"]', `the window crosses the year: ${keys}`);

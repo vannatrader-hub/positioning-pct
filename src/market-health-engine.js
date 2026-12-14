@@ -160,8 +160,6 @@ export function marketHealthAsOf(docs = {}) {
   const csrDates = docs.csr?.series?.t;
   if (Array.isArray(csrDates)) push(csrDates.at(-1));
   for (const id of ["nysi", "nasi", "ncfd", "ndtw", "ncfi", "ncth", "nyad", "nyhl", "spx"]) push(docs[id]?.bars?.at(-1)?.t);
-  push(docs.svbSeries?.points?.at(-1)?.date);
-  push(docs.svbLatest?.session);
   push(docs.mag7?.dates?.at(-1));
   const deskVol = (docs.deskVol?.points ?? []).filter((point) => point.value !== null && point.gap !== true);
   push(deskVol.at(-1)?.date);
@@ -358,40 +356,15 @@ function creditWeeks(csr) {
   return out;
 }
 
-function svbWeeks(series, latest) {
-  const points = [...(series?.points ?? [])];
-  const last = points[points.length - 1];
-  if (latest?.session && Number.isFinite(latest.gauge) && (!last || latest.session > last.date)) {
-    points.push({
-      date: latest.session,
-      svb: latest.gauge,
-      provisional: latest.closed === false,
-    });
-  }
-  const indexed = indexByWeek(points.map((point) => point.date));
-  const out = new Map();
-  for (const [key, hit] of indexed) {
-    const prev = indexed.get(priorWeekKey(key));
-    const point = points[hit.index];
-    out.set(key, {
-      date: hit.date,
-      svb: point.svb,
-      wow: prev ? point.svb - points[prev.index].svb : null,
-      provisional: Boolean(point.provisional),
-    });
-  }
-  return out;
-}
-
 /**
  * Desk Vol Gauge weekly reads (public/data/vault/vol-stress/series.json): one
  * close per session, gaps kept as gaps. A week is read at its last session: a
  * marked gap there leaves the week empty, never filled from an earlier day.
+ * This is the only vol-stress source. The older committed gauge is not read,
+ * so the two series are never spliced.
  */
-function deskVolWeeks(doc, after = null) {
-  const all = doc?.points ?? [];
-  // Only sessions after the committed gauge's last session: older gauge closes are never replaced.
-  const points = after ? all.filter((point) => point.date > after) : all;
+function deskVolWeeks(doc) {
+  const points = doc?.points ?? [];
   if (!points.length) return new Map();
   const valued = points.filter((point) => point.value !== null && point.gap !== true && Number.isFinite(point.value));
   const weeks = indexByWeek(points.map((point) => point.date));
@@ -580,7 +553,7 @@ function demoCell(label, week) {
 }
 
 /**
- * `docs` is the committed vault: csr, svb series, svb latest, mag7 oscillator,
+ * `docs` is the committed vault: csr, the Desk Vol Gauge series (deskVol), mag7 oscillator,
  * and the breadth files. Missing files leave that row empty. Proxies and the
  * Put/Call Demo row do not depend on those files.
  */
@@ -588,9 +561,7 @@ export function buildMarketHealth(docs = {}, options = {}) {
   const asOf = marketHealthAsOf(docs);
   const keys = options.weeks ? options.weeks.map(marketHealthWeekKey) : marketHealthWeekKeys(asOf);
   const credit = creditWeeks(docs.csr);
-  const svb = svbWeeks(docs.svbSeries, docs.svbLatest);
-  const gaugeDates = [...(docs.svbSeries?.points ?? []).map((point) => point.date), docs.svbLatest?.session].filter((date) => typeof date === "string").sort();
-  const deskVol = deskVolWeeks(docs.deskVol, gaugeDates.at(-1) ?? null);
+  const deskVol = deskVolWeeks(docs.deskVol);
   const mag7 = mag7Weeks(docs.mag7);
   const nysi = breadthWeeks(docs.nysi, bucketSummation);
   const nasi = breadthWeeks(docs.nasi, bucketSummation);
@@ -610,9 +581,10 @@ export function buildMarketHealth(docs = {}, options = {}) {
       if (row.id === "naaim") return naaimCell(row.label, week, key);
       if (row.id === "put-call") return demoCell(row.label, week);
       const creditRow = credit.get(key);
-      const svbRow = svb.get(key);
+      const deskRow = deskVol.get(key);
+      const volRow = deskRow && !deskRow.gap ? { svb: deskRow.value, wow: deskRow.wow } : null;
       const magRow = mag7.map.get(key);
-      const flags = flagsFor(creditRow, creditRow, svbRow);
+      const flags = flagsFor(creditRow, creditRow, volRow);
       if (row.id === "soft-vol") {
         if (!creditRow || !Number.isFinite(creditRow.wow)) return gapCell(row.label, week);
         const print = SOFT_VOL_PRINTS[key];
@@ -627,17 +599,9 @@ export function buildMarketHealth(docs = {}, options = {}) {
         return withBias(row.id, base, flags, row.label, week, facts.join(" · "));
       }
       if (row.id === "vol-stress") {
-        const deskRow = deskVol.get(key);
-        if (deskRow?.gap) return gapCell(row.label, week);
-        if (deskRow) {
-          const base = bucketSvb({ svb: deskRow.value, wow: deskRow.wow });
-          return withBias(row.id, base, flags, row.label, week, `desk estimate ${fmt(deskRow.value)} · ${deskRow.date}`);
-        }
-        if (!svbRow) return gapCell(row.label, week);
-        const base = bucketSvb(svbRow);
-        const facts = [`gauge ${fmt(svbRow.svb)}`, svbRow.date];
-        if (svbRow.provisional) facts.push("close not appended");
-        return withBias(row.id, base, flags, row.label, week, facts.join(" · "));
+        if (!volRow) return gapCell(row.label, week);
+        const base = bucketSvb(volRow);
+        return withBias(row.id, base, flags, row.label, week, `close ${fmt(deskRow.value)} · ${deskRow.date}`);
       }
       if (row.id === "mag7") {
         if (!magRow || !Number.isFinite(magRow.value)) return gapCell(row.label, week);

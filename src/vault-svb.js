@@ -6,11 +6,12 @@
  * point at the close and leave earlier points alone.
  */
 
-import { TONE, drawDualLine, mountPlot, svg } from "./chart-svg.js";
+import { TONE, drawDualLine, drawGaugeLine, mountPlot, svg } from "./chart-svg.js";
 import { onDeskReady } from "./when-mounted.js";
 import { isFamilySurface } from "./family-entry.js";
 
 const DATA = `${import.meta.env?.BASE_URL ?? "/"}data/vault/spot-vol-beta/`;
+const DESK_GAUGE = `${import.meta.env?.BASE_URL ?? "/"}data/vault/vol-stress/series.json`;
 
 export const SIGNAL = 2;
 export const DIAL_MIN = 0;
@@ -316,22 +317,103 @@ function swatch(className) {
   return mark;
 }
 
-function publicBody(series, view) {
+/* Desk Vol Gauge (Live): one gauge, green below 2 and red at 2 and above. Series: public/data/vault/vol-stress/series.json. */
+
+const GAUGE_LOW = "var(--mh-soft, #25794a)";
+const GAUGE_HIGH = "var(--mh-crowded, #c13b3b)";
+
+export function fmtGauge(value) {
+  const text = formatSvb(value);
+  return text.startsWith("-") ? `−${text.slice(1)}` : text;
+}
+
+const isGap = (point) => point.gap === true || point.value === null || !Number.isFinite(point.value);
+
+/** The latest filed close, its color, and the sessions with no close. Gaps are never filled. */
+export function deskGaugeView(series) {
   const level = series.signal ?? SIGNAL;
+  const points = series.points ?? [];
+  const valued = points.filter((point) => !isGap(point));
+  if (!valued.length) throw new Error("desk vol gauge has no close");
+  const last = valued.at(-1);
+  const on = signalOn(last.value, level);
+  return {
+    level,
+    last,
+    on,
+    tone: on ? "red" : "green",
+    value: fmtGauge(last.value),
+    pill: on ? "At or above 2" : "Below 2",
+    stamp: `${formatSession(last.date, { weekday: true })} close`,
+    gaps: points.filter(isGap).map((point) => point.date),
+  };
+}
+
+export function deskGaugeTip(point, level = SIGNAL) {
+  if (isGap(point)) return [formatSession(point.date, { weekday: true }), CARD_NAME, "No close filed"];
+  return [formatSession(point.date, { weekday: true }), `${CARD_NAME} ${fmtGauge(point.value)}`, signalOn(point.value, level) ? "At or above 2" : "Below 2"];
+}
+
+function deskGaugeBody(series, view) {
   const body = el("div", "pchart-body");
-  const read = el("div", "svb-read is-public");
-  const num = el("p", view.estimateOn ? "svb-est is-signal" : "svb-est", view.estimate);
-  num.dataset.svbEstimate = view.estimate;
-  num.setAttribute("aria-label", `${cardName()} ${view.estimate}`);
+  const read = el("div", "svb-read is-public is-gauge");
+  const num = el("p", `svb-est svb-gauge-value is-${view.tone}`, view.value);
+  num.dataset.svbGauge = view.value;
+  num.dataset.tone = view.tone;
+  num.setAttribute("aria-label", `${CARD_NAME} ${view.value}`);
   const figure = el("div", "svb-public-figure");
-  figure.append(
-    num,
-    statusPill(view.estimateOn ? "At or above 2 · possible bottom" : "Below 2", view.estimateOn ? "signal" : "mid"),
-    el("p", "svb-session", view.sessionPlain),
-  );
+  figure.append(num, statusPill(view.pill, view.tone), el("p", "svb-session", view.stamp));
   read.append(figure);
-  body.append(read, closePlate(series, level));
+
+  const plate = el("div", "svb-plot");
+  const legend = el("div", "legend");
+  const low = el("span");
+  low.append(swatch("svb-sw-green"), document.createTextNode("Below 2"));
+  const high = el("span");
+  high.append(swatch("svb-sw-red"), document.createTextNode("2 and above"));
+  legend.append(low, high);
+  const host = el("div", "pc-plot");
+  host.id = "svb-plot";
+  plate.append(legend, host);
+  const sessions = el("ul", "visually-hidden");
+  for (const point of series.points) sessions.append(el("li", "", deskGaugeTip(point, view.level).join(", ")));
+  plate.append(sessions);
+
+  body.append(read, plate);
+  if (view.gaps.length) {
+    body.append(el("p", "svb-close", `No close is filed for ${view.gaps.map((date) => formatSession(date)).join(" or ")}. Those sessions stay blank.`));
+  }
   return body;
+}
+
+function gaugeSpec(series, view) {
+  const points = series.points;
+  return {
+    label: `${CARD_NAME} daily closes, ${formatSession(points[0].date)} through ${formatSession(view.last.date)}. Last close ${view.value}, ${view.on ? "at or above 2" : "below 2"}. Green below 2, red at 2 and above. Sessions with no close are left blank.`,
+    axisLabel: CARD_NAME,
+    labels: axisTicks(points),
+    values: points.map((point) => (isGap(point) ? null : point.value)),
+    signal: view.level,
+    signalLabel: "2",
+    lowColor: GAUGE_LOW,
+    highColor: GAUGE_HIGH,
+    endLabel: `${formatSession(view.last.date).replace(/, \d{4}$/, "")} · ${view.value}`,
+    grid: TONE.grid,
+    tip: (index) => deskGaugeTip(points[index], view.level),
+  };
+}
+
+async function loadDeskGauge(card) {
+  const res = await fetch(DESK_GAUGE);
+  if (!res.ok) throw new Error(`desk vol gauge ${res.status}`);
+  const series = await res.json();
+  if (series.sku !== "desk-vol-gauge" || !Array.isArray(series.points) || series.points.length < 2) throw new Error("series is not a close line");
+  const view = deskGaugeView(series);
+  const body = deskGaugeBody(series, view);
+  card.querySelector("#svb-asof").textContent = view.stamp;
+  card.querySelector("#svb-body").replaceChildren(body);
+  const paint = mountPlot(body.querySelector("#svb-plot"), drawGaugeLine);
+  paint(gaugeSpec(series, view));
 }
 
 function svbBody(series, view) {
@@ -479,6 +561,7 @@ function chartSpec(series) {
 }
 
 async function load(card) {
+  if (!isFamilySurface()) return loadDeskGauge(card);
   const indexRes = await fetch(`${DATA}index.json`);
   if (!indexRes.ok) throw new Error(`index ${indexRes.status}`);
   const files = await indexRes.json();
@@ -490,9 +573,8 @@ async function load(card) {
   if (series.sku !== "spot-vol-beta" || !Array.isArray(series.points) || series.points.length < 2) throw new Error("series is not a close line");
   if (typeof latest.gauge !== "number" || typeof latest.estimate !== "number" || typeof latest.spxPct !== "number") throw new Error("gauge is missing its desk estimate");
   const view = readout(latest, series);
-  const family = isFamilySurface();
-  const body = family ? svbBody(series, view) : publicBody(series, view);
-  card.querySelector("#svb-asof").textContent = family ? `${latest.asOfLabel} · ${view.feed}` : latest.asOfLabel;
+  const body = svbBody(series, view);
+  card.querySelector("#svb-asof").textContent = `${latest.asOfLabel} · ${view.feed}`;
   card.querySelector("#svb-body").replaceChildren(body);
   const host = body.querySelector("#svb-plot");
   const paint = mountPlot(host, drawDualLine);

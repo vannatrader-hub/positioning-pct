@@ -2394,7 +2394,7 @@ assert(readFileSync(join(root, "src/vault-gate.js"), "utf8").includes('new Custo
 const svbJs = readFileSync(join(root, "src/vault-svb.js"), "utf8");
 assert(wallJs.includes('import "./vault-svb.js"'), "the wall mounts Spot Vol Beta");
 assert(svbJs.includes("data/vault/spot-vol-beta/") && svbJs.includes("drawDualLine") && svbJs.includes('new CustomEvent("vault-open")') === false, "Spot Vol Beta loads its series and does not mint a second gate event");
-assert(svbJs.includes("onDeskReady") && svbJs.includes("ESTIMATE_LABEL") && svbJs.includes("publicBody") && svbJs.includes('getElementById("spot-vol-beta")'), "Vol Stress mounts on the desk and ships no formula or coefficient");
+assert(svbJs.includes("onDeskReady") && svbJs.includes("ESTIMATE_LABEL") && svbJs.includes("deskGaugeBody") && svbJs.includes('getElementById("spot-vol-beta")'), "Vol Stress mounts on the desk and ships no formula or coefficient");
 assert(svbJs.indexOf('"pct svb-gauge') < svbJs.indexOf('"svb-desk"'), "the gauge renders before the desk estimate");
 assert(css.includes(".svb-plot") && css.includes(".svb-gauge") && css.includes(".svb-desk"), "Spot Vol Beta has a gauge, a desk estimate, and a chart plate");
 assert(svbJs.includes('class: "svb-dial"') && svbJs.includes('class: "svb-needle"') && svbJs.includes("svbDial("), "Spot Vol Beta paints the live reading on a dial with a needle");
@@ -2525,7 +2525,7 @@ for (const [name, html] of [
 assert(wallPage.includes('<body class="is-vault">') && !wallPage.includes('data-surface="public"'), "Vault wall is not the public chip surface");
 const familyWall = readFileSync(join(root, "insight/vol/index.html"), "utf8");
 assert(FAMILY_ENTRY === "m4c8q" && familyWall.includes('data-family-entry="hub"') && !familyWall.includes(FAMILY_ENTRY) && familyWall.includes('src="/src/hub-gate.js"') && familyWall.includes('id="vault-content"'), "the gauge stays on the family wall");
-assert(svbJs.includes("isFamilySurface") && svbJs.includes("publicBody") && svbJs.includes("svbDial("), "family renders the gauge and the public card renders the desk number");
+assert(svbJs.includes("isFamilySurface") && svbJs.includes("deskGaugeBody") && svbJs.includes("svbDial("), "family renders the gauge and the public card renders the desk number");
 assert(readFileSync(join(root, "positioning/desk/index.html"), "utf8").includes(">Trade Idea</h2>"), "the public desk names Trade Idea");
 assert(!readFileSync(join(root, "positioning/desk/index.html"), "utf8").includes("Study desk"), "Study desk is renamed on the public desk");
 const ideasPage = readFileSync(join(root, "positioning/ideas/index.html"), "utf8");
@@ -3427,8 +3427,7 @@ assert(carryPack.carryForward.from === "2026-10-23", "W44 pack is the Oct 23 car
 
 const mhDocs = {
   csr: csrDoc,
-  svbSeries: JSON.parse(readFileSync(join(root, "public/data/vault/spot-vol-beta/series.json"), "utf8")),
-  svbLatest: pulseSvb,
+  deskVol: JSON.parse(readFileSync(join(root, "public/data/vault/vol-stress/series.json"), "utf8")),
   mag7: oscDoc,
   nysi: breadthDocs.nysi,
   nasi: breadthDocs.nasi,
@@ -3449,9 +3448,9 @@ assert(mhAtWeek("soft-vol", 33).state === "crowded" && mhAtWeek("soft-vol", 39).
 assert(mhAtWeek("soft-vol", 42).state === "soft-extreme" && mhAtWeek("soft-vol", 42).tip.includes("−1.0"), "W42 surge stays green and names the filed residual");
 assert(mhAtWeek("soft-vol", 43).base === "crowded" && mhAtWeek("soft-vol", 43).state === "soft", "W43 cheap vol is leaned green by credit stress");
 assert(mhAtWeek("soft-vol", 44).tip.includes("carried from Oct 23"), "W44 names the carried residual");
-assert(mhAtWeek("vol-stress", 29).state === "empty" && mhAtWeek("vol-stress", 32).state === "crowded", "Vol Stress starts with the August closes");
-assert(mhAtWeek("vol-stress", 36).state === "soft-extreme" && mhAtWeek("vol-stress", 44).state === "soft-extreme", "the 2.18 and 2.98 gauges are soft");
-assert(mhAtWeek("vol-stress", 44).tip.includes("2.98") && mhAtWeek("vol-stress", 44).tip.includes("close not appended"), "W44 uses the latest gauge and says the close is not appended");
+assert([29, 32, 36, 38].every((week) => mhAtWeek("vol-stress", week).state === "empty") && mhAtWeek("vol-stress", 39).state === "crowded", "the Desk Vol Gauge row starts with the Sep 25 close and leaves earlier weeks empty");
+assert(mhAtWeek("vol-stress", 42).state === "soft-extreme" && mhAtWeek("vol-stress", 42).tip.includes("2.98") && mhAtWeek("vol-stress", 42).tip.includes("2026-10-16"), "the Oct 16 Desk Vol Gauge close of 2.98 is soft-extreme");
+assert(mhAtWeek("vol-stress", 44).tip.includes("1.47") && mhAtWeek("vol-stress", 44).tip.includes("2026-10-30") && !mhAtWeek("vol-stress", 44).tip.includes("close not appended"), "W44 reads the Desk Vol Gauge Oct 30 close, not the older gauge print");
 assert(mhAtWeek("mag7", 29).state === "crowded" && mhAtWeek("mag7", 44).state === "soft", "Mag 7 is crowded in July and soft at the Oct 30 oscillator");
 assert(
   mhAtWeek("credit", 42).state === "crowded-extreme" &&
