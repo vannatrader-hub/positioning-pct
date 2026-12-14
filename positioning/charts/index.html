@@ -14,6 +14,7 @@
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="module" src="/src/theme.js"></script>
+    <script type="module" src="/src/desk-narrative.js"></script>
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
@@ -64,7 +65,11 @@
             week to move the weekly charts, and switch houses where more than one bank reads the same thing. Soft Vol
             is the daily EOD series and keeps its own scale.
           </p>
-          <p class="asof-line pill" id="asof-line">Week of Oct 23, 2026 · JPM · MS · GS · BoA · Desk</p>
+          <p class="asof-line pill" id="asof-line">Reading the latest week… · JPM · MS · GS · BoA · Desk</p>
+        </section>
+
+        <section class="dnar" id="desk-brief-charts" data-desk-narrative aria-busy="true" aria-label="Desk brief">
+          <p class="hint">Reading the desk brief…</p>
         </section>
 
         <section class="controls" aria-label="Reading controls">
@@ -81,7 +86,7 @@
           <div class="control">
             <div class="history-top">
               <h2 id="history-label">History</h2>
-              <p class="history-date" id="history-date">Oct 23, 2026</p>
+              <p class="history-date" id="history-date">Loading…</p>
             </div>
             <input id="week" type="range" min="0" max="7" value="7" aria-labelledby="history-label" />
             <p class="hint">8 weeks of history on the weekly charts. Soft Vol prints each cash close and does not follow this slider.</p>
@@ -108,12 +113,12 @@
                 <p class="icard-sub">The 11 Select Sector funds, XLF to XLC, as positioning percentiles on one Soft ↔ Crowded scale.</p>
               </div>
               <div class="sec-scrub">
-                <p class="sec-asof" id="sectors-asof" aria-live="polite">As of W43 · Fri Oct 23, 2026 CT</p>
-                <input id="sectors-week" type="range" min="0" max="7" step="1" value="7" aria-label="Soft↔Crowded week" aria-valuetext="As of W43 · Fri Oct 23, 2026 CT" />
+                <p class="sec-asof" id="sectors-asof" aria-live="polite">Reading the sector weeks…</p>
+                <input id="sectors-week" type="range" min="0" max="7" step="1" value="7" aria-label="Soft↔Crowded week" aria-valuetext="Loading" />
                 <div class="sec-ticks" aria-hidden="true">
-                  <span id="sectors-week-start">W36</span>
-                  <span id="sectors-week-now">▲ W43</span>
-                  <span id="sectors-week-end">W43</span>
+                  <span id="sectors-week-start">—</span>
+                  <span id="sectors-week-now">▲</span>
+                  <span id="sectors-week-end">—</span>
                 </div>
               </div>
             </header>

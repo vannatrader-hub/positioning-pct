@@ -529,6 +529,136 @@ export function drawDualLine(root, spec, width, height) {
   };
 }
 
+/**
+ * One gauge line, red at the signal and above, green below it. Gaps (null values)
+ * break the line and are never bridged. spec: { labels, values (number | null), signal,
+ * lowColor, highColor, axisLabel, endLabel, signalLabel, tip(index) → lines }
+ */
+export function drawGaugeLine(root, spec, width, height) {
+  const { labels, values } = spec;
+  const n = values.length;
+  const narrow = width < 360;
+  const pad = { top: 22, right: narrow ? 16 : 24, bottom: 36, left: 46 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+  const signal = spec.signal ?? 2;
+  const lowColor = spec.lowColor ?? "var(--mh-soft, #25794a)";
+  const highColor = spec.highColor ?? "var(--mh-crowded, #c13b3b)";
+  const valued = values.filter((value) => Number.isFinite(value));
+  const vMin = Math.min(...valued, signal);
+  const vMax = Math.max(...valued, signal);
+  const span = Math.max(vMax - vMin, 1);
+  const lo = vMin - span * 0.12;
+  const hi = vMax + span * 0.16;
+  const x = (index) => pad.left + (n === 1 ? plotW / 2 : (index / (n - 1)) * plotW);
+  const y = (value) => pad.top + (1 - (value - lo) / (hi - lo)) * plotH;
+  const right = pad.left + plotW;
+  const bottom = pad.top + plotH;
+  const colorOf = (value) => (value >= signal ? highColor : lowColor);
+
+  root.append(svg("text", { x: pad.left, y: 13, class: "pc-axis svb-axis-name" }, spec.axisLabel ?? "Desk Vol Gauge"));
+
+  for (const tick of niceTicks(lo, hi, Math.max(3, Math.round(plotH / 52)))) {
+    if (tick < lo - 1e-9 || tick > hi + 1e-9) continue;
+    const ty = y(tick);
+    root.append(
+      svg("line", { x1: pad.left, x2: right, y1: ty, y2: ty, stroke: spec.grid ?? TONE.grid }),
+      svg("text", { x: pad.left - 8, y: ty + 3.5, "text-anchor": "end", class: "pc-axis" }, Number.isInteger(tick) ? String(tick).replace("-", "−") : tick.toFixed(1).replace("-", "−")),
+    );
+  }
+
+  const gy = y(signal);
+  root.append(
+    svg("line", { x1: pad.left, x2: right, y1: gy, y2: gy, stroke: highColor, "stroke-width": 1.15, "stroke-dasharray": "5 4" }),
+    svg("text", { x: right, y: gy - 5, "text-anchor": "end", class: "pc-axis svb-signal-label", fill: highColor }, spec.signalLabel ?? "2"),
+  );
+
+  /* Segments between adjacent valued sessions; a gap on either side breaks the line. */
+  for (let index = 0; index < n - 1; index += 1) {
+    const a = values[index];
+    const b = values[index + 1];
+    if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
+    const ax = x(index);
+    const bx = x(index + 1);
+    const common = { fill: "none", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" };
+    if ((a >= signal) === (b >= signal)) {
+      root.append(svg("line", { ...common, x1: ax, y1: y(a), x2: bx, y2: y(b), stroke: colorOf(a) }));
+      continue;
+    }
+    const t = (signal - a) / (b - a);
+    const cx = ax + (bx - ax) * t;
+    root.append(
+      svg("line", { ...common, x1: ax, y1: y(a), x2: cx, y2: gy, stroke: colorOf(a) }),
+      svg("line", { ...common, x1: cx, y1: gy, x2: bx, y2: y(b), stroke: colorOf(b) }),
+    );
+  }
+  values.forEach((value, index) => {
+    if (!Number.isFinite(value)) return;
+    const isolated = !Number.isFinite(values[index - 1]) && !Number.isFinite(values[index + 1]);
+    if (!isolated && n > 60) return;
+    root.append(svg("circle", { cx: x(index), cy: y(value), r: isolated ? 3.2 : 2.2, fill: colorOf(value) }));
+  });
+
+  const lastIndex = values.map((value) => Number.isFinite(value)).lastIndexOf(true);
+  const lastX = x(lastIndex);
+  const lastY = y(values[lastIndex]);
+  root.append(svg("circle", { cx: lastX, cy: lastY, r: 7.2, fill: "none", stroke: colorOf(values[lastIndex]), "stroke-width": 2.4 }));
+  if (spec.endLabel) {
+    const labelW = spec.endLabel.length * 6.4 + 10;
+    const lx = Math.max(pad.left + labelW + 4, Math.min(lastX - 8, right));
+    const ly = Math.min(bottom - 6, lastY + 22);
+    root.append(
+      svg("rect", { x: lx - labelW, y: ly - 12, width: labelW, height: 16, rx: 4, fill: TONE.paper, stroke: "rgba(var(--p-shade, 11, 13, 18), 0.12)" }),
+      svg("text", { x: lx - 5, y: ly, "text-anchor": "end", class: "pc-axis svb-end-label" }, spec.endLabel),
+    );
+  }
+
+  const kept = [];
+  labels.forEach((label, index) => {
+    if (!label) return;
+    const last = index === n - 1;
+    const px = x(index);
+    if (!last && kept.length && px - x(kept[kept.length - 1].index) < 64) return;
+    if (last && kept.length && px - x(kept[kept.length - 1].index) < 56) kept.pop();
+    kept.push({ label, index });
+  });
+  for (const item of kept) {
+    const last = item.index === n - 1;
+    const first = item.index === kept[0].index;
+    root.append(svg("text", { x: x(item.index), y: height - 8, "text-anchor": last ? "end" : first ? "start" : "middle", class: "pc-axis" }, item.label));
+  }
+
+  const marker = svg("circle", { r: 5.5, fill: TONE.paper, stroke: TONE.ink, "stroke-width": 2, visibility: "hidden", "pointer-events": "none" });
+  root.append(marker);
+  const tip = tooltip(root, { top: pad.top, bottom, left: pad.left, right });
+  const nearest = (px) => Math.round(Math.min(n - 1, Math.max(0, ((px - pad.left) / plotW) * (n - 1))));
+  const inside = (px, py) => px >= pad.left - 8 && px <= right + 8 && py >= pad.top - 8 && py <= bottom + 8;
+  return {
+    move(px, py) {
+      if (!inside(px, py)) {
+        marker.setAttribute("visibility", "hidden");
+        tip.hide();
+        return;
+      }
+      const index = nearest(px);
+      const value = values[index];
+      if (Number.isFinite(value)) {
+        marker.setAttribute("cx", x(index));
+        marker.setAttribute("cy", y(value));
+        marker.setAttribute("stroke", colorOf(value));
+        marker.setAttribute("visibility", "visible");
+      } else {
+        marker.setAttribute("visibility", "hidden");
+      }
+      tip.show(x(index), spec.tip ? spec.tip(index) : [labels[index]]);
+    },
+    leave() {
+      marker.setAttribute("visibility", "hidden");
+      tip.hide();
+    },
+  };
+}
+
 /** Diverging weekly columns around zero, for the Soft Vol residual. spec: { labels, values, week, tone(v), ghosts, tip, onPick } */
 export function drawResidual(root, spec, width, height) {
   const { labels, values, week } = spec;

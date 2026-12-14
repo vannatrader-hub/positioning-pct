@@ -1,17 +1,17 @@
 {
   "schema": "desk-composite-soft-crowded v1",
-  "date": "2026-12-05",
-  "generated_at": "2026-12-05T19:56:25-06:00",
-  "status": "new input",
-  "no_new_input": false,
-  "held_from": null,
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T02:49:12-06:00",
+  "status": "no new input",
+  "no_new_input": true,
+  "held_from": "2026-12-08",
   "bucket_labels": {
     "Soft": "score < 0.40",
     "Neutral": "0.40 <= score < 0.67 (methodology 'Fair')",
     "Crowded": "score >= 0.67"
   },
   "overall": {
-    "score": 0.3695,
+    "score": 0.392,
     "bucket": "Soft"
   },
   "sectors": {
@@ -19,9 +19,9 @@
       "ticker": "XLF",
       "name": "Financial Select Sector SPDR Fund",
       "short": "Financials",
-      "score": 0.37,
+      "score": 0.34,
       "bucket": "Soft",
-      "as_of": "2026-11-10",
+      "as_of": "2026-12-03",
       "low_confidence": false,
       "single_bank": false,
       "banks": [
@@ -34,10 +34,10 @@
       "ticker": "XLK",
       "name": "Technology Select Sector SPDR Fund",
       "short": "Technology",
-      "score": 0.265,
-      "bucket": "Soft",
-      "as_of": "2026-11-10",
-      "low_confidence": true,
+      "score": 0.42,
+      "bucket": "Neutral",
+      "as_of": "2026-12-03",
+      "low_confidence": false,
       "single_bank": false,
       "banks": [
         "DB",
@@ -49,9 +49,9 @@
       "ticker": "XLE",
       "name": "Energy Select Sector SPDR Fund",
       "short": "Energy",
-      "score": 0.725,
+      "score": 0.795,
       "bucket": "Crowded",
-      "as_of": "2026-11-10",
+      "as_of": "2026-12-03",
       "low_confidence": false,
       "single_bank": false,
       "banks": [
@@ -64,12 +64,13 @@
       "ticker": "XLV",
       "name": "Health Care Select Sector SPDR Fund",
       "short": "Health Care",
-      "score": 0.57,
+      "score": 0.425,
       "bucket": "Neutral",
-      "as_of": "2026-11-10",
-      "low_confidence": false,
-      "single_bank": true,
+      "as_of": "2026-12-03",
+      "low_confidence": true,
+      "single_bank": false,
       "banks": [
+        "DB",
         "JPM"
       ],
       "no_verified_read": false
@@ -78,9 +79,9 @@
       "ticker": "XLI",
       "name": "Industrial Select Sector SPDR Fund",
       "short": "Industrials",
-      "score": 0.27,
+      "score": 0.295,
       "bucket": "Soft",
-      "as_of": "2026-11-10",
+      "as_of": "2026-12-03",
       "low_confidence": true,
       "single_bank": false,
       "banks": [
@@ -93,10 +94,10 @@
       "ticker": "XLY",
       "name": "Consumer Discretionary Select Sector SPDR Fund",
       "short": "Consumer Discretionary",
-      "score": 0.385,
-      "bucket": "Soft",
-      "as_of": "2026-11-10",
-      "low_confidence": true,
+      "score": 0.68,
+      "bucket": "Crowded",
+      "as_of": "2026-12-03",
+      "low_confidence": false,
       "single_bank": false,
       "banks": [
         "DB",
@@ -108,12 +109,13 @@
       "ticker": "XLP",
       "name": "Consumer Staples Select Sector SPDR Fund",
       "short": "Consumer Staples",
-      "score": 0.44,
-      "bucket": "Neutral",
-      "as_of": "2026-11-10",
-      "low_confidence": false,
-      "single_bank": true,
+      "score": 0.305,
+      "bucket": "Soft",
+      "as_of": "2026-12-03",
+      "low_confidence": true,
+      "single_bank": false,
       "banks": [
+        "DB",
         "JPM"
       ],
       "no_verified_read": false
@@ -122,12 +124,13 @@
       "ticker": "XLU",
       "name": "Utilities Select Sector SPDR Fund",
       "short": "Utilities",
-      "score": 0.53,
-      "bucket": "Neutral",
-      "as_of": "2026-11-10",
-      "low_confidence": false,
-      "single_bank": true,
+      "score": 0.29,
+      "bucket": "Soft",
+      "as_of": "2026-12-03",
+      "low_confidence": true,
+      "single_bank": false,
       "banks": [
+        "DB",
         "JPM"
       ],
       "no_verified_read": false
@@ -136,12 +139,13 @@
       "ticker": "XLB",
       "name": "Materials Select Sector SPDR Fund",
       "short": "Materials",
-      "score": 0.63,
+      "score": 0.4,
       "bucket": "Neutral",
-      "as_of": "2026-11-10",
-      "low_confidence": false,
-      "single_bank": true,
+      "as_of": "2026-12-03",
+      "low_confidence": true,
+      "single_bank": false,
       "banks": [
+        "DB",
         "JPM"
       ],
       "no_verified_read": false
@@ -150,13 +154,15 @@
       "ticker": "XLRE",
       "name": "Real Estate Select Sector SPDR Fund",
       "short": "Real Estate",
-      "score": null,
-      "bucket": null,
-      "as_of": null,
+      "score": 0.47,
+      "bucket": "Neutral",
+      "as_of": "2026-12-03",
       "low_confidence": false,
-      "single_bank": false,
-      "banks": [],
-      "no_verified_read": true
+      "single_bank": true,
+      "banks": [
+        "DB"
+      ],
+      "no_verified_read": false
     },
     "XLC": {
       "ticker": "XLC",

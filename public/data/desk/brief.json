@@ -1,0 +1,29 @@
+{
+  "sku": "desk-brief",
+  "house": "Desk",
+  "title": "Desk positioning is 0.39 Soft, with 27.8 pts of cushion to Crowded. Energy and Consumer Discretionary read Crowded, and credit is still in STRESS.",
+  "asOf": "2026-12-08",
+  "publishedAt": "2026-12-08T02:52:55-06:00",
+  "inputsAsOf": {
+    "composite": "2026-12-08",
+    "credit": "2026-12-04",
+    "softVol": "2026-12-03",
+    "breadth": "2026-12-07"
+  },
+  "lede": "The Desk Composite reads 0.39 Soft as of the Dec 8 composite, leaving 27.8 pts of cushion before the 0.67 Crowded line. On Nov 2, the composite was 0.71 Crowded, with no cushion left. Two sectors read Crowded, Energy 0.80 and Consumer Discretionary 0.68, and credit is still STRESS as of Dec 4: high yield 355 bp, investment grade 94 bp, z 2.45.",
+  "whatChanged": [
+    "Overall reads 0.39 Soft as of the Dec 8 composite. The change from 0.37 came from correcting an input date, not from positioning moving. On Nov 2 it was 0.71 Crowded, revised from 0.73 by dating the BofA survey to its publish dates, and Nov 2 is still Crowded.",
+    "The cushion to the 0.67 Crowded line is 27.8 pts as of the Dec 8 composite, up from 0 pts on Nov 2.",
+    "Five sector buckets changed since the Dec 5 composite: Staples and Utilities went from Neutral to Soft, Real Estate from unprinted to Neutral, Technology from Soft to Neutral, and Consumer Discretionary from Soft to Crowded. These come from a second bank's sector prints loaded overnight and a change in how the desk counts that bank, not from a new JPM print, and JPM's Nov 10 reads are unchanged.",
+    "Credit is still STRESS as of Dec 4: high yield 355 bp, investment grade 94 bp, z 2.45. Breadth as of Dec 7 is still below zero, with NYSI at -432.08 and NASI at -648.40, both up from Nov 24."
+  ],
+  "report": [
+    "Positioning. Overall reads 0.39 Soft as of the Dec 8 composite. It blends 15 bank inputs from 7 banks, and they disagree: GS sentiment 0.76 (Dec 4) against GS systematic macro 0.05 (Dec 4), JPM CTA 0.19 (Nov 30) and Nomura systematic 0.04 (Dec 1).",
+    "Cushion. The cushion to the 0.67 Crowded line is 27.8 pts as of the Dec 8 composite. On Nov 2, the composite was 0.71 Crowded, so the cushion was 0 pts.",
+    "Sector board as of the Dec 8 composite. Soft: Utilities 0.29, Industrials 0.30, Communication Services 0.30, Staples 0.31, Financials 0.34. Neutral: Materials 0.40, Technology 0.42, Health Care 0.43, Real Estate 0.47. Crowded: Consumer Discretionary 0.68, Energy 0.80. It uses JPM's Nov 10 print and a second bank's weekly sector print (data as of Dec 3).",
+    "Where the banks disagree, the board value comes first, then each bank's read. Technology 0.42 Neutral: a second bank 0.38 Soft (Dec 3) vs JPM 0.46 Neutral (Nov 10). Staples 0.31 Soft: a second bank 0.17 Soft (Dec 3) vs JPM 0.44 Neutral (Nov 10). Utilities 0.29 Soft: a second bank 0.05 Soft (Dec 3) vs JPM 0.53 Neutral (Nov 10). Health Care 0.43 Neutral: a second bank 0.28 Soft (Dec 3) vs JPM 0.57 Neutral (Nov 10). Industrials 0.30 Soft: a second bank 0.16 Soft (Dec 3) vs JPM 0.43 Neutral (Nov 10). Materials 0.40 Neutral: a second bank 0.17 Soft (Dec 3) vs JPM 0.63 Neutral (Nov 10). Consumer Discretionary 0.68 Crowded: a second bank 0.63 Neutral (Dec 3) vs JPM 0.73 Crowded (Nov 10). Both banks agree on Financials (a second bank 0.32 Dec 3, JPM 0.36 Nov 10, board 0.34 Soft) and Energy (a second bank 0.86 Dec 3, JPM 0.73 Nov 10, board 0.80 Crowded). Communication Services rests on JPM alone (0.30, Nov 10), and Real Estate on a second bank alone (0.47, Dec 3).",
+    "Credit. As of Dec 4: high yield 355 bp (348 bp on Dec 3), investment grade 94 bp (93 bp on Dec 3). z is 2.45, which is STRESS.",
+    "Vol. The desk vol gauge, Soft Vol, was -13.1 as of Dec 3 and reads calm, but that reading is dated. VIX closed at 18.46 that day, and no Soft Vol close is filed for Dec 4 or Dec 7.",
+    "Breadth. As of Dec 7: NYSI -432.08 (Dec 4: -433.13) and NASI -648.40 (Dec 4: -654.84). Both are still below zero and up from Nov 24 (NYSI -617.90, NASI -856.18)."
+  ]
+}

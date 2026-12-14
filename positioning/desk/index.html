@@ -14,6 +14,7 @@
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="module" src="/src/theme.js"></script>
+    <script type="module" src="/src/desk-narrative.js"></script>
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
@@ -60,7 +61,11 @@
             Ten categories of bank-style positioning reads, each redrawn on one Soft ↔ Crowded scale.
             Green is light positioning. Dark is crowded. Sector cards read the latest filed sector print.
           </p>
-          <p class="asof-line pill" id="asof-line">Sectors as of Nov 3, 2026 · Vol gauge week of Oct 23, 2026 · All sources</p>
+          <p class="asof-line pill" id="asof-line">Reading the latest prints… · All sources</p>
+        </section>
+
+        <section class="dnar" id="desk-brief-positioning-desk" data-desk-narrative aria-busy="true" aria-label="Desk brief">
+          <p class="hint">Reading the desk brief…</p>
         </section>
 
         <section class="controls" aria-label="Reading controls">
@@ -72,7 +77,7 @@
           <div class="control">
             <div class="history-top">
               <h2 id="history-label">History</h2>
-              <p class="history-date" id="history-date">Oct 23, 2026</p>
+              <p class="history-date" id="history-date">Loading…</p>
             </div>
             <input id="week" type="range" min="0" max="7" value="7" aria-labelledby="history-label" />
             <p class="hint">8 weeks of history for the Desk vol gauge. Sector cards stay on the filed print.</p>
@@ -97,9 +102,9 @@
           <div class="section-head">
             <div class="section-title-row">
               <h2 id="study-title">Trade Idea</h2>
-              <span class="section-count" id="study-count">JPM · as of Nov 3, 2026</span>
+              <span class="section-count" id="study-count">JPM · loading…</span>
             </div>
-            <p class="overview-headline" id="study-summary">Latest JPM sector print, as of Nov 3, 2026.</p>
+            <p class="overview-headline" id="study-summary">Reading the latest JPM sector print…</p>
             <p class="hint">
               Extreme soft or crowded sectors on the latest JPM sector print. Each tab is a trade idea from the latest close.
             </p>

@@ -266,7 +266,8 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
       ? `The cushion before the Crowded extreme is 0 pts. Mag 7 is already inside that band.`
       : `The cushion before the Crowded extreme is ${cushion} pts.`,
   ];
-  if (volLine) bear.push(`Vol stress printed ${volLine} on the ${monthDay(asOf ?? panel.date)} desk day, inside the band at 2 or more.`);
+  /* A bear-case line only while the gauge is at or above 2. Below 2 it is not a bear point, and an old print is never carried as the current read. */
+  if (volLine && Number(vol) >= 2) bear.push(`Vol stress printed ${volLine} on the ${monthDay(asOf ?? panel.date)} desk day, inside the band at 2 or more.`);
 
   const creditChipLabel = creditArmed ? "Credit armed" : creditNear ? "Credit near trigger" : "";
 

@@ -3,9 +3,6 @@
   "sku": "spot-vol-beta",
   "cadence": "1d-close",
   "signal": 2,
-  "deskBeta": -0.7,
-  "formula": "UV_Δ − (−0.70 × SPX%)",
-  "formulaLabel": "desk estimate",
   "note": "A print at or above 2 is the house possible-bottom signal. A formal vol event is a VIX close move of 2 points or more. After a formal event, the house path is back toward the prior SPX close inside about three weeks.",
   "points": [
     {
@@ -336,8 +333,6 @@
       "spx": 6721.49,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.61,
-        "spxPct": -0.08,
         "value": 0.55
       }
     },
@@ -347,8 +342,6 @@
       "spx": 6730.24,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.3,
-        "spxPct": 0.13,
         "value": 0.39
       }
     },
@@ -358,8 +351,6 @@
       "spx": 6755.21,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.31,
-        "spxPct": 0.37,
         "value": 0.57
       }
     },
@@ -369,8 +360,6 @@
       "spx": 6760.32,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.23,
-        "spxPct": 0.08,
         "value": 0.29
       }
     },
@@ -380,8 +369,6 @@
       "spx": 6769.93,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.47,
-        "spxPct": 0.14,
         "value": 0.57
       }
     },
@@ -391,8 +378,6 @@
       "spx": 6784.18,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.66,
-        "spxPct": 0.21,
         "value": 0.81
       }
     },
@@ -402,8 +387,6 @@
       "spx": 6812.35,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.55,
-        "spxPct": 0.42,
         "value": 0.84
       }
     },
@@ -413,8 +396,6 @@
       "spx": 6838.9,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.8,
-        "spxPct": 0.39,
         "value": 1.07
       }
     },
@@ -424,8 +405,6 @@
       "spx": 6856.15,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 0.92,
-        "spxPct": 0.25,
         "value": 1.1
       }
     },
@@ -435,8 +414,6 @@
       "spx": 6874.4,
       "origin": "seed",
       "estimate": {
-        "uvDelta": 1.28,
-        "spxPct": 0.27,
         "value": 1.47
       }
     }

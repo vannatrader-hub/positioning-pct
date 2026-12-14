@@ -218,16 +218,18 @@ export function loadPulse() {
 
 async function fetchPulse() {
   const base = import.meta.env.BASE_URL;
-  const [csrRes, svbRes] = await Promise.all([
+  const [csrRes, volRes] = await Promise.all([
     fetch(`${base}data/vault/credit-spread-regime/csr.json`),
-    fetch(`${base}data/vault/spot-vol-beta/latest.json`),
+    fetch(`${base}data/vault/vol-stress/series.json`),
   ]);
-  if (!csrRes.ok || !svbRes.ok) throw new Error("desk read unavailable");
-  const [csr, svb, financials] = await Promise.all([csrRes.json(), svbRes.json(), financialsSource().catch(() => null)]);
+  if (!csrRes.ok || !volRes.ok) throw new Error("desk read unavailable");
+  const [csr, volSeries, financials] = await Promise.all([csrRes.json(), volRes.json(), financialsSource().catch(() => null)]);
+  /* The Desk Vol Gauge's latest filed close. A gap is never read as a value. */
+  const close = (volSeries.points ?? []).filter((point) => point.gap !== true && Number.isFinite(point.value)).at(-1);
   return buildPulse({
     csr,
-    vol: svb.gauge,
-    asOf: svb.session,
+    vol: close ? close.value : null,
+    asOf: close ? close.date : null,
     financials,
   });
 }

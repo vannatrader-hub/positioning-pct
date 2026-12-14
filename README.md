@@ -133,17 +133,17 @@ The desk-day archive (`/vault/archive/`, `src/vault-archive.js`) is an index ove
 
 The Vol · Credit · Momentum widgets render on the public Dashboard and again on `/vault/vol-credit-momentum/`. Vol Stress is the desk number. At or above 2 is a possible bottom. The session chart plots that close with the S&P 500 on its own scale, and marks closes at or above 2. The gauge and the longer close read stay off the public page. NY Highs − Lows and NY Advance − Decline sit under the summation cards.
 
-Vol Stress (`src/vault-svb.js`) reads `public/data/vault/spot-vol-beta/`. `latest.json` holds the gauge and the inputs for the desk number. `series.json` is one close per session, appended at the close. The committed print is not a live feed.
+Vol Stress (`src/vault-svb.js`) reads `public/data/vault/spot-vol-beta/`. `latest.json` holds the gauge and the desk number. The desk number's method is not shipped: only its value is stored. `series.json` is one close per session, appended at the close. The committed print is not a live feed.
 
-Under the plate, `Session closes` shows the latest close of both numbers, labeled `Spot Vol Beta · gauge close` and `desk estimate close`, and a table of the last ten sessions with SPX, SPX %, the VIX close move, the close read, and who entered it (`Seeded` or `Close routine`). The vol event rule is the same as the gauge band: a gauge close at 2 or more is in the band, and a formal vol event is close-based (VIX up 2 points or more close to close). The ten closes through Oct 29, 2026 are seeded with their desk estimate inputs.
+Under the plate, `Session closes` shows the latest close of both numbers, labeled `Spot Vol Beta · gauge close` and `desk estimate close`, and a table of the last ten sessions with SPX, SPX %, the VIX close move, the close read, and who entered it (`Seeded` or `Close routine`). The vol event rule is the same as the gauge band: a gauge close at 2 or more is in the band, and a formal vol event is close-based (VIX up 2 points or more close to close). The ten closes through Oct 29, 2026 are seeded with their desk estimate close.
 
 A weekday routine (about 3:30 PM CT, after the cash close) appends one close:
 
 ```bash
-npm run svb:close -- --date 2026-11-02 --svb 1.92 --spx 6801.25 --uv-delta 2.10 --vix-move 1.4
+npm run svb:close -- --date 2026-11-02 --svb 1.92 --spx 6801.25 --estimate 2.2 --vix-move 1.4
 ```
 
-`scripts/svb-close.mjs` computes SPX % from the previous point and the estimate from `uvDelta`, appends to `series.json`, rewrites `latest.json` as that close (`closed: true`), and refuses a date that is not after the last point. `--dry-run` prints without writing. Each appended point looks like this (`estimate` is left out when UV_Δ was not recorded):
+`scripts/svb-close.mjs` computes SPX % from the previous point, stores the recorded desk estimate close as given (`--estimate`), appends to `series.json`, rewrites `latest.json` as that close (`closed: true`), and refuses a date that is not after the last point. `--dry-run` prints without writing. Each appended point looks like this (the formula and coefficient behind the estimate are never committed; `npm run check` fails if they appear):
 
 ```json
 {
@@ -153,7 +153,7 @@ npm run svb:close -- --date 2026-11-02 --svb 1.92 --spx 6801.25 --uv-delta 2.10 
   "vixCloseMove": 1.4,
   "origin": "close-routine",
   "recordedAt": "2026-11-02T15:55:00-06:00",
-  "estimate": { "uvDelta": 2.1, "spxPct": 0.14, "value": 2.2 }
+  "estimate": { "value": 2.2 }
 }
 ```
 
