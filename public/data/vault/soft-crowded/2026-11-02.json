@@ -697,11 +697,11 @@
     "headline": "Desk composite 0.71 Crowded; Utilities softest, Energy fullest.",
     "lede": "Week of Nov 2, 2026: 11 of 11 sector funds carry a live or held bank score. The overall Desk composite reads 0.71, Crowded, from 2 bank(s), the Monday Nov 2, 2026 6:00 AM CT history point. 9 of 10 sections have a new bank print; 0 show a gap.",
     "stance": "At least one new bank input landed before the Monday cutoff, so the composite was recomputed.",
-    "softened": "On the soft side, Utilities 0.19, Consumer Staples 0.23, Financials 0.26, Real Estate 0.28, Industrials 0.34, Materials 0.35 sit under 0.40. The softest single read is Utilities at 0.19, built from DB Oct 29 + JPM Oct 20. Every figure here is a dated bank or Desk print, shown with its own as-of date.",
+    "softened": "On the soft side, Utilities 0.19, Consumer Staples 0.23, Financials 0.26, Real Estate 0.28, Industrials 0.34, Materials — sit under 0.40. The softest single read is Utilities at 0.19, built from DB Oct 29 + JPM Oct 20. Every figure here is a dated bank or Desk print, shown with its own as-of date.",
     "crowded": "On the crowded side, no sector sit at 0.67 or higher. The fullest read is Energy at 0.56, built from DB Oct 29 + JPM Oct 20. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.",
     "backdrop": "Credit: 250 bps · z +2.14 · STRESS at the Oct 30 close. Vol: Soft Vol +7.6 pts · Stretched at the Oct 30 close. Both are Desk reads computed from public closes, so they update every week even when no bank prints.",
     "moved": [
-      "DB · Sector positioning board: XLK 0.40 · XLF 0.29 · XLE 0.35 · XLY 0.17 · XLI 0.35 · XLB 0.16 (Oct 29)",
+      "DB · Sector positioning board: XLK 0.40 · XLF 0.29 · XLE — · XLY 0.17 · XLI — · XLB 0.16 (Oct 29)",
       "DB · DB equity positioning across large-cap sectors (weighted z-score and latest percentile): Figure 18, data as of Oct 29 2026, source Deutsche Bank Asset Allocation. Bars (z) and percentile dots have no data labels: values … (Oct 29)",
       "JPM · JPM US Tactical Positioning Monitor chart (US average positioning levels, full-history z-score): Latest value unreadable (no data label) (Nov 2)",
       "BofA · Sell Side Indicator: 57.0% (Nov 1)",

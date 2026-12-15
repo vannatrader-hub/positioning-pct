@@ -698,7 +698,7 @@
     "headline": "Desk composite 0.57 Neutral; Consumer Staples softest, Energy fullest.",
     "lede": "Week of Nov 9, 2026: 11 of 11 sector funds carry a live or held bank score. The overall Desk composite reads 0.57, Neutral, from 3 bank(s), the Monday Nov 9, 2026 6:00 AM CT history point. 7 of 10 sections have a new bank print; 0 show a gap.",
     "stance": "At least one new bank input landed before the Monday cutoff, so the composite was recomputed.",
-    "softened": "On the soft side, Consumer Staples 0.23, Utilities 0.27, Technology 0.28, Real Estate 0.28, Communication Services 0.31, Financials 0.34, Industrials 0.35, Consumer Discretionary 0.39, Materials 0.38 sit under 0.40. The softest single read is Consumer Staples at 0.23, built from DB Oct 29 + JPM Nov 3.",
+    "softened": "On the soft side, Consumer Staples 0.23, Utilities 0.27, Technology 0.28, Real Estate 0.28, Communication Services 0.31, Financials 0.34, Industrials —, Consumer Discretionary 0.39, Materials 0.38 sit under 0.40. The softest single read is Consumer Staples at 0.23, built from DB Oct 29 + JPM Nov 3.",
     "crowded": "On the crowded side, Energy 0.74 sit at 0.67 or higher. The fullest read is Energy at 0.74, built from DB Nov 5 + JPM Nov 3. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.",
     "backdrop": "Credit: 249 bps · z +2.44 · STRESS at the Nov 6 close. Vol: Soft Vol +5.6 pts · Stretched at the Nov 6 close. Both are Desk reads computed from public closes, so they update every week even when no bank prints.",
     "moved": [
