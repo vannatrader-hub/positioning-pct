@@ -96,7 +96,9 @@ export function gapCollisions(input, matchers) {
     }
     if (!hit) return { text: value, dropped };
     dropped.push({ ticker: hit.matcher.ticker, vaultPrint: hit.matcher.asOf, value: value.slice(hit.start, hit.end) });
-    value = `${value.slice(0, hit.start)}${GAP}${value.slice(hit.end)}`;
+    /* A gap is a plain em dash: a minus sign directly before the dropped value goes with it. */
+    const start = hit.start > 0 && /[-−]/.test(value[hit.start - 1]) ? hit.start - 1 : hit.start;
+    value = `${value.slice(0, start)}${GAP}${value.slice(hit.end)}`;
   }
   throw new Error("too many collisions in one text");
 }

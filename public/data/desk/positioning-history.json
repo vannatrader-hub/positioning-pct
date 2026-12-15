@@ -159,7 +159,7 @@
       {
        "bank": "DB",
        "title": "Sector positioning board",
-       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -— · XLB -0.39 · XLV -0.39",
+       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39",
        "asOf": "2026-04-01",
        "state": "live"
       },
@@ -538,7 +538,7 @@
       {
        "bank": "DB",
        "title": "Sector positioning board",
-       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -— · XLB -0.39 · XLV -0.39",
+       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39",
        "asOf": "2026-04-01",
        "state": "held"
       },
@@ -973,7 +973,7 @@
       {
        "bank": "DB",
        "title": "Sector positioning board",
-       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -— · XLB -0.39 · XLV -0.39",
+       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39",
        "asOf": "2026-04-01",
        "state": "held"
       },
@@ -1471,7 +1471,7 @@
       {
        "bank": "DB",
        "title": "Sector positioning board",
-       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -— · XLB -0.39 · XLV -0.39",
+       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39",
        "asOf": "2026-04-01",
        "state": "held"
       },
@@ -1997,7 +1997,7 @@
       {
        "bank": "DB",
        "title": "Sector positioning board",
-       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -— · XLB -0.39 · XLV -0.39",
+       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39",
        "asOf": "2026-04-01",
        "state": "held"
       },
@@ -2565,7 +2565,7 @@
       {
        "bank": "DB",
        "title": "Sector positioning board",
-       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -— · XLB -0.39 · XLV -0.39",
+       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39",
        "asOf": "2026-04-01",
        "state": "held"
       },
@@ -3165,7 +3165,7 @@
       {
        "bank": "DB",
        "title": "Sector positioning board",
-       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -— · XLB -0.39 · XLV -0.39",
+       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39",
        "asOf": "2026-04-01",
        "state": "held"
       },
@@ -3817,7 +3817,7 @@
       {
        "bank": "DB",
        "title": "Sector positioning board",
-       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -— · XLB -0.39 · XLV -0.39",
+       "display": "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39",
        "asOf": "2026-04-01",
        "state": "held"
       },
