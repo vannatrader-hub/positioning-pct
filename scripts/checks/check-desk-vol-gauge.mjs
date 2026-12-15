@@ -78,10 +78,11 @@ export async function run({ assert, root }) {
       assert(card.value === view.value && card.tone === view.tone && card.big === 1, `${path} shows one number, ${view.value}, ${view.tone}: ${card.value} ${card.tone} ${card.big}`);
       assert(JSON.stringify(card.pills) === JSON.stringify([view.pill]), `${path} one status: ${card.pills}`);
       assert(JSON.stringify(card.legend) === '["Below 2","2 and above"]', `${path} legend is green and red only: ${card.legend}`);
-      /* The series itself prints 2.98 on Oct 16 and sessions on Oct 29 and Oct 30, so those are not old-gauge marks.
+      /* 2.57 counts only as a standalone number: chart coordinates such as 235.7482 contain the same digits.
+         The series itself prints 2.98 on Oct 16 and sessions on Oct 29 and Oct 30, so those are not old-gauge marks.
          The old gauge's stamp was Oct 30 with 2.98, and its desk estimate was 2.57. */
       const shown = card.text + card.html;
-      assert(!/SPX|S&P|estimate|Spot Vol Beta|Vol Stress|2\.57|12:18|close not appended/i.test(shown), `${path} card carries no SPX, desk estimate, old stamp, or old name`);
+      assert(!/SPX|S&P|estimate|Spot Vol Beta|Vol Stress|(?<![\d.])2\.57(?!\d)|12:18|close not appended/i.test(shown), `${path} card carries no SPX, desk estimate, old stamp, or old name`);
       assert(!/Oct 30[^\n]{0,40}2\.98|2\.98[^\n]{0,40}Oct 30/i.test(shown), `${path} card does not show the old Oct 30 gauge print of 2.98`);
       assert(card.hidden.some((line) => line.includes("Fri Oct 30, 2026, Desk Vol Gauge 1.47")), `${path} Oct 30 is the Desk Vol Gauge close 1.47`);
       assert(card.axis.includes("Desk Vol Gauge") && !card.axis.includes("SPX"), `${path} chart axis names the gauge only`);
