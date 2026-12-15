@@ -271,7 +271,8 @@ async function checkDom(assert, root) {
 const FILED_DIGESTS = {
   "2026-10-16": "bbf4d9536bc31bb9",
   "2026-10-23": "82b7c257b261f991",
-  "2026-10-30": "5fe54f612fedf1fc",
+  /* Dec 14, 2026: the headline now reads "...vol stress printed 2.98 at 12:18 CT on Oct 30." (it said "prints 2.98."). The time and date are the pack's own backdrop line; no value or date was added or changed. */
+  "2026-10-30": "fec7f2cf77aa5b65",
 };
 
 /** Every number token in a filed pack, in order: values and dates, not band words. */

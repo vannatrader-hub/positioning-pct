@@ -236,12 +236,15 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
   const stateLabel = creditArmed ? "ARMED" : creditNear ? "NEAR TRIGGER" : "QUIET";
   const creditSentence =
     state === "quiet"
-      ? `Credit is quiet on this print: high yield is ${hy.bp} bp and ${hy.chip.toLowerCase()}, investment grade is ${ig.bp} bp and ${ig.chip.toLowerCase()}.`
-      : `Credit is the tell: high yield is ${hy.bp} bp and ${hy.chip.toLowerCase()}, investment grade is ${ig.bp} bp and ${ig.chip.toLowerCase()}, and the stress read has been ${state === "armed" ? "armed" : "elevated"} since ${since}.`;
+      ? `Credit is quiet as of ${monthDay(panel.date)}: high yield is ${hy.bp} bp and ${hy.chip.toLowerCase()}, investment grade is ${ig.bp} bp and ${ig.chip.toLowerCase()}.`
+      : `Credit is the tell as of ${monthDay(panel.date)}: high yield is ${hy.bp} bp and ${hy.chip.toLowerCase()}, investment grade is ${ig.bp} bp and ${ig.chip.toLowerCase()}, and the stress read has been ${state === "armed" ? "armed" : "elevated"} since ${since}.`;
 
   const signal = mag.extreme === "crowded" ? "Mag 7 crowding is the story" : `Mag 7 is ${mag.pill.split("→")[0].trim()}`;
   const rest = semis.pill.includes("unwinding") ? "semis are unwinding into it." : `semis read ${semis.pill}.`;
   const deskDay = asOf ?? WEEKS.at(-1);
+  /* Theme percentiles are the committed desk print and keep their own date. Credit and the Desk Vol Gauge carry theirs. */
+  const themeDay = WEEKS.at(-1);
+  const themeOn = monthDay(themeDay);
 
   const cushions = mag.pcts.map((pct) => cushionOf(pct));
   const pills = [];
@@ -249,7 +252,7 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
   if (creditArmed || positioningArmed) pills.push({ tone: "armed", text: "Armed" });
 
   const bull = [
-    `Semis versus software are at the ${ordinal(semis.pct)} and ${direction(semis.pill)}, off the extreme.`,
+    `Semis versus software are at the ${ordinal(semis.pct)} and ${direction(semis.pill)}, off the extreme (${themeOn} print).`,
     `Retail impulsiveness reads extreme soft at the ${ordinal(retail.pct)} — larger sell tickets, not a chase.`,
     `Investment grade is ${ig.bp} bp. The 20-day change is ${signedBp(ig.month)}, drifting rather than breaking.`,
   ];
@@ -259,7 +262,7 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
   }
 
   const bear = [
-    `Mag 7 is at the ${ordinal(mag.pct)} and still ${direction(mag.pill)} — ${mag.value}% of hedge fund US net exposure (GS).`,
+    `Mag 7 is at the ${ordinal(mag.pct)} and still ${direction(mag.pill)} — ${mag.value}% of hedge fund US net exposure (GS, ${themeOn} print).`,
     `Retail buying in SMH is at the ${ordinal(smh.pct)} (JPM).`,
     `High yield is ${hy.bp} bp, ${signedBp(hy.day)} on the day, near the ${ordinal(hy.pct)} of the past year.${stressOn && state !== "quiet" ? ` ${state === "armed" ? "Armed" : "Elevated"} since ${since}; a stress session printed ${monthDay(stressOn)}.` : ""}`,
     cushion === 0
@@ -272,10 +275,10 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
   const creditChipLabel = creditArmed ? "Credit armed" : creditNear ? "Credit near trigger" : "";
 
   return {
-    kicker: `${longDate(deskDay)} · Soft↔Crowded desk`,
+    kicker: `Theme prints as of ${longDate(themeDay)} · Soft↔Crowded desk`,
     title: { signal, rest, tone: mag.extreme === "soft" ? "soft" : "crowded" },
-    lede: `Megacap positioning sits at the ${ordinal(mag.pct)} percentile and is ${direction(mag.pill)}, the most crowded read on the board. Semis versus software are at the ${ordinal(semis.pct)} and ${direction(semis.pill)}. ${creditSentence}`,
-    note: `Theme percentiles are the latest committed desk print (${monthDay(WEEKS.at(-1))}).`,
+    lede: `Megacap positioning sits at the ${ordinal(mag.pct)} percentile as of ${themeOn} and is ${direction(mag.pill)}, the most crowded read on the board. Semis versus software are at the ${ordinal(semis.pct)} and ${direction(semis.pill)}. ${creditSentence}`,
+    note: `Theme percentiles are the latest committed desk print (${themeOn}); no newer theme print is filed. Credit is as of ${monthDay(panel.date)}${asOf ? ` and the Desk Vol Gauge as of ${monthDay(asOf)}` : ""}.`,
     runway: {
       cushion,
       unit: "pts",
@@ -289,7 +292,7 @@ export function buildPulse({ csr, vol = null, asOf = null, financials = null, we
       } ${state === "quiet" ? `High yield is quiet at ${hy.bp} bp.` : `High yield has been ${state === "armed" ? "armed" : "elevated"} since ${since}.`}`,
       marker: runwayMarker(cushion),
       history: {
-        label: "8w cushion",
+        label: `8w cushion to ${themeOn}`,
         from: `${cushions[0]} pts`,
         to: `${cushions.at(-1)} pts`,
         points: cushions,

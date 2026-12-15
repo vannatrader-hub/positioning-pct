@@ -1,16 +1,16 @@
 /**
  * Weekly Soft | Mid | Crowded reads for the Market Health board.
  *
- * Green on Soft Vol and Vol Stress is an index-buy bias: a VIX surge, a
- * vol-stress surge, or wide credit leans those two rows green. Calm, cheap
- * vol leans red. The Credit row stays red when spreads are stressed. Mag 7,
+ * Green on Soft Vol is an index-buy bias: a VIX surge, a vol-stress surge,
+ * or wide credit leans that row green. Calm, cheap vol leans red. The Desk
+ * Vol Gauge row is not leaned: it is green below 2 and red at 2 and above. The Credit row stays red when spreads are stressed. Mag 7,
  * the fund and COT proxies, and SPX extended above the 8/21 weekly EMAs stay
  * don't-add through a vol spike.
  *
  * Jul–Sep Soft↔Crowded percentiles are not in the vault. This module does
  * not read src/series.js. The only Soft Vol residuals used are the filed
  * pack facts for W42 and W43. W44’s residual is the Oct 23 carry and does
- * not color the cell. Global fund, Sharpies, and NAAIM are as-of Desk
+ * not color the cell. Global fund, hedger positioning, and NAAIM are as-of Desk
  * proxies. Put/Call stays Demo. Nasdaq 5/20/50/200-day boxes use the
  * historical percentile of that series’ raw %‑above‑MA print: soft at or
  * under the 20th, crowded at or over the 80th.
@@ -36,7 +36,8 @@ export const MARKET_HEALTH_STATES = {
 
 export const MARKET_HEALTH_TIP = "Hover a box — Row · W{n} · Soft|Mid|Crowded";
 
-export const BUYABLE_ROWS = ["soft-vol", "vol-stress"];
+/** Only Soft Vol takes the lean. The Desk Vol Gauge row follows its own green/red rule. */
+export const BUYABLE_ROWS = ["soft-vol"];
 
 /** Filed pack facts only. W44 copies the Oct 23 residual and is not a new print. */
 export const SOFT_VOL_PRINTS = {
@@ -79,7 +80,7 @@ export const GLOBAL_FUND_UNCONFIRMED = {
 };
 
 /** One CFTC hedger print from the July 16, 2026 note. No second dated point. */
-export const SHARPIES_PROXIES = [
+export const HEDGER_PROXIES = [
   {
     isoWeek: "2026-W29",
     asOfLabel: "Jul 16, 2026",
@@ -104,7 +105,7 @@ export const MARKET_HEALTH_ROWS = [
   { id: "mag7", label: "Mag 7", kind: "live" },
   { id: "credit", label: "Credit / CSR", kind: "live" },
   { id: "global-fund", label: "Global fund", kind: "proxy", mark: "Proxy" },
-  { id: "sharpies", label: "Sharpies / COT", kind: "proxy", mark: "Proxy" },
+  { id: "hedgers", label: "Hedger positioning (futures report)", kind: "proxy", mark: "Proxy" },
   { id: "nysi", label: "NY Summation", kind: "live" },
   { id: "nasi", label: "Nasdaq Summation", kind: "live" },
   { id: "ncfd", label: "Nasdaq 5-day", kind: "live" },
@@ -220,13 +221,13 @@ export function bucketSoftVol({ vix, wow, residual = null }) {
   return "mid";
 }
 
-export function bucketSvb({ svb, wow }) {
+/**
+ * Desk Vol Gauge row: the gauge's own locked rule, green below 2 and red at 2 and above.
+ * No Mid band, no Crowded default for low readings, no lean from other rows.
+ */
+export function bucketSvb({ svb }) {
   if (!Number.isFinite(svb)) return null;
-  const jump = Number.isFinite(wow) ? wow : 0;
-  if (svb >= 3 || (svb >= 2 && jump >= 1)) return "soft-extreme";
-  if (svbSurge(svb, wow)) return "soft";
-  if (svb >= 1) return "mid";
-  return "crowded";
+  return svb >= 2 ? "crowded" : "soft";
 }
 
 export function bucketMag7(value, params = { caution: 9, bullish: 2, bearish: -2, stretched: -5 }) {
@@ -519,8 +520,8 @@ function globalFundCell(label, week, key) {
   return gapCell(label, week);
 }
 
-function sharpiesCell(label, week, key) {
-  const print = SHARPIES_PROXIES.find((row) => row.isoWeek === key);
+function hedgersCell(label, week, key) {
+  const print = HEDGER_PROXIES.find((row) => row.isoWeek === key);
   if (!print) return gapCell(label, week);
   const fact = `Desk proxy as of ${print.asOfLabel} · CFTC major-index hedgers ${fmtPlaces(print.hedger, 2)} · ${print.callout} · one print · not a Soft↔Crowded percentile`;
   return coloredCell(label, week, print.state, print.state, fact, "proxy");
@@ -577,7 +578,7 @@ export function buildMarketHealth(docs = {}, options = {}) {
     const cells = keys.map((key) => {
       const week = weekNumber(key);
       if (row.id === "global-fund") return globalFundCell(row.label, week, key);
-      if (row.id === "sharpies") return sharpiesCell(row.label, week, key);
+      if (row.id === "hedgers") return hedgersCell(row.label, week, key);
       if (row.id === "naaim") return naaimCell(row.label, week, key);
       if (row.id === "put-call") return demoCell(row.label, week);
       const creditRow = credit.get(key);
@@ -601,7 +602,7 @@ export function buildMarketHealth(docs = {}, options = {}) {
       if (row.id === "vol-stress") {
         if (!volRow) return gapCell(row.label, week);
         const base = bucketSvb(volRow);
-        return withBias(row.id, base, flags, row.label, week, `close ${fmt(deskRow.value)} · ${deskRow.date}`);
+        return coloredCell(row.label, week, base, base, `close ${fmt(deskRow.value)} · ${deskRow.date} · ${base === "crowded" ? "2 and above" : "below 2"}`, "live");
       }
       if (row.id === "mag7") {
         if (!magRow || !Number.isFinite(magRow.value)) return gapCell(row.label, week);
