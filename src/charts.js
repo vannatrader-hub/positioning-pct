@@ -55,8 +55,9 @@ function el(tag, className, text) {
 
 function readState() {
   const params = new URLSearchParams(location.search);
-  const week = WEEKS.indexOf(params.get("week") || "");
-  state.week = week >= 0 ? week : LATEST;
+  /* The page History slider reads the Monday positioning history (src/positioning-history.js).
+     The weekly charts stay on their latest filed week; the sectors card keeps its own slider. */
+  state.week = LATEST;
   let stored = null;
   try {
     stored = localStorage.getItem(STORAGE_KEY);
@@ -708,12 +709,6 @@ function buildRisk() {
 }
 
 function paint() {
-  const range = document.getElementById("week");
-  range.value = String(state.week);
-  const label = formatWeek(WEEKS[state.week]);
-  range.setAttribute("aria-valuetext", label);
-  document.getElementById("history-date").textContent = label;
-  document.getElementById("asof-line").textContent = `Week of ${label} · JPM · MS · GS · BoA · Desk`;
   for (const painter of painters) painter();
 }
 
@@ -751,10 +746,6 @@ function watchSections() {
 }
 
 readState();
-const range = document.getElementById("week");
-range.min = "0";
-range.max = String(LATEST);
-range.addEventListener("input", (event) => setWeek(Number(event.target.value)));
 
 buildSoftVol();
 buildSectors();
