@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Search · Positioning %</title>
-    <meta name="description" content="Search tickers and names across the Desk: sector funds, Desk cards, the Desk wall, and New Today." />
+    <meta name="description" content="Ticker overviews and name search across the Desk: price, sector, and every Desk mention." />
     <meta name="theme-color" content="#f6f7f7" />
     <link rel="icon" href="%BASE_URL%favicon.svg" />
     <link rel="preload" href="/src/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -38,17 +38,18 @@
         <section class="hero">
           <span class="pill"><i class="surface-dot" aria-hidden="true"></i>Search</span>
           <h1>Search the Desk</h1>
-          <p class="tagline">Find a ticker or a name across the Desk's committed data: sector funds, Desk cards, the Desk wall, and New Today.</p>
+          <p class="tagline">Search a ticker for its overview: name, sector, live price, and every Desk mention with its label and as-of date. Names search across sector funds, Desk cards, the Desk wall, and New Today.</p>
         </section>
         <form class="ns-form" id="ns-form" role="search" action="./">
           <label class="visually-hidden" for="ns-q">Ticker or name</label>
-          <input id="ns-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ticker or name, for example XLK or Goldman" />
+          <input id="ns-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ticker or name, for example NTSK, XLK or Goldman" />
           <button type="submit">Search</button>
         </form>
+        <div id="ns-overview" aria-live="polite"></div>
         <p class="ns-status" id="ns-status" aria-live="polite">Loading the Desk's data…</p>
         <ol class="ns-results" id="ns-results"></ol>
       </main>
     </div>
-    <script type="module" src="/src/name-search.js"></script>
+    <script type="module" src="/src/search-page.js"></script>
   </body>
 </html>

@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tickerIndexPlugin } from "./scripts/ticker-index-plugin.mjs";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 
@@ -19,6 +20,7 @@ const deskFeedProxy = {
 
 export default defineConfig({
   base: "/positioning-pct/",
+  plugins: [tickerIndexPlugin(root)],
   server: { proxy: deskFeedProxy },
   preview: { proxy: deskFeedProxy },
   build: {

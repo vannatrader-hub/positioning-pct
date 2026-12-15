@@ -1,0 +1,146 @@
+{
+  "asOf": "2026-12-14",
+  "note": "Company name, sector and industry from public reference data.",
+  "tickers": {
+    "AAPL": {
+      "name": "Apple Inc.",
+      "type": "Stock",
+      "exchange": "NASDAQ",
+      "sector": "Technology",
+      "industry": "Consumer Electronics"
+    },
+    "AMZN": {
+      "name": "Amazon.com, Inc.",
+      "type": "Stock",
+      "exchange": "NASDAQ",
+      "sector": "Consumer Cyclical",
+      "industry": "Internet Retail"
+    },
+    "GOOGL": {
+      "name": "Alphabet Inc.",
+      "type": "Stock",
+      "exchange": "NASDAQ",
+      "sector": "Communication Services",
+      "industry": "Internet Content & Information"
+    },
+    "META": {
+      "name": "Meta Platforms, Inc.",
+      "type": "Stock",
+      "exchange": "NASDAQ",
+      "sector": "Communication Services",
+      "industry": "Internet Content & Information"
+    },
+    "MSFT": {
+      "name": "Microsoft Corporation",
+      "type": "Stock",
+      "exchange": "NASDAQ",
+      "sector": "Technology",
+      "industry": "Software—Infrastructure"
+    },
+    "NTSK": {
+      "name": "Netskope, Inc.",
+      "type": "Stock",
+      "exchange": "NASDAQ",
+      "sector": "Technology",
+      "industry": "Software—Infrastructure"
+    },
+    "NVDA": {
+      "name": "NVIDIA Corporation",
+      "type": "Stock",
+      "exchange": "NASDAQ",
+      "sector": "Technology",
+      "industry": "Semiconductors"
+    },
+    "RSP": {
+      "name": "Invesco S&P 500 Equal Weight ETF",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": null,
+      "industry": null
+    },
+    "TSLA": {
+      "name": "Tesla, Inc.",
+      "type": "Stock",
+      "exchange": "NASDAQ",
+      "sector": "Consumer Cyclical",
+      "industry": "Auto Manufacturers"
+    },
+    "XLB": {
+      "name": "Materials Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Materials",
+      "industry": "Sector fund"
+    },
+    "XLC": {
+      "name": "Communication Services Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Communication Services",
+      "industry": "Sector fund"
+    },
+    "XLE": {
+      "name": "Energy Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Energy",
+      "industry": "Sector fund"
+    },
+    "XLF": {
+      "name": "Financial Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Financials",
+      "industry": "Sector fund"
+    },
+    "XLI": {
+      "name": "Industrial Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Industrials",
+      "industry": "Sector fund"
+    },
+    "XLK": {
+      "name": "Technology Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Technology",
+      "industry": "Sector fund"
+    },
+    "XLP": {
+      "name": "Consumer Staples Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Consumer Staples",
+      "industry": "Sector fund"
+    },
+    "XLRE": {
+      "name": "Real Estate Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Real Estate",
+      "industry": "Sector fund"
+    },
+    "XLU": {
+      "name": "Utilities Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Utilities",
+      "industry": "Sector fund"
+    },
+    "XLV": {
+      "name": "Health Care Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Health Care",
+      "industry": "Sector fund"
+    },
+    "XLY": {
+      "name": "Consumer Discretionary Select Sector SPDR Fund",
+      "type": "ETF",
+      "exchange": "NYSEArca",
+      "sector": "Consumer Discretionary",
+      "industry": "Sector fund"
+    }
+  }
+}

@@ -11,3 +11,41 @@
 .ns-detail { color: var(--muted); font-size: 13.5px; }
 @media (max-width: 640px) { .ns-row { grid-template-columns: 1fr; } .ns-kind { grid-row: auto; } }
 .ns .hero h1 { margin: 10px 0 6px; font-size: clamp(30px, 4vw, 44px); font-weight: 800; line-height: 1.1; color: var(--ink); }
+
+/* Ticker overview (src/ticker-overview.js). */
+#ns-overview:empty { display: none; }
+.tov { margin: 4px 0 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
+.tov-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: 16px 24px; align-items: start; }
+.tov-ticker { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; }
+.tov-name { margin: 2px 0 8px; font-size: 16px; font-weight: 600; }
+.tov-sector, .tov-meta { margin: 0 0 4px; font-size: 14px; }
+.tov-meta, .tov-note, .tov-sub, .tov-srcname { color: var(--muted); }
+.tov-note { font-size: 12.5px; }
+.tov-price { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); }
+.tov-price p { margin: 0 0 4px; }
+.tov-last strong { font-size: 26px; font-weight: 800; margin-right: 10px; font-variant-numeric: tabular-nums; }
+.tov-chg { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tov-chg.is-up { color: #15803d; }
+.tov-chg.is-down { color: #b91c1c; }
+.tov-sub { font-size: 13.5px; }
+.tov-desk h3 { margin: 18px 0 4px; font-size: 16px; font-weight: 800; }
+.tov-empty { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--canvas); font-weight: 700; }
+.tov-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+.tov-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line-strong); }
+.tov-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tov-day { white-space: nowrap; }
+.tov-label { font-weight: 700; white-space: nowrap; }
+.tov-src a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.tov-src a:hover { text-decoration: underline; }
+.tov-srcname { display: block; font-size: 12px; }
+.tov-val { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; font-weight: 700; }
+.tov-more summary { margin-top: 10px; cursor: pointer; font-weight: 700; font-size: 13.5px; }
+@media (max-width: 640px) {
+  .tov { padding: 14px; }
+  .tov-head { grid-template-columns: 1fr; }
+  .tov-table thead { display: none; }
+  .tov-table tr { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .tov-table td { border: 0; padding: 0; }
+  .tov-src { grid-column: 1 / -1; grid-row: 2; }
+  .tov-val { grid-column: 3; grid-row: 1; white-space: normal; }
+}
