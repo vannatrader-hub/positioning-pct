@@ -23,10 +23,12 @@ import {
   rowDayLabel,
   sectionEmptyMessage,
   visibleDeskItems,
+  publicDeskItems,
   windowLabel,
   shownSource,
   yesterdayNote,
 } from "./new-today-window.js";
+import { deskDataRows, loadDeskDocs, mergeDeskRows } from "./new-today-desk.js";
 
 const base = import.meta.env ? import.meta.env.BASE_URL : "/";
 const HOUSE_CLASS = { JPM: "h-jpm", GS: "h-gs", BoA: "h-boa", MS: "h-ms", Desk: "h-desk" };
@@ -57,7 +59,7 @@ function row(item, { showSection, state }) {
     }
   }
 
-  const when = el("time", "nt-time", ctTime(item.publishedAt));
+  const when = el("time", "nt-time", item.dateOnly ? dayLabel(deskDay(item.publishedAt)) : ctTime(item.publishedAt));
   when.dateTime = item.publishedAt;
   node.append(when);
 
@@ -74,7 +76,9 @@ function row(item, { showSection, state }) {
   const tags = el("div", "nt-tags");
   /* Pill from the row's own publishedAt against the real desk day, not the day being viewed. */
   if (isNewToday(item.publishedAt, deskDay())) tags.append(el("span", "nt-new", NEW_TODAY_PILL));
-  if (state?.mode === "catchup") {
+  if (state?.latestView && !item.dateOnly) {
+    tags.append(el("span", "nt-day is-earlier", rowDayLabel(item.publishedAt, state.today).label));
+  } else if (state?.mode === "catchup" && !state?.latestView) {
     const dated = rowDayLabel(item.publishedAt, state.today);
     tags.append(el("span", `nt-day is-${dated.relation}`, dated.label));
   }
@@ -99,6 +103,7 @@ function list(items, options) {
 }
 
 function countText(rows, state) {
+  if (state.latestView) return rows.length ? rows.length + " latest" : "None";
   if (state.mode !== "catchup") return rows.length ? `${rows.length} new` : "None";
   return catchUpCountText(catchUpSummary(rows, state.today), { quiet: "None" });
 }
@@ -125,12 +130,19 @@ function render(state, items, updatedAt) {
   const hasFlow = !publicOnly && routed.some((item) => item.section === "options-flow");
   const sections = hasFlow ? NT_SECTIONS : PUBLIC_NT_SECTIONS;
   for (const link of document.querySelectorAll('a[href="#nt-options-flow"]')) link.hidden = !hasFlow;
-  const rows = visibleDeskItems(routed, {
-    today: state.today,
-    mode: state.mode,
-    day: state.day,
-    publicOnly,
-  });
+  /* Public default view: the newest real desk rows, newest first, each on its own as-of date,
+     even when none landed inside the today/yesterday window. Earlier-day views keep the window. */
+  const latestView = publicOnly && state.mode === "catchup";
+  const rows = latestView
+    ? publicDeskItems(routed)
+        .filter((item) => deskDay(item.publishedAt) && deskDay(item.publishedAt) <= state.today)
+        .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    : visibleDeskItems(routed, {
+        today: state.today,
+        mode: state.mode,
+        day: state.day,
+        publicOnly,
+      });
   const summary = state.mode === "catchup" ? catchUpSummary(rows, state.today) : null;
   const onCatchUp = state.mode === "catchup";
   const fresh = document.querySelector("#nt-fresh");
@@ -138,17 +150,21 @@ function render(state, items, updatedAt) {
 
   const pill = $("#nt-pill");
   pill.replaceChildren(document.createTextNode(onCatchUp ? "New Today " : `Desk day ${dayLabel(state.day)} `));
-  const live = summary ? summary.todayCount > 0 : rows.length > 0;
+  const live = latestView ? rows.some((item) => isNewToday(item.publishedAt, state.today)) : summary ? summary.todayCount > 0 : rows.length > 0;
   const badge = el("span", live ? "badge is-live" : "badge");
   if (live) {
     const dot = el("i");
     dot.setAttribute("aria-hidden", "true");
     badge.append(dot);
   }
-  const badgeText = summary ? catchUpCountText(summary, { quiet: "Quiet" }) : rows.length ? `${rows.length} new` : "Quiet";
+  const badgeText = latestView ? (rows.length ? "Latest " + rows.length : "Quiet") : summary ? catchUpCountText(summary, { quiet: "Quiet" }) : rows.length ? `${rows.length} new` : "Quiet";
   badge.append(document.createTextNode(badgeText));
   pill.append(badge);
-  $("#nt-window").textContent = onCatchUp ? catchUpWindowLabel(state.today) : `Desk day ${windowLabel(state.day)}`;
+  $("#nt-window").textContent = latestView
+    ? rows.length
+      ? "Latest desk rows · newest " + dayLabel(deskDay(rows[0].publishedAt)) + " · each row keeps its own as-of date"
+      : "Latest desk rows"
+    : onCatchUp ? catchUpWindowLabel(state.today) : `Desk day ${windowLabel(state.day)}`;
 
   for (const button of document.querySelectorAll("[data-view]")) {
     const on = button.dataset.view === state.view;
@@ -165,16 +181,16 @@ function render(state, items, updatedAt) {
   const body = $("#nt-body");
   body.replaceChildren();
   if (!rows.length) {
-    body.append(el("p", "nt-empty is-all", emptyDeskMessage(state.mode, state.today)));
+    body.append(el("p", "nt-empty is-all", latestView ? "No dated desk rows are on file." : emptyDeskMessage(state.mode, state.today)));
     return;
   }
 
-  if (summary && summary.todayCount === 0 && summary.yesterdayCount > 0) {
+  if (!latestView && summary && summary.todayCount === 0 && summary.yesterdayCount > 0) {
     body.append(el("p", "nt-note", yesterdayNote(state.today)));
   }
 
   if (state.view === "all") {
-    if (!onCatchUp) {
+    if (!onCatchUp || latestView) {
       const section = el("section", "desk-section nt-section");
       section.append(list(rows, { showSection: true, state }));
       body.append(section);
@@ -205,6 +221,8 @@ function render(state, items, updatedAt) {
     section.append(head);
     if (!sectionRows.length) {
       section.append(el("p", "nt-empty", sectionEmptyMessage(meta, state.mode, state.today)));
+    } else if (latestView) {
+      section.append(list(sectionRows, { showSection: false, state }));
     } else if (onCatchUp) {
       for (const day of catchUpDays(state.today)) {
         const group = sectionRows.filter((item) => deskDay(item.publishedAt) === day);
@@ -236,13 +254,21 @@ async function main() {
   } catch {
     items = [];
   }
-  render(state, items, updatedAt);
+  if (document.body?.dataset.surface === "public") {
+    const deskRows = deskDataRows(await loadDeskDocs(base));
+    items = mergeDeskRows(items, deskRows);
+    const newest = items.map((item) => item.publishedAt).filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+    if (newest && (!updatedAt || Date.parse(newest) > Date.parse(updatedAt))) updatedAt = newest;
+  }
+  const publicOnly = document.body?.dataset.surface === "public";
+  const draw = () => render({ ...state, latestView: publicOnly && state.mode === "catchup" }, items, updatedAt);
+  draw();
 
   for (const button of document.querySelectorAll("[data-view]")) {
     button.addEventListener("click", () => {
       state = { ...state, view: button.dataset.view };
       history.replaceState(null, "", deskStateUrl(state));
-      render(state, items, updatedAt);
+      draw();
     });
   }
 
