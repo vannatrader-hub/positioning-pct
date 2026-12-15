@@ -58,6 +58,12 @@ jobs:
         continue-on-error: true
         run: node scripts/vault-mag7-seed.mjs
 
+      # Reports when public/data/desk/brief.json quotes older credit, Soft Vol, or
+      # breadth dates than the files this run just wrote. Never blocks the data push.
+      - name: Desk brief freshness
+        continue-on-error: true
+        run: node scripts/desk-brief-facts.mjs --warn
+
       - name: Check
         run: npm run check
 

@@ -18,7 +18,9 @@
     "new-today:pack": "node scripts/new-today-pack.mjs",
     "svb:close": "node scripts/svb-close.mjs",
     "soft-vol:close": "node scripts/soft-vol-close.mjs",
-    "desk:composite": "node scripts/sanitize-desk-composite.mjs"
+    "desk:composite": "node scripts/sanitize-desk-composite.mjs",
+    "desk:brief": "node scripts/desk-brief-live.mjs",
+    "desk:brief:status": "node scripts/desk-brief-facts.mjs"
   },
   "engines": {
     "node": ">=20"

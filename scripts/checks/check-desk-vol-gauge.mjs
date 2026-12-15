@@ -33,8 +33,11 @@ export async function run({ assert, root }) {
   /* One red/green gauge from the Desk Vol Gauge series: green below 2, red at 2 and above, gaps stay gaps. */
   const series = JSON.parse(readFileSync(join(root, "public/data/vault/vol-stress/series.json"), "utf8"));
   const view = deskGaugeView(series);
-  assert(view.last.date === "2026-12-07" && view.value === "−0.70" && view.tone === "green" && view.on === false && view.pill === "Below 2", `latest read ${JSON.stringify(view)}`);
-  assert(view.stamp === "Mon Dec 7, 2026 close" && JSON.stringify(view.gaps) === '["2026-11-06","2026-11-20"]', `stamp and gaps ${view.stamp} ${view.gaps}`);
+  const lastClose = series.points.filter((point) => Number.isFinite(point.value)).at(-1);
+  const wantRed = lastClose.value >= series.signal;
+  const wantGaps = series.points.filter((point) => point.gap).map((point) => point.date);
+  assert(view.last.date === lastClose.date && view.value === fmtGauge(lastClose.value) && view.tone === (wantRed ? "red" : "green") && view.on === wantRed && view.pill === (wantRed ? "2 and above" : "Below 2"), `latest read ${JSON.stringify(view)}`);
+  assert(view.stamp === `${deskGaugeTip(lastClose)[0]} close` && JSON.stringify(view.gaps) === JSON.stringify(wantGaps) && wantGaps.length >= 2, `stamp and gaps ${view.stamp} ${view.gaps}`);
   const edge = (value) => deskGaugeView({ signal: 2, points: [{ date: "2026-12-04", value: 0 }, { date: "2026-12-07", value }] });
   assert(edge(2).tone === "red" && edge(2.01).tone === "red" && edge(1.99).tone === "green" && edge(-3).tone === "green", "red at 2 and above, green below 2");
   const gapLast = deskGaugeView({ signal: 2, points: [{ date: "2026-12-04", value: 0.5 }, { date: "2026-12-07", value: null, gap: true }] });
@@ -71,9 +74,9 @@ export async function run({ assert, root }) {
           colorGreen: getComputedStyle(document.body).getPropertyValue('--mh-soft').trim(),
         };
       })()`);
-      assert(card.title === "Desk Vol Gauge" && card.asof === "Mon Dec 7, 2026 close", `${path} title and stamp: ${card.title} / ${card.asof}`);
-      assert(card.value === "−0.70" && card.tone === "green" && card.big === 1, `${path} shows one number, −0.70, green: ${card.value} ${card.tone} ${card.big}`);
-      assert(JSON.stringify(card.pills) === '["Below 2"]', `${path} one status: ${card.pills}`);
+      assert(card.title === "Desk Vol Gauge" && card.asof === view.stamp, `${path} title and stamp: ${card.title} / ${card.asof}`);
+      assert(card.value === view.value && card.tone === view.tone && card.big === 1, `${path} shows one number, ${view.value}, ${view.tone}: ${card.value} ${card.tone} ${card.big}`);
+      assert(JSON.stringify(card.pills) === JSON.stringify([view.pill]), `${path} one status: ${card.pills}`);
       assert(JSON.stringify(card.legend) === '["Below 2","2 and above"]', `${path} legend is green and red only: ${card.legend}`);
       /* The series itself prints 2.98 on Oct 16 and sessions on Oct 29 and Oct 30, so those are not old-gauge marks.
          The old gauge's stamp was Oct 30 with 2.98, and its desk estimate was 2.57. */
