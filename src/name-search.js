@@ -4,6 +4,7 @@
  * wall charts and the MAG7 oscillator names, and the public New Today feed.
  * Nothing is added that the data does not already carry.
  */
+import "./name-search.css";
 import { HOUSES, INDICATORS, SECTIONS } from "./desk.js";
 import { deskDay, publicDeskItems, resolveHref } from "./new-today-window.js";
 
