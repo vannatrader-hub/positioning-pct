@@ -431,8 +431,9 @@
   --r-toggle: 999px;
 
   /* Space */
-  --wrap: 1120px;
-  --wrap-desk: 1320px;
+  /* Full-width layout: page frames fill the viewport less the gutter. Text blocks keep their own measure caps. */
+  --wrap: none;
+  --wrap-desk: none;
   --gut: 32px;
   --space-1: 4px;
   --space-2: 8px;
@@ -496,6 +497,15 @@ th.num,
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1, "kern" 1;
 }
+/* Form controls do not inherit the page face by default; keep them on Figtree too. */
+button,
+input,
+select,
+textarea,
+optgroup {
+  font-family: var(--font-body);
+}
+
 .font-mono,
 .asof,
 .tag,
@@ -582,4 +592,12 @@ th.num {
   color: var(--sec-na-label);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Spelled-out abbreviations: the first use on a page carries its expansion as a tooltip. */
+abbr[title] {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: help;
 }

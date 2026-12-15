@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Search · Positioning %</title>
+    <meta name="description" content="Search tickers and names across the Desk: sector funds, Desk cards, the Desk wall, and New Today." />
+    <meta name="theme-color" content="#f6f7f7" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" />
+    <link rel="preload" href="/src/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/public-top.css" />
+    <link rel="stylesheet" href="/src/name-search.css" />
+    <script type="module" src="/src/theme.js"></script>
+  </head>
+    <body data-surface="public">
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="pub-top">
+      <div class="pub-top-in is-wide">
+        <a class="lockup" href="../">Positioning<span class="mark">%</span></a>
+        <nav class="pub-nav" aria-label="Main">
+          <a href="../desk/">The Desk</a>
+          <a href="../desk/#wall">Desk wall</a>
+          <a href="../new-today/">New Today</a>
+          <a href="../how-to-read/">How to read</a>
+          <a href="./" aria-current="page">Search</a>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Theme">
+          <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 0 0 12.5Z" fill="currentColor" /></svg></button>
+          <button type="button" data-theme-set="light" aria-pressed="true" aria-label="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="currentColor" /><path d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.2 3.2l1.2 1.2M11.6 11.6l1.2 1.2M3.2 12.8l1.2-1.2M11.6 4.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap is-wide">
+      <main id="content" class="ns">
+        <section class="hero">
+          <span class="pill"><i class="surface-dot" aria-hidden="true"></i>Search</span>
+          <h1>Search the Desk</h1>
+          <p class="tagline">Find a ticker or a name across the Desk's committed data: sector funds, Desk cards, the Desk wall, and New Today.</p>
+        </section>
+        <form class="ns-form" id="ns-form" role="search" action="./">
+          <label class="visually-hidden" for="ns-q">Ticker or name</label>
+          <input id="ns-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ticker or name, for example XLK or Goldman" />
+          <button type="submit">Search</button>
+        </form>
+        <p class="ns-status" id="ns-status" aria-live="polite">Loading the Desk's data…</p>
+        <ol class="ns-results" id="ns-results"></ol>
+      </main>
+    </div>
+    <script type="module" src="/src/name-search.js"></script>
+  </body>
+</html>
