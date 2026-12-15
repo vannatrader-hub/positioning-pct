@@ -1,5 +1,6 @@
 import { onDeskReady } from "./when-mounted.js";
 import { catchUpChip, catchUpSummary, deskDay, deskWindow, publicDeskItems } from "./new-today-window.js";
+import { deskDataRows, loadDeskDocs, mergeDeskRows } from "./new-today-desk.js";
 
 const base = import.meta.env ? import.meta.env.BASE_URL : "/";
 const painted = new WeakSet();
@@ -35,7 +36,12 @@ function mountChips() {
   if (!chips.length) return;
   chips.forEach((chip) => painted.add(chip));
   loadFeed()
-    .then((feed) => chips.forEach((chip) => paint(chip, feed.items ?? [], feed.updatedAt ?? "")))
+    .then(async (feed) => {
+      const feedItems = feed.items ?? [];
+      const deskRows = deskDataRows(await loadDeskDocs(base));
+      const merged = mergeDeskRows(feedItems, deskRows);
+      chips.forEach((chip) => paint(chip, chip.dataset.public === "1" ? merged : feedItems, feed.updatedAt ?? ""));
+    })
     .catch(() => chips.forEach((chip) => paint(chip, [], "")));
 }
 

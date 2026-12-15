@@ -6,6 +6,7 @@ import "./theme.js";
 import { mountRailsPanes } from "./rails-pane.js";
 import { NEW_TODAY_FEED, PACK_INDEX, PACK_PRINTS, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "./landing-week.js";
 import { NEW_TODAY_PILL, resolveHref } from "./new-today-window.js";
+import { deskDataRows, loadDeskDocs, mergeDeskRows } from "./new-today-desk.js";
 import { compositeOverall } from "./desk-composite.js";
 
 const BASE = import.meta.env.BASE_URL;
@@ -131,7 +132,8 @@ async function run() {
   paintMast(read);
   paintWeek(read);
   paintComposite(compositeOverall());
-  paintNewToday(landingRows(feed?.items ?? []));
+  const deskRows = deskDataRows(await loadDeskDocs(BASE));
+  paintNewToday(landingRows(mergeDeskRows(feed?.items ?? [], deskRows)));
 }
 
 run();
