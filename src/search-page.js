@@ -3,7 +3,8 @@
  * price, every Desk mention from the build-time index), and every query also
  * lists matching names across the Desk's committed data.
  */
-import { index, reference } from "virtual:ticker-index";
+import { index } from "virtual:ticker-index";
+import { referenceRow } from "./sector-reference.js";
 import { buildSearchIndex, searchIndex } from "./name-search.js";
 import { resolveHref } from "./new-today-window.js";
 import { fetchQuote } from "./live-quote.js";
@@ -41,11 +42,17 @@ async function mount() {
   ]);
   const entries = buildSearchIndex({ history, oscillator, feedItems: feed?.items ?? [] });
   const quotes = new Map();
+  let reference = null;
+  let referenceLoad = null;
+  const loadReference = () => (referenceLoad ??= getJson(base, "data/reference/tickers.json").then((doc) => {
+    reference = doc;
+    paint();
+  }));
   let timer = 0;
 
   const overviewFor = (symbol) => {
     const mentions = index.tickers[symbol] ?? [];
-    const known = mentions.length > 0 || Boolean(reference.tickers?.[symbol]);
+    const known = mentions.length > 0 || Boolean(referenceRow(reference, symbol));
     const quote = quotes.has(symbol) ? quotes.get(symbol) : undefined;
     if (!known && !quote) return null;
     return overviewModel({ ticker: symbol, mentions, reference, quote });
@@ -84,7 +91,9 @@ async function mount() {
   const lookUp = () => {
     const query = input.value.trim();
     const symbol = TICKER_QUERY.test(query) ? query.toUpperCase() : null;
-    if (!symbol || quotes.has(symbol)) return;
+    if (!symbol) return;
+    loadReference();
+    if (quotes.has(symbol)) return;
     fetchQuote(symbol).then((quote) => {
       quotes.set(symbol, quote ?? null);
       if (input.value.trim().toUpperCase() === symbol) paint();

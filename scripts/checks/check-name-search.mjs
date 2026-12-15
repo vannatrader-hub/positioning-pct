@@ -6,6 +6,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const json = (root, path) => JSON.parse(readFileSync(join(root, path), "utf8"));
@@ -35,7 +36,9 @@ export async function run({ assert, root }) {
   assert(searchIndex(names, "").length === 0, "an empty query lists nothing");
 
   /* Build-time ticker index. */
-  const { index, reference } = await loadTickerIndex(root);
+  const { index } = await loadTickerIndex(root);
+  const reference = json(root, "public/data/reference/tickers.json");
+  const { referenceRow, referenceSize } = await mod("src/sector-reference.js");
   assert(!Object.values(INDEX_FILES).some((path) => /vault\/soft-crowded/.test(path)), "the ticker index reads no Vault soft-crowded file");
   const all = Object.entries(index.tickers).flatMap(([ticker, rows]) => rows.map((row) => ({ ticker, ...row })));
   assert(all.length > 100, `the ticker index carries Desk mentions (${all.length})`);
@@ -56,7 +59,24 @@ export async function run({ assert, root }) {
   const committed = Object.values(INDEX_FILES).map((path) => readFileSync(join(root, path), "utf8")).join("\n");
   assert(!/\bNTSK\b/.test(committed) && !index.tickers.NTSK, "NTSK is in no committed desk data; if it lands, expect Desk rows here");
   assert(TICKER_QUERY.test("NTSK"), "NTSK opens a ticker overview");
-  assert(reference.tickers.NTSK?.sector, "NTSK has a sector in the reference snapshot");
+  assert(referenceRow(reference, "NTSK")?.sector, "NTSK has a sector in the reference snapshot");
+
+  /* Wide sector reference: a dated public listing covering the US market, kept compact, with a clear fallback. */
+  const size = referenceSize(reference);
+  assert(size > 5000, `the sector reference covers the listed market (${size} tickers)`);
+  assert(statSync(join(root, "public/data/reference/tickers.json")).size < 1_000_000, "the sector reference stays under 1 MB");
+  const withSector = Object.keys(reference.rows ?? {}).filter((t) => referenceRow(reference, t)?.sector).length;
+  assert(withSector > 5000, `most listed stocks carry a sector (${withSector})`);
+  for (const ticker of ["NTSK", "NVDA", "ANT", "AAPL", "TSLA", "JPM", "AMD"]) assert(referenceRow(reference, ticker)?.sector, `${ticker} has a sector in the reference`);
+  assert(referenceRow(reference, "XLE")?.sector === "Energy" && referenceRow(reference, "XLK")?.sector === "Technology", "the sector funds keep the Desk's own sector labels");
+  assert(referenceRow(reference, "ZZZQX") === null, "an unlisted symbol has no reference row");
+  const ant = overviewModel({ ticker: "ANT", mentions: index.tickers.ANT ?? [], reference, quote: null });
+  assert(ant.name && ant.sector.startsWith("Technology") && /Reference snapshot/.test(ant.sectorNote), "ANT shows its name and sector from the listing");
+  const spy = overviewModel({ ticker: "SPY", mentions: [], reference, quote: null });
+  assert(spy.sector === "Sector not on file · exchange-traded fund", "an ETF with no listed sector keeps a clear fallback");
+  const unknown = overviewModel({ ticker: "ZZZQX", mentions: [], reference, quote: null });
+  assert(unknown.sector === "Sector not on file" && unknown.desk.line === "No desk flow on file for ZZZQX.", "an unknown ticker keeps the clear fallback");
+  assert(!readFileSync(join(root, "scripts/ticker-index-plugin.mjs"), "utf8").includes("export const reference"), "the wide reference is fetched, not bundled into the search script");
   const offline = overviewModel({ ticker: "ntsk", mentions: [], reference, quote: null });
   assert(offline.price.state === "unavailable" && /price unavailable/i.test(offline.price.text), "with no quote, NTSK shows a clear price-unavailable state");
   assert(offline.sector && !/not on file/.test(offline.sector) && /Reference snapshot/.test(offline.sectorNote), "NTSK shows its sector with the snapshot date");
