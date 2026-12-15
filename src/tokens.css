@@ -496,6 +496,15 @@ th.num,
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1, "kern" 1;
 }
+/* Form controls do not inherit the page face by default; keep them on Figtree too. */
+button,
+input,
+select,
+textarea,
+optgroup {
+  font-family: var(--font-body);
+}
+
 .font-mono,
 .asof,
 .tag,

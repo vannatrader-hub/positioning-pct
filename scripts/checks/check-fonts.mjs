@@ -61,6 +61,7 @@ export function run({ assert, root }) {
       if (rel.startsWith("m4c8q/")) continue;
       const text = readFileSync(path, "utf8");
       assert(!FORBIDDEN.test(text), `built ${rel} carries a forbidden font token`);
+      if (rel.endsWith(".css") && /@font-face/.test(text)) assert(/button,\s*input,\s*select,\s*textarea,\s*optgroup\b[^{}]*\{[^}]*font-family:\s*(?:var\(--font-body\)|Figtree)/.test(text), `built ${rel} lets form controls fall back to the browser face`);
       FAMILY.lastIndex = 0;
       let match;
       while ((match = FAMILY.exec(text))) {
