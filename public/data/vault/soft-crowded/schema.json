@@ -152,7 +152,7 @@
           "x-banned-sources": true
         },
         "smartMoney": {
-          "description": "One line on the smart-money cohort: sharpies, dealers, commercials.",
+          "description": "One line on the smart-money cohort: dealers, commercials, and other smart money.",
           "type": "string",
           "minLength": 1,
           "maxWords": 40,

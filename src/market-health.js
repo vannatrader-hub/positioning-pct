@@ -1,7 +1,7 @@
 /**
  * Market Health Snapshot — weekly Soft ↔ Crowded board.
  * Cells come from the vault engine. Put/Call stays Demo. Global fund,
- * Sharpies, and NAAIM are as-of Desk proxies, not percentiles.
+ * hedger positioning, and NAAIM are as-of Desk proxies, not percentiles.
  * Nasdaq 5/20/50/200-day boxes use that series’ historical percentile.
  */
 
@@ -25,6 +25,11 @@ const VAULT_FILES = {
   nyhl: "breadth/nyhl.json",
   spx: "breadth/spx.json",
 };
+
+/* The Desk board uses ids; the home copy uses data-mh hooks so its ids stay home-only. */
+function part(doc, name) {
+  return doc.getElementById(`mh-${name}`) ?? doc.querySelector(`[data-mh="${name}"]`);
+}
 
 function el(doc, tag, className, text) {
   const node = doc.createElement(tag);
@@ -60,7 +65,7 @@ export function sessionLabel(iso) {
 }
 
 export const MARKET_HEALTH_CAPTION_TAIL =
-  "Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, Sharpies, and NAAIM are as-of Desk proxies, not percentiles.";
+  "Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, hedger positioning, and NAAIM are as-of Desk proxies, not percentiles.";
 
 /** Eyebrow and caption copy from the newest committed print on the board. */
 export function marketHealthStamp(asOf) {
@@ -73,9 +78,9 @@ export function marketHealthStamp(asOf) {
 }
 
 export function renderMarketHealth(board, doc = document) {
-  const table = doc.getElementById("mh-board");
+  const table = part(doc, "board");
   if (!table) return;
-  const tip = doc.getElementById("mh-tip");
+  const tip = part(doc, "tip");
 
   const cols = el(doc, "colgroup");
   const labelCol = el(doc, "col");
@@ -126,7 +131,7 @@ export function renderMarketHealth(board, doc = document) {
   const caption = el(doc, "caption", "visually-hidden", stamp.caption);
   table.querySelector("caption")?.remove();
   table.append(caption, cols, head, body);
-  const eye = doc.getElementById("mh-eye");
+  const eye = part(doc, "eye");
   if (eye) eye.textContent = stamp.eye;
 
   const show = (node) => {
@@ -143,10 +148,10 @@ export function renderMarketHealth(board, doc = document) {
 }
 
 export async function mountMarketHealth(doc = document) {
-  const table = doc.getElementById("mh-board");
+  const table = part(doc, "board");
   if (!table || table.dataset.ready) return;
   table.dataset.ready = "1";
-  const tip = doc.getElementById("mh-tip");
+  const tip = part(doc, "tip");
   if (tip) tip.textContent = "Reading the vault…";
   let docs = {};
   try {

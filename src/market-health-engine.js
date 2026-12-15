@@ -10,7 +10,7 @@
  * Jul–Sep Soft↔Crowded percentiles are not in the vault. This module does
  * not read src/series.js. The only Soft Vol residuals used are the filed
  * pack facts for W42 and W43. W44’s residual is the Oct 23 carry and does
- * not color the cell. Global fund, Sharpies, and NAAIM are as-of Desk
+ * not color the cell. Global fund, hedger positioning, and NAAIM are as-of Desk
  * proxies. Put/Call stays Demo. Nasdaq 5/20/50/200-day boxes use the
  * historical percentile of that series’ raw %‑above‑MA print: soft at or
  * under the 20th, crowded at or over the 80th.
@@ -79,7 +79,7 @@ export const GLOBAL_FUND_UNCONFIRMED = {
 };
 
 /** One CFTC hedger print from the July 16, 2026 note. No second dated point. */
-export const SHARPIES_PROXIES = [
+export const HEDGER_PROXIES = [
   {
     isoWeek: "2026-W29",
     asOfLabel: "Jul 16, 2026",
@@ -104,7 +104,7 @@ export const MARKET_HEALTH_ROWS = [
   { id: "mag7", label: "Mag 7", kind: "live" },
   { id: "credit", label: "Credit / CSR", kind: "live" },
   { id: "global-fund", label: "Global fund", kind: "proxy", mark: "Proxy" },
-  { id: "sharpies", label: "Sharpies / COT", kind: "proxy", mark: "Proxy" },
+  { id: "hedgers", label: "Hedger positioning (futures report)", kind: "proxy", mark: "Proxy" },
   { id: "nysi", label: "NY Summation", kind: "live" },
   { id: "nasi", label: "Nasdaq Summation", kind: "live" },
   { id: "ncfd", label: "Nasdaq 5-day", kind: "live" },
@@ -519,8 +519,8 @@ function globalFundCell(label, week, key) {
   return gapCell(label, week);
 }
 
-function sharpiesCell(label, week, key) {
-  const print = SHARPIES_PROXIES.find((row) => row.isoWeek === key);
+function hedgersCell(label, week, key) {
+  const print = HEDGER_PROXIES.find((row) => row.isoWeek === key);
   if (!print) return gapCell(label, week);
   const fact = `Desk proxy as of ${print.asOfLabel} · CFTC major-index hedgers ${fmtPlaces(print.hedger, 2)} · ${print.callout} · one print · not a Soft↔Crowded percentile`;
   return coloredCell(label, week, print.state, print.state, fact, "proxy");
@@ -577,7 +577,7 @@ export function buildMarketHealth(docs = {}, options = {}) {
     const cells = keys.map((key) => {
       const week = weekNumber(key);
       if (row.id === "global-fund") return globalFundCell(row.label, week, key);
-      if (row.id === "sharpies") return sharpiesCell(row.label, week, key);
+      if (row.id === "hedgers") return hedgersCell(row.label, week, key);
       if (row.id === "naaim") return naaimCell(row.label, week, key);
       if (row.id === "put-call") return demoCell(row.label, week);
       const creditRow = credit.get(key);
