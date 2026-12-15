@@ -39,7 +39,10 @@ export async function run({ assert, root }) {
     assert(!brief.inputsAsOf[key] || !facts.dates[key] || brief.inputsAsOf[key] <= facts.dates[key], `desk brief input ${key} (${brief.inputsAsOf[key]}) is later than the file (${facts.dates[key]})`);
   }
   assert(brief.asOf === facts.dates.composite && brief.inputsAsOf.composite === facts.dates.composite, `desk brief composite date ${brief.asOf} is the composite file's date ${facts.dates.composite}`);
-  for (const phrase of METHOD_PHRASES) assert([...brief.whatChanged, ...brief.report].some((text) => text.includes(phrase)), `desk brief keeps the method sentence "${phrase}"`);
+  const copy = [...brief.whatChanged, ...brief.report, brief.lede, brief.title].join("\n");
+  assert(copy.includes("Two Goldman Sachs inputs as of Nov 5 expired") && copy.includes("no new bank print landed"), "desk brief says the Soft to Neutral flip is two Nov 5 Goldman Sachs inputs expiring, with no new bank print");
+  assert(copy.includes("For comparison, Nov 2 read 0.71 Crowded."), "desk brief keeps the Nov 2 Crowded comparison");
+  assert(!/\bDB\b|Deutsche Bank/.test(raw), "desk brief does not name DB");
   assert(!/2\.98|Oct 30 desk day/.test(raw), "desk brief carries no stale Oct 30 vol read");
 
   /* Freshness helpers: a lagging brief is reported, a quoted number the files do not hold is a problem. */
