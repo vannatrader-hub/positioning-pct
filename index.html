@@ -11,11 +11,13 @@
     <meta name="theme-color" content="#f6f7f7" />
     <link rel="icon" href="%BASE_URL%favicon.svg" />
     <link rel="preload" href="/src/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <script>(function(){var h=location.hash.slice(1);if(!h)return;var own=" main mast mast-live hero-h this-week week-meta week-h week-note week-cta new-today nt-h nt-rows on-the-desk desk-h how-to-read rd-h straight-talk pair-h cta-h ";if(own.indexOf(" "+h+" ")<0)location.replace("%BASE_URL%desk/"+location.hash)})();</script>
+    <script>(function(){var h=location.hash.slice(1);if(!h)return;var own=" main mast mast-live hero-h this-week week-meta week-h week-note week-cta new-today nt-h nt-rows on-the-desk desk-h how-to-read rd-h straight-talk pair-h cta-h home-market-health home-mh-h home-mh-title home-mh-legend home-mh-note ";if(own.indexOf(" "+h+" ")<0)location.replace("%BASE_URL%desk/"+location.hash)})();</script>
     <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("p-theme");if(t!=="light"&&t!=="dark"){t="light";localStorage.setItem("p-theme",t)}}catch(e){t=t==="dark"?"dark":"light"}d.dataset.theme=t})();</script>
     <link rel="stylesheet" href="/src/public.css" />
     <link rel="stylesheet" href="/src/public-top.css" />
+    <link rel="stylesheet" href="/src/market-health-home.css" />
     <script type="module" src="/src/landing.js"></script>
+    <script type="module" src="/src/market-health.js"></script>
   </head>
   <body class="is-public">
     <a class="skip" href="#main">Skip to content</a>
@@ -221,6 +223,34 @@
             <a class="btn btn-ghost" href="new-today/">New today</a>
           </div>
         </section>
+
+        <section class="sec home-mh" id="home-market-health" aria-labelledby="home-mh-h">
+          <div class="sec-head">
+            <p class="kicker"><span class="n">06</span>Market Health</p>
+            <div>
+              <h2 id="home-mh-h">The live Market Health board.</h2>
+              <p class="sec-sub">The same weekly board as the Desk, read from the committed closes. One square per ISO week.</p>
+            </div>
+          </div>
+          <div class="mh">
+            <p class="mh-eye" data-mh="eye">MARKET HEALTH SNAPSHOT · reading the latest close…</p>
+            <h3 class="mh-title" id="home-mh-title">Soft ↔ Crowded — weekly board</h3>
+            <p class="mh-sub" id="home-mh-legend">Green = buy index funds / possible bottom · Grey = mid · Red = crowded / don’t add.</p>
+            <ul class="mh-leg">
+              <li class="mh-pill"><i class="mh-cell" data-state="soft" aria-hidden="true"></i>Buy index / possible bottom</li>
+              <li class="mh-pill"><i class="mh-cell" data-state="mid" aria-hidden="true"></i>Mid</li>
+              <li class="mh-pill"><i class="mh-cell" data-state="crowded" aria-hidden="true"></i>Crowded / don’t add</li>
+            </ul>
+            <div class="mh-card">
+              <table class="mh-board" data-mh="board" aria-describedby="home-mh-legend home-mh-note">
+                <caption class="visually-hidden">Weekly Soft, Mid, and Crowded by ISO week. Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, Sharpies, and NAAIM are as-of Desk proxies, not percentiles.</caption>
+              </table>
+              <p class="mh-tip" data-mh="tip" aria-live="polite">Hover a box — Row · W{n} · Soft|Mid|Crowded</p>
+            </div>
+            <p class="mh-note" id="home-mh-note">Desk read · not a forecast · Put/Call stays Demo · Global fund, Sharpies, and NAAIM are Desk proxies · Nasdaq % above MA uses that series’ historical percentile (soft ≤20th, crowded ≥80th)</p>
+            <p class="mh-more"><a class="x-link" href="desk/#market-health">Open the board on the Desk <span class="arr" aria-hidden="true">→</span></a></p>
+          </div>
+        </section>
       </div>
     </main>
 
@@ -239,5 +269,5 @@
         </nav>
       </div>
     </footer>
-  </body>
+    </body>
 </html>
