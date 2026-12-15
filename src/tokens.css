@@ -583,3 +583,11 @@ th.num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+/* Spelled-out abbreviations: the first use on a page carries its expansion as a tooltip. */
+abbr[title] {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: help;
+}
