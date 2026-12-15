@@ -1,0 +1,724 @@
+{
+  "$schema": "./schema.json",
+  "sku": "soft-crowded",
+  "product": "SKU1",
+  "week": "2026-11-30",
+  "weekLabel": "Nov 30, 2026",
+  "isoWeek": "2026-W49",
+  "title": "2026-W49 Soft ↔ Crowded",
+  "asOf": "2026-11-30T05:00:00-06:00",
+  "asOfLabel": "Mon Nov 30, 2026 desk day · from the 5:00 AM CT open · composite cutoff 6:00 AM CT",
+  "house": "desk",
+  "houseLabel": "Desk",
+  "windowWeeks": 4,
+  "basis": "Desk composite · 6 bank(s) overall · sector prints 2026-10-29, 2026-11-05, 2026-11-10",
+  "sectorSource": "the Desk Soft ↔ Crowded composite of bank sector prints (DB, JPM)",
+  "buckets": [
+    {
+      "level": "extreme soft",
+      "title": "Extreme soft",
+      "range": "under 0.25",
+      "tone": "xsoft",
+      "sectors": []
+    },
+    {
+      "level": "soft",
+      "title": "Soft",
+      "range": "0.25 – 0.39",
+      "tone": "soft",
+      "sectors": [
+        {
+          "ticker": "XLK",
+          "short": "Technology",
+          "name": "Technology Select Sector SPDR Fund",
+          "points": 26,
+          "display": "0.27",
+          "ile": "26th %ile",
+          "pill": "soft → held flat",
+          "caption": "26th %ile · DB, JPM · bank disagreement",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Soft",
+          "level": "soft"
+        },
+        {
+          "ticker": "XLI",
+          "short": "Industrials",
+          "name": "Industrial Select Sector SPDR Fund",
+          "points": 27,
+          "display": "0.27",
+          "ile": "27th %ile",
+          "pill": "soft → held flat",
+          "caption": "27th %ile · DB, JPM · bank disagreement",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Soft",
+          "level": "soft"
+        },
+        {
+          "ticker": "XLU",
+          "short": "Utilities",
+          "name": "Utilities Select Sector SPDR Fund",
+          "points": 28,
+          "display": "0.28",
+          "ile": "28th %ile",
+          "pill": "soft → held flat",
+          "caption": "28th %ile · DB, JPM · bank disagreement",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Soft",
+          "level": "soft"
+        },
+        {
+          "ticker": "XLRE",
+          "short": "Real Estate",
+          "name": "Real Estate Select Sector SPDR Fund",
+          "points": 28,
+          "display": "0.28",
+          "ile": "28th %ile",
+          "pill": "soft → held flat",
+          "caption": "28th %ile · DB · single bank",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Soft",
+          "level": "soft"
+        },
+        {
+          "ticker": "XLP",
+          "short": "Consumer Staples",
+          "name": "Consumer Staples Select Sector SPDR Fund",
+          "points": 30,
+          "display": "0.29",
+          "ile": "30th %ile",
+          "pill": "soft → held flat",
+          "caption": "30th %ile · DB, JPM · bank disagreement",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Soft",
+          "level": "soft"
+        },
+        {
+          "ticker": "XLC",
+          "short": "Communication Services",
+          "name": "Communication Services Select Sector SPDR Fund",
+          "points": 30,
+          "display": "0.30",
+          "ile": "30th %ile",
+          "pill": "soft → held flat",
+          "caption": "30th %ile · JPM · single bank",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Soft",
+          "level": "soft"
+        },
+        {
+          "ticker": "XLF",
+          "short": "Financials",
+          "name": "Financial Select Sector SPDR Fund",
+          "points": 37,
+          "display": "0.37",
+          "ile": "37th %ile",
+          "pill": "soft → held flat",
+          "caption": "37th %ile · DB, JPM",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Soft",
+          "level": "soft"
+        },
+        {
+          "ticker": "XLY",
+          "short": "Consumer Discretionary",
+          "name": "Consumer Discretionary Select Sector SPDR Fund",
+          "points": 38,
+          "display": "0.39",
+          "ile": "38th %ile",
+          "pill": "soft → held flat",
+          "caption": "38th %ile · DB, JPM · bank disagreement",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Soft",
+          "level": "soft"
+        }
+      ]
+    },
+    {
+      "level": "mid",
+      "title": "Mid",
+      "range": "0.40 – 0.66",
+      "tone": "mid",
+      "sectors": [
+        {
+          "ticker": "XLB",
+          "short": "Materials",
+          "name": "Materials Select Sector SPDR Fund",
+          "points": 40,
+          "display": "0.40",
+          "ile": "40th %ile",
+          "pill": "mid → held flat",
+          "caption": "40th %ile · DB, JPM · bank disagreement",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Mid",
+          "level": "mid"
+        },
+        {
+          "ticker": "XLV",
+          "short": "Health Care",
+          "name": "Health Care Select Sector SPDR Fund",
+          "points": 55,
+          "display": "0.55",
+          "ile": "55th %ile",
+          "pill": "mid → held flat",
+          "caption": "55th %ile · DB, JPM",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Mid",
+          "level": "mid"
+        }
+      ]
+    },
+    {
+      "level": "crowded",
+      "title": "Crowded",
+      "range": "0.67 and up",
+      "tone": "crowded",
+      "sectors": [
+        {
+          "ticker": "XLE",
+          "short": "Energy",
+          "name": "Energy Select Sector SPDR Fund",
+          "points": 72,
+          "display": "0.72",
+          "ile": "72nd %ile",
+          "pill": "crowded → held flat",
+          "caption": "72nd %ile · DB, JPM",
+          "wowText": "WoW 0 pts · held",
+          "regime": "Crowded",
+          "level": "crowded"
+        }
+      ]
+    }
+  ],
+  "unprinted": [],
+  "charts": {
+    "batch": 1,
+    "refs": [
+      {
+        "id": "soft-vol",
+        "nav": "Soft Vol",
+        "title": "Soft Vol ↔ Stretched VIX",
+        "house": "desk",
+        "houseLabel": "Desk",
+        "deskSection": "vol",
+        "fact": "Desk · Soft Vol −8.7 pts (Nov 27 close)",
+        "snapshot": {
+          "kind": "residual",
+          "weeks": [
+            "2026-10-12",
+            "2026-10-19",
+            "2026-10-26",
+            "2026-11-02",
+            "2026-11-09",
+            "2026-11-16",
+            "2026-11-23",
+            "2026-11-30"
+          ],
+          "figures": [
+            {
+              "label": "Desk Soft Vol residual",
+              "value": "−8.7",
+              "unit": "pts",
+              "pill": "Soft Vol",
+              "tone": "soft"
+            }
+          ],
+          "values": [
+            4.9,
+            9.5,
+            9.5,
+            7.6,
+            5.6,
+            -2.8,
+            9.4,
+            -8.7
+          ],
+          "note": "Close Nov 27 · VIX 23.76 − HV20 32.47 · ▼ 16.3 pts vs 4 wks ago"
+        },
+        "article": {
+          "headline": "Soft Vol at −8.7 points: Soft Vol",
+          "bodyMarkdown": "The Desk Soft Vol residual, VIX close minus SPX 20-day realized vol, read −8.7 points at the Nov 27, 2026 close. VIX closed at 23.76 against realized volatility of 32.47, which puts the read in the Soft Vol band. Soft Vol below −0.4 means implied volatility is cheap against what the index is actually doing; Stretched above +0.4 means protection is rich. Weekly points are the last close before each Monday pack, recomputed from public closes on the formula locked Nov 2.\n\nEvery figure here is a dated bank or Desk print, shown with its own as-of date. A print that is not new this week is marked held and keeps its original date. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.",
+          "bias": "neutral",
+          "dumbMoney": "No cohort print rides on this gauge; it is a Desk read of index option pricing only.",
+          "smartMoney": "Dealer and commercial positioning is not part of this residual.",
+          "invalidation": "A move of the residual through ±0.4 changes the band."
+        }
+      },
+      {
+        "id": "sectors",
+        "nav": "Sectors",
+        "title": "Sector Soft ↔ Crowded",
+        "house": "desk",
+        "houseLabel": "Desk",
+        "deskSection": "sectors",
+        "fact": "Desk · 8 soft · 2 mid · 1 crowded",
+        "snapshot": {
+          "kind": "sectors",
+          "weeks": [
+            "2026-10-12",
+            "2026-10-19",
+            "2026-10-26",
+            "2026-11-02",
+            "2026-11-09",
+            "2026-11-16",
+            "2026-11-23",
+            "2026-11-30"
+          ],
+          "figures": [
+            {
+              "label": "Extreme soft",
+              "value": "0",
+              "unit": "",
+              "pill": "under 0.25",
+              "tone": "xsoft"
+            },
+            {
+              "label": "Soft",
+              "value": "8",
+              "unit": "",
+              "pill": "0.25 – 0.39",
+              "tone": "soft"
+            },
+            {
+              "label": "Mid",
+              "value": "2",
+              "unit": "",
+              "pill": "0.40 – 0.66",
+              "tone": "mid"
+            },
+            {
+              "label": "Crowded",
+              "value": "1",
+              "unit": "",
+              "pill": "0.67 and up",
+              "tone": "crowded"
+            }
+          ],
+          "bars": [
+            {
+              "ticker": "XLF",
+              "short": "Financials",
+              "points": 37,
+              "display": "0.37",
+              "tone": "soft",
+              "bucket": "soft",
+              "note": "37th %ile · soft → held flat · JPM Nov 10 + DB Nov 5 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLK",
+              "short": "Technology",
+              "points": 26,
+              "display": "0.27",
+              "tone": "soft",
+              "bucket": "soft",
+              "note": "26th %ile · soft → held flat · JPM Nov 10 + DB Nov 5 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLE",
+              "short": "Energy",
+              "points": 72,
+              "display": "0.72",
+              "tone": "crowded",
+              "bucket": "crowded",
+              "note": "72nd %ile · crowded → held flat · JPM Nov 10 + DB Nov 5 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLV",
+              "short": "Health Care",
+              "points": 55,
+              "display": "0.55",
+              "tone": "mid",
+              "bucket": "mid",
+              "note": "55th %ile · mid → held flat · JPM Nov 10 + DB Oct 29 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLI",
+              "short": "Industrials",
+              "points": 27,
+              "display": "0.27",
+              "tone": "soft",
+              "bucket": "soft",
+              "note": "27th %ile · soft → held flat · JPM Nov 10 + DB Nov 5 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLY",
+              "short": "Consumer Discretionary",
+              "points": 38,
+              "display": "0.39",
+              "tone": "soft",
+              "bucket": "soft",
+              "note": "38th %ile · soft → held flat · JPM Nov 10 + DB Nov 5 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLP",
+              "short": "Consumer Staples",
+              "points": 30,
+              "display": "0.29",
+              "tone": "soft",
+              "bucket": "soft",
+              "note": "30th %ile · soft → held flat · JPM Nov 10 + DB Oct 29 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLU",
+              "short": "Utilities",
+              "points": 28,
+              "display": "0.28",
+              "tone": "soft",
+              "bucket": "soft",
+              "note": "28th %ile · soft → held flat · JPM Nov 10 + DB Oct 29 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLB",
+              "short": "Materials",
+              "points": 40,
+              "display": "0.40",
+              "tone": "mid",
+              "bucket": "mid",
+              "note": "40th %ile · mid → held flat · JPM Nov 10 + DB Oct 29 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLRE",
+              "short": "Real Estate",
+              "points": 28,
+              "display": "0.28",
+              "tone": "soft",
+              "bucket": "soft",
+              "note": "28th %ile · soft → held flat · DB Oct 29 · WoW 0 pts · held"
+            },
+            {
+              "ticker": "XLC",
+              "short": "Communication Services",
+              "points": 30,
+              "display": "0.30",
+              "tone": "soft",
+              "bucket": "soft",
+              "note": "30th %ile · soft → held flat · JPM Nov 10 · WoW 0 pts · held"
+            }
+          ],
+          "note": "11 of 11 funds scored · bank prints Oct 29, Nov 5, Nov 10 (DB · JPM)"
+        },
+        "article": {
+          "headline": "Sector Soft ↔ Crowded: 1 crowded, 8 soft",
+          "bodyMarkdown": "The Desk composite scores 11 of 11 sector funds for the week of Nov 30, 2026: 0 extreme soft, 8 soft, 2 mid and 1 crowded. The softest reads are Technology 0.27, Industrials 0.27; the fullest are Energy 0.72, Health Care 0.55. The scores rest on bank sector prints dated Oct 29, Nov 5, Nov 10 from DB and JPM.\n\nSingle-bank sectors carry a flag, and a sector where banks disagree carries a disagreement flag. Every figure here is a dated bank or Desk print, shown with its own as-of date. A print that is not new this week is marked held and keeps its original date.\n\nBuckets run Soft under 0.40, Neutral from 0.40 to 0.66, and Crowded at 0.67 and up.",
+          "bias": "neutral",
+          "dumbMoney": "Sector boards summarize fund positioning; no separate cohort split is printed here.",
+          "smartMoney": "No dealer or commercial print is attached to the sector board this week.",
+          "invalidation": "A new bank sector print that moves a fund across 0.40 or 0.67 changes its bucket."
+        }
+      },
+      {
+        "id": "broad-equity",
+        "nav": "Broad equity",
+        "title": "Broad equity positioning",
+        "house": "jpm",
+        "houseLabel": "JPM",
+        "deskSection": "broad",
+        "fact": "JPM · 0.67 · 0.66",
+        "snapshot": {
+          "kind": "lines",
+          "weeks": [
+            "2026-08-28",
+            "2026-09-04",
+            "2026-09-11",
+            "2026-09-18",
+            "2026-09-25",
+            "2026-10-02",
+            "2026-10-09",
+            "2026-10-16"
+          ],
+          "figures": [
+            {
+              "label": "Broad positioning proxy · Oct 16",
+              "value": "0.67",
+              "unit": "",
+              "pill": "crowded · 67th %ile",
+              "tone": "crowded"
+            },
+            {
+              "label": "Cross-asset monitor · Equities · Nov 3",
+              "value": "0.66",
+              "unit": "",
+              "pill": "mid · 66th %ile",
+              "tone": "mid"
+            }
+          ],
+          "panels": [
+            {
+              "label": "Broad equity positioning, percentile",
+              "format": "pct",
+              "domain": [
+                0,
+                100
+              ],
+              "guides": [],
+              "series": [
+                {
+                  "label": "Equities",
+                  "values": [
+                    78,
+                    74,
+                    68,
+                    66,
+                    66,
+                    66,
+                    68,
+                    67
+                  ]
+                }
+              ]
+            }
+          ],
+          "note": "Points are dated prints only; no values between prints."
+        },
+        "article": {
+          "headline": "Broad equity positioning: crowded · 67th %ile",
+          "bodyMarkdown": "The bank's broad equity positioning proxy read about the 67th percentile in the week to Oct 16, 2026, a chart read accurate to a point or two. On the cross-asset positioning monitor dated Nov 3, 2026, the Equities line printed 0.66.\n\nEvery figure here is a dated bank or Desk print, shown with its own as-of date. A print that is not new this week is marked held and keeps its original date. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.\n\nBuckets run Soft under 0.40, Neutral from 0.40 to 0.66, and Crowded at 0.67 and up. Direction words follow the house rule: Stretching means moving away from the middle, Unwinding means moving back toward it.",
+          "bias": "neutral",
+          "dumbMoney": "The proxy blends institutional and systematic equity length; no cohort split is printed.",
+          "smartMoney": "No dealer or commercial read is part of this monitor.",
+          "invalidation": "A new monitor print across 0.40 or 0.67 changes the band."
+        }
+      },
+      {
+        "id": "credit-stress",
+        "nav": "Credit",
+        "title": "Credit stress",
+        "house": "desk",
+        "houseLabel": "Desk",
+        "deskSection": "credit",
+        "fact": "Desk · HY−IG 271 bps · z +3.26 · STRESS (Nov 27)",
+        "snapshot": {
+          "kind": "lines",
+          "weeks": [
+            "2026-10-12",
+            "2026-10-19",
+            "2026-10-26",
+            "2026-11-02",
+            "2026-11-09",
+            "2026-11-16",
+            "2026-11-23",
+            "2026-11-30"
+          ],
+          "figures": [
+            {
+              "label": "HY − IG excess OAS",
+              "value": "271",
+              "unit": "bps",
+              "pill": "STRESS",
+              "tone": "crowded"
+            },
+            {
+              "label": "Regime z",
+              "value": "+3.26",
+              "unit": "z",
+              "pill": "STRESS",
+              "tone": "crowded"
+            }
+          ],
+          "panels": [
+            {
+              "label": "Credit spread regime z",
+              "format": "z",
+              "guides": [
+                {
+                  "value": 2,
+                  "label": "Stress"
+                },
+                {
+                  "value": 1,
+                  "label": "Elevated"
+                }
+              ],
+              "series": [
+                {
+                  "label": "z",
+                  "values": [
+                    1.52,
+                    2.28,
+                    2.58,
+                    2.14,
+                    2.44,
+                    1.69,
+                    2.91,
+                    3.26
+                  ]
+                }
+              ]
+            }
+          ],
+          "rows": [
+            {
+              "label": "High yield OAS",
+              "text": "368 bps"
+            },
+            {
+              "label": "Investment grade OAS",
+              "text": "97 bps"
+            }
+          ],
+          "note": "Close Nov 27 · trailing 252-session z"
+        },
+        "article": {
+          "headline": "Credit regime STRESS: excess spread 271 bps",
+          "bodyMarkdown": "High yield option-adjusted spread closed at 368 basis points and investment grade at 97 on Nov 27, 2026, an excess spread of 271. Smoothed and scored against the trailing 252 sessions, that is a z of +3.26, the STRESS regime. The regime reads Low under −1, Normal to +1, Elevated to +2 and Stress at +2 and above.\n\nEvery figure here is a dated bank or Desk print, shown with its own as-of date. A print that is not new this week is marked held and keeps its original date. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.\n\nBuckets run Soft under 0.40, Neutral from 0.40 to 0.66, and Crowded at 0.67 and up.",
+          "bias": "neutral",
+          "dumbMoney": "Credit funds and macro funds are not split out in this public spread series.",
+          "smartMoney": "No dealer or commercial credit positioning print is attached.",
+          "invalidation": "A close of the z back under +1 ends the Elevated or Stress read."
+        }
+      },
+      {
+        "id": "fund-managers",
+        "nav": "Fund managers",
+        "title": "Fund manager survey · crowded trades",
+        "house": "boa",
+        "houseLabel": "BoA",
+        "deskSection": "retail",
+        "fact": "BoA · Fund manager cash 3.6%",
+        "snapshot": {
+          "kind": "lines",
+          "weeks": [
+            "2026-06-16",
+            "2026-07-14",
+            "2026-08-18",
+            "2026-10-13",
+            "2026-11-17"
+          ],
+          "figures": [
+            {
+              "label": "Fund manager cash · Nov 17",
+              "value": "3.6",
+              "unit": "%",
+              "pill": "at or under 4.0%: sell rule",
+              "tone": "crowded"
+            }
+          ],
+          "panels": [
+            {
+              "label": "Fund manager cash, % of AUM",
+              "format": "percent1",
+              "guides": [
+                {
+                  "value": 4,
+                  "label": "4% line"
+                }
+              ],
+              "series": [
+                {
+                  "label": "Cash",
+                  "values": [
+                    4.1,
+                    3.6,
+                    3.5,
+                    3.9,
+                    3.6
+                  ]
+                }
+              ]
+            }
+          ],
+          "note": "Monthly survey prints only; months without a print on file are skipped, not filled."
+        },
+        "article": {
+          "headline": "Fund manager survey: fund manager cash 3.6%",
+          "bodyMarkdown": "Average cash in the Nov 17 survey was 3.6% of assets; the bank's cash rule flags a sell at 4.0% or lower.\n\nEvery figure here is a dated bank or Desk print, shown with its own as-of date. A print that is not new this week is marked held and keeps its original date. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.\n\nBuckets run Soft under 0.40, Neutral from 0.40 to 0.66, and Crowded at 0.67 and up. Direction words follow the house rule: Stretching means moving away from the middle, Unwinding means moving back toward it. Held prints drop off after 56 days, the same hard expiry the Desk composite uses. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.",
+          "bias": "neutral",
+          "dumbMoney": "Fund managers are the surveyed cohort; their cash and crowded-trade answers are shown as printed.",
+          "smartMoney": "No dealer or commercial print is part of the survey.",
+          "invalidation": "The next monthly survey print replaces these figures."
+        }
+      },
+      {
+        "id": "risk-appetite",
+        "nav": "Risk appetite",
+        "title": "GS risk appetite",
+        "house": "gs",
+        "houseLabel": "GS",
+        "deskSection": "broad",
+        "fact": "GS · sentiment +0.7z (Nov 20)",
+        "snapshot": {
+          "kind": "lines",
+          "weeks": [
+            "2026-04-10",
+            "2026-05-04",
+            "2026-05-22",
+            "2026-07-31",
+            "2026-09-11",
+            "2026-11-20"
+          ],
+          "figures": [
+            {
+              "label": "GS · US equity sentiment indicator · Nov 20",
+              "value": "+0.7",
+              "unit": "z",
+              "pill": "neutral zone",
+              "tone": "mid"
+            }
+          ],
+          "panels": [
+            {
+              "label": "US equity sentiment indicator · GS",
+              "format": "z",
+              "guides": [
+                {
+                  "value": 1,
+                  "label": "+1.0 stretched"
+                },
+                {
+                  "value": -1,
+                  "label": "−1.0 light"
+                }
+              ],
+              "series": [
+                {
+                  "label": "Sentiment indicator",
+                  "values": [
+                    0.7,
+                    1.7,
+                    0.3,
+                    1.6,
+                    -0.5,
+                    0.7
+                  ]
+                }
+              ]
+            }
+          ],
+          "note": "Dated prints only; no values between prints."
+        },
+        "article": {
+          "headline": "GS sentiment indicator: +0.7z, neutral zone",
+          "bodyMarkdown": "The sentiment indicator, nine positioning measures across institutional, retail and foreign investors, printed +0.7 on Nov 20, 2026. Above +1.0 is stretched positioning and below −1.0 is light.\n\nEvery figure here is a dated bank or Desk print, shown with its own as-of date. A print that is not new this week is marked held and keeps its original date. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.\n\nBuckets run Soft under 0.40, Neutral from 0.40 to 0.66, and Crowded at 0.67 and up. Direction words follow the house rule: Stretching means moving away from the middle, Unwinding means moving back toward it. Held prints drop off after 56 days, the same hard expiry the Desk composite uses.",
+          "bias": "neutral",
+          "dumbMoney": "The indicator blends institutional, retail and foreign positioning; no cohort split is printed.",
+          "smartMoney": "No dealer or commercial print is part of this indicator.",
+          "invalidation": "A print through +1.0 or −1.0 changes the read."
+        }
+      }
+    ]
+  },
+  "read": {
+    "kicker": "2026-W49 · week of Nov 30, 2026",
+    "headline": "Desk composite 0.41 Neutral; Technology softest, Energy fullest.",
+    "lede": "Week of Nov 30, 2026: 11 of 11 sector funds carry a live or held bank score. The overall Desk composite reads 0.41, Neutral, from 6 bank(s), the Monday Nov 30, 2026 6:00 AM CT history point. 7 of 10 sections have a new bank print; 0 show a gap.",
+    "stance": "At least one new bank input landed before the Monday cutoff, so the composite was recomputed.",
+    "softened": "On the soft side, Technology 0.27, Industrials 0.27, Utilities 0.28, Real Estate 0.28, Consumer Staples 0.29, Communication Services 0.30, Financials 0.37, Consumer Discretionary 0.39 sit under 0.40. The softest single read is Technology at 0.27, built from JPM Nov 10 + DB Nov 5.",
+    "crowded": "On the crowded side, Energy 0.72 sit at 0.67 or higher. The fullest read is Energy at 0.72, built from JPM Nov 10 + DB Nov 5. Nothing is interpolated between prints, and no weekly change is claimed without two real prints.",
+    "backdrop": "Credit: 271 bps · z +3.26 · STRESS at the Nov 27 close. Vol: Soft Vol −8.7 pts · Soft Vol at the Nov 27 close. Both are Desk reads computed from public closes, so they update every week even when no bank prints.",
+    "moved": [
+      "JPM · Tactical Positioning Monitor · signal: Text print (Nov 30)",
+      "MS · Market sentiment indicator: −1.6z (Nov 29)",
+      "Barclays · Equity positioning indicator: 0.0z (Nov 27)",
+      "BofA · Client net buying: +1500 (Nov 27)",
+      "JPM · Fund flow monitor · US equities percentile: 1.00 · 100th %ile (Nov 25)",
+      "GS · Prime book US cumulative net trading flow: All US Equities net bought over 5 days, slightly net sold over 20 days (1-yr SD scale) (Nov 30)"
+    ],
+    "watch": [
+      "No section is a gap this week."
+    ],
+    "nextWeek": [
+      "The next bank sector print, which would refresh the sector buckets.",
+      "Whether the credit regime z holds above or falls back under +1.",
+      "Whether Soft Vol stays in its band or crosses ±0.4."
+    ]
+  }
+}

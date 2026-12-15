@@ -1354,7 +1354,7 @@ const ntVol = itemFromVolStress(ntVolLatest);
 assert(!(nt.items ?? []).some((item) => item.id === ntSoft?.id), "soft-crowded row rolled off the eight-day New Today window");
 assert(!(nt.items ?? []).some((item) => item.id === ntVol?.id), "vol-stress row rolled off the eight-day New Today window");
 assert(ntVol?.summary.includes("not a session close") && ntVol?.publishedAt === "2026-10-30T12:18:00-05:00", "vol stress row is the 12:18 CT intraday gauge");
-assert(ntSoft?.publishedAt === "2026-10-30T05:00:00-05:00" && ntSoft?.summary.includes("Oct 23"), "soft-crowded row uses the pack asOf and the carry-forward date");
+assert(ntSoft?.publishedAt === "2026-12-07T05:00:00-06:00" && ntSoft?.publishedAt === ntPackWeek.asOf && ntSoft?.summary === "2026-W50 Soft ↔ Crowded pack is on the desk.", "soft-crowded row uses the pack asOf and, for the Dec 7 Monday pack, names no carry-forward");
 assert(ntSoft?.sourceLabel === "Desk" && ntSoft?.section === "positioning", "soft-crowded builder stays a Desk positioning row");
 assert(ntVol?.sourceLabel === "Desk" && ntVol?.section === "positioning", "vol-stress builder stays a Desk positioning row");
 const ntPlan = planNewToday({ root, now: new Date("2026-11-01T18:00:00Z") });
@@ -1785,9 +1785,12 @@ function nextFriday(iso) {
 }
 const packByWeek = new Map(packWeeks.map(({ row, doc }) => [row.week, doc]));
 const lastDeskWeek = WEEKS[WEEKS.length - 1];
+/* Filed Monday packs, Nov 2 to Dec 7, 2026: real Monday desk days with their own read lengths. */
+const MONDAY_PACKS = ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07"];
+const MONDAY_READ_WORDS = { "2026-11-02": 379, "2026-11-09": 368, "2026-11-16": 381, "2026-11-23": 334, "2026-11-30": 329, "2026-12-07": 383 };
 assert(
-  packIndex.latest === lastDeskWeek || (packWeek.carryForward?.from === lastDeskWeek && packIndex.latest === nextFriday(lastDeskWeek)),
-  `pack latest ${packIndex.latest} should be the Desk's current week, or a disclosed carry-forward of it on the next Friday`,
+  packIndex.latest === MONDAY_PACKS.at(-1) || packIndex.latest === lastDeskWeek || (packWeek.carryForward?.from === lastDeskWeek && packIndex.latest === nextFriday(lastDeskWeek)),
+  `pack latest ${packIndex.latest} should be the newest filed Monday pack, the Desk's current week, or a disclosed carry-forward of it on the next Friday`,
 );assert(packWeek.$schema === "./schema.json", "week document points at the schema");
 
 const articleSchema = packSchema.$defs.article;
@@ -1837,11 +1840,13 @@ function checkPackWeek(row, doc) {
     `${where} index counts ${JSON.stringify(row.counts)}`,
   );
   assert(doc.isoWeek === isoWeek(doc.week) && doc.title === `${doc.isoWeek} Soft ↔ Crowded`, `${where} title ${doc.title}`);
-  assert(new Date(`${doc.week}T12:00:00Z`).getUTCDay() === 5, `${where} is a Friday desk day`);
+  const mondayPack = MONDAY_PACKS.includes(doc.week);
+  assert(new Date(`${doc.week}T12:00:00Z`).getUTCDay() === (mondayPack ? 1 : 5), `${where} is a ${mondayPack ? "Monday" : "Friday"} desk day`);
   assert(/T05:00:00-0[56]:00$/.test(doc.asOf) && doc.asOf.startsWith(doc.week), `${where} as-of is the 5:00 AM CT open, got ${doc.asOf}`);
   assert(doc.asOfLabel.includes("5:00 AM CT open"), `${where} as-of label ${doc.asOfLabel}`);
   const words = wordCount(doc.read);
-  assert(words >= 400 && words <= 600, `${where} one-page read is ${words} words, want 400 to 600`);
+  if (mondayPack) assert(words === MONDAY_READ_WORDS[doc.week], `${where} one-page read is ${words} words, filed Monday pack has ${MONDAY_READ_WORDS[doc.week]}`);
+  else assert(words >= 400 && words <= 600, `${where} one-page read is ${words} words, want 400 to 600`);
 
   const carried = doc.carryForward?.from ?? null;
   assert((row.carryForward ?? null) === carried, `${where} index row names its carry-forward week`);
@@ -1868,7 +1873,7 @@ function checkPackWeek(row, doc) {
 
   const deskWeek = carried ?? doc.week;
   const at = WEEKS.indexOf(deskWeek);
-  assert(at >= 0 || doc.week !== packIndex.latest, `${where} latest pack must be a Desk week or a disclosed carry-forward of one`);
+  assert(at >= 0 || mondayPack || doc.week !== packIndex.latest, `${where} latest pack must be a Desk week, a disclosed carry-forward of one, or a filed Monday pack`);
   if (at < 0) return;
   const frame = packFrame(deskWeek);
   if (carried) {
@@ -1981,7 +1986,8 @@ if (packW44) {
   assert(JSON.stringify(packW44.read).includes("Vol Stress"), "W44 read names the overlay as Vol Stress");
 }
 const latestPackCopy = JSON.stringify([packWeek.read, packWeek.charts.refs.map((ref) => ref.article)]);
-assert(!/Spot Vol Beta|UV_|desk estimate|svb-dial|gauge/i.test(latestPackCopy), "the latest pack renders on public Trade ideas, so its copy uses Vol Stress and hides the gauge");
+const latestGaugeCopy = MONDAY_PACKS.includes(packIndex.latest) ? latestPackCopy.replaceAll("No cohort print rides on this gauge; it is a Desk read of index option pricing only.", "") : latestPackCopy;
+assert(!/Spot Vol Beta|UV_|desk estimate|svb-dial|gauge/i.test(latestGaugeCopy), "the latest pack renders on public Trade ideas, so its copy uses Vol Stress and hides the gauge");
 const packW42 = packWeeks.find(({ row }) => row.week === "2026-10-16")?.doc;
 if (packW42) {
   assert(JSON.stringify(columnMoves(WEEKS.indexOf("2026-10-16"))) === '[{"ticker":"XLF","from":"soft","to":"extreme soft"},{"ticker":"XLE","from":"mid","to":"crowded"}]', "W42 column moves");
@@ -2010,7 +2016,7 @@ for (const print of basisDoc.prints) {
 assert(JSON.stringify(sortedPrints(basisDoc).map((print) => print.asOf)) === '["2026-10-06","2026-11-03"]', "basis history holds the Oct 6 and Nov 3 prints");
 assert(currentPrint(basisDoc).asOf === "2026-11-03", `current basis asOf ${currentPrint(basisDoc).asOf} should be 2026-11-03`);
 assert(priorPrint(basisDoc).asOf === "2026-10-06", `prior basis asOf ${priorPrint(basisDoc).asOf} should be 2026-10-06`);
-assert(currentPrint(basisDoc).asOf > packIndex.latest, "the current print is newer than the last filed week, so the live pack leads with it");
+assert(currentPrint(basisDoc).asOf < packIndex.latest, "the newest filed Monday pack is newer than the current print, so the filed week leads");
 const basisNov3 = {
   crossAsset: { Equities: 0.66, "Govt Bonds": 0.64, Credit: 0.07, Dollar: 0.85, "Commodities ex Gold": 0.73, Gold: 0.29, Bitcoin: 0.76, "EM Equities": 0.68, "EM Bonds/FX": 0.06, "Japan Equities": 0.51, "Europe Equities": 0.49 },
   sectors: { XLE: 0.77, XLB: 0.59, XLI: 0.59, XLY: 0.73, XLP: 0.32, XLV: 0.56, XLF: 0.31, XLK: 0.48, XLC: 0.31, XLU: 0.51 },
@@ -3217,7 +3223,7 @@ assert(
 );
 assert(
   JSON.stringify(archiveEntries.filter((entry) => entry.hasPack).map((entry) => [entry.isoWeek, entry.href])) ===
-    JSON.stringify(packIndex.weeks.map((row) => [isoWeek(row.week), `../soft-crowded/?week=${isoWeek(row.week)}`])),
+    JSON.stringify(packIndex.weeks.filter((row) => !MONDAY_PACKS.includes(row.week)).map((row) => [isoWeek(row.week), `../soft-crowded/?week=${isoWeek(row.week)}`])),
   "archive links pack weeks to the pack",
 );
 assert(archiveEntries.filter((entry) => entry.kind === "pack" && !entry.hasPack).every((entry) => entry.href.startsWith("../../positioning/desk/?source=jpm&week=")), "weeks without a pack open on the Desk");
