@@ -33,6 +33,7 @@ const NAMES = [
   "VW51c3VhbCBXaGFsZXM=",
   "VGhldGF8VHJhZGVz",
   "bmV0bGlmeQ==",
+  "U2hhcnBpZXM=",
 ];
 const PUBLIC_ONLY = ["ZmxvdyBzaG93", "bTRjOHE="];
 

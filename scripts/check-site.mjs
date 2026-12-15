@@ -83,7 +83,7 @@ import {
   GLOBAL_FUND_PROXIES,
   GLOBAL_FUND_UNCONFIRMED,
   NAAIM_PROXIES,
-  SHARPIES_PROXIES,
+  HEDGER_PROXIES,
   SOFT_VOL_PRINTS,
   biasPhrase,
   bucketCredit,
@@ -908,7 +908,7 @@ const mhLabels = [
   "Mag 7",
   "Credit / CSR",
   "Global fund",
-  "Sharpies / COT",
+  "Hedger positioning (futures report)",
   "NY Summation",
   "Nasdaq Summation",
   "Nasdaq 5-day",
@@ -936,7 +936,7 @@ assert(homePage.includes('<p class="mh-eye" id="mh-eye">MARKET HEALTH SNAPSHOT �
 assert(!homePage.includes("Demo pattern"), "the snapshot no longer calls the whole board a demo pattern");
 assert(homePage.includes("Green = buy index funds / possible bottom · Grey = mid · Red = crowded / don’t add."), "snapshot one-liner uses the buy-index voice");
 assert(homePage.includes("Buy index / possible bottom") && homePage.includes(">Mid<") && homePage.includes("Crowded / don’t add"), "snapshot pills use the buy-index voice");
-assert(homePage.includes("Desk read · not a forecast · Put/Call stays Demo · Global fund, Sharpies, and NAAIM are Desk proxies · Nasdaq % above MA uses that series’ historical percentile (soft ≤20th, crowded ≥80th)"), "snapshot footnote names Demo, Desk proxies, and Nasdaq percentile bands");
+assert(homePage.includes("Desk read · not a forecast · Put/Call stays Demo · Global fund, hedger positioning, and NAAIM are Desk proxies · Nasdaq % above MA uses that series’ historical percentile (soft ≤20th, crowded ≥80th)"), "snapshot footnote names Demo, Desk proxies, and Nasdaq percentile bands");
 assert(homePage.includes('src="/src/market-health.js"') && !homePage.includes('data-demo="true"'), "Dashboard mounts the live board");
 assert(!homePage.includes("PREVIEW MOCK") && !homePage.includes("NOT SHIPPED"), "the preview banner stays off the Dashboard");
 const mhCss = css.slice(css.indexOf("/* Market Health Soft-boxes"));
@@ -1940,7 +1940,7 @@ function checkPackWeek(row, doc) {
       ["mutual funds", /mutual funds?/i],
       ["CTAs", /\bCTAs?\b/],
       ["dealers", /dealers?/i],
-      ["sharpies", /sharpies?/i],
+      ["smart money", /smart money/i],
       ["commercials", /commercials?/i],
     ]) {
       assert(pattern.test(body), `${where} ${ref.id} article names ${label}`);
@@ -1950,7 +1950,7 @@ function checkPackWeek(row, doc) {
       /hedge funds?/i.test(article.dumbMoney) && /macro funds?/i.test(article.dumbMoney) && /mutual funds?/i.test(article.dumbMoney) && /\bCTAs?\b/.test(article.dumbMoney),
       `${where} ${ref.id} dumbMoney names the dumb-money cohort`,
     );
-    assert(/(dealers?|sharpies?)/i.test(article.smartMoney) && /commercials?/i.test(article.smartMoney), `${where} ${ref.id} smartMoney names the smart-money cohort`);
+    assert(/(dealers?|smart money)/i.test(article.smartMoney) && /commercials?/i.test(article.smartMoney), `${where} ${ref.id} smartMoney names the smart-money cohort`);
     if (article.bias === "fade-long" || article.bias === "fade-short") {
       assert(/\b(fade|pullback|bounce|cover)\b/i.test(body), `${where} ${ref.id} fade bias is written into the article`);
     }
@@ -3397,7 +3397,7 @@ assert(bucketSpxEma({ close: 7000, ema8: 7200, ema21: 7400 }) === "soft-extreme"
 assert(paintCell("mag7", "crowded-extreme", { active: true, vixSurge: true, creditStress: true }) === "crowded-extreme", "Mag 7 stays crowded through a vol spike and credit stress");
 assert(paintCell("spx-ema", "crowded", { active: true, vixSurge: true, creditStress: true }) === "crowded", "SPX extended stays crowded through a vol spike");
 assert(paintCell("global-fund", "crowded", { active: true, vixSurge: true }) === "crowded", "the fund proxy stays crowded through a VIX surge");
-assert(paintCell("sharpies", "mid", { active: true, vixSurge: true }) === "mid", "the COT proxy is not repainted by a VIX surge");
+assert(paintCell("hedgers", "mid", { active: true, vixSurge: true }) === "mid", "the COT proxy is not repainted by a VIX surge");
 assert(paintCell("credit", "crowded-extreme", { active: true, vixSurge: true }) === "crowded-extreme", "credit stress stays red when vol surges");
 assert(paintCell("soft-vol", "crowded", { active: true, creditStress: true }) === "soft", "credit stress leans Soft Vol green");
 assert(paintCell("vol-stress", "mid", { active: true, vixSurge: true }) === "soft", "a VIX surge leans Vol Stress green");
@@ -3409,7 +3409,7 @@ assert(GLOBAL_FUND_PROXIES[0].cash === 3.6 && GLOBAL_FUND_PROXIES[0].priorCash =
 assert(GLOBAL_FUND_PROXIES[1].cash === 3.5 && GLOBAL_FUND_PROXIES[1].owGlobal === 56 && GLOBAL_FUND_PROXIES[1].semis === 53, "August fund proxy is cash 3.5%, equities 56% overweight, semis 53%");
 assert(GLOBAL_FUND_PROXIES.every((row) => row.direction === "Stretching"), "June through August fund direction is Stretching");
 assert(GLOBAL_FUND_UNCONFIRMED.isoWeek === "2026-W43" && GLOBAL_FUND_UNCONFIRMED.cash === 3.9 && GLOBAL_FUND_UNCONFIRMED.semis === 53, "W43 fund quote is recorded and not a fresh proxy");
-assert(SHARPIES_PROXIES.length === 1 && SHARPIES_PROXIES[0].hedger === -66.52 && SHARPIES_PROXIES[0].isoWeek === "2026-W29", "Sharpies is the single July −66.52 print");
+assert(HEDGER_PROXIES.length === 1 && HEDGER_PROXIES[0].hedger === -66.52 && HEDGER_PROXIES[0].isoWeek === "2026-W29", "Hedger positioning is the single July −66.52 print");
 assert(NAAIM_PROXIES.length === 1 && NAAIM_PROXIES[0].value === 74.5 && NAAIM_PROXIES[0].asOfLabel === "Sat Oct 17, 2026", "NAAIM is 74.5 as of Sat Oct 17, 2026");
 assert(SOFT_VOL_PRINTS["2026-W42"].residual === -1 && SOFT_VOL_PRINTS["2026-W42"].fresh, "W42 Soft Vol residual is the filed −1.0 print");
 assert(SOFT_VOL_PRINTS["2026-W43"].residual === -1.2 && SOFT_VOL_PRINTS["2026-W43"].fresh, "W43 Soft Vol residual is the filed −1.2 print");
@@ -3464,7 +3464,7 @@ assert(mhAtWeek("nysi", 29).state === "crowded" && mhAtWeek("nysi", 40).state ==
 assert(mhAtWeek("ncfd", 42).state === "soft" && mhAtWeek("ncfd", 42).tip.includes("%ile") && mhAtWeek("ncfd", 44).state === "mid", "Nasdaq 5-day Soft-box uses this series’ %ile, not raw 20/80");
 assert(mhAtWeek("ncfi", 42).state === "soft" && mhAtWeek("ncfi", 44).state === "soft" && mhAtWeek("ncth", 42).state === "soft", "left-tail %ile of 50-day and 200-day participation is Soft");
 assert(mhAtWeek("ndtw", 37).state === "soft" && mhAtWeek("ndtw", 32).state === "mid", "Nasdaq-100 20-day only goes Soft in the left tail");
-for (const id of ["mag7", "credit", "spx-ema", "nysi", "nasi", "ncfd", "ndtw", "ncfi", "ncth", "nyad", "nyhl", "global-fund", "sharpies"]) {
+for (const id of ["mag7", "credit", "spx-ema", "nysi", "nasi", "ncfd", "ndtw", "ncfi", "ncth", "nyad", "nyhl", "global-fund", "hedgers"]) {
   assert(mhRow(id).cells.every((cell) => cell.base == null || cell.state === cell.base), `${id} is not leaned green by vol or credit stress`);
 }
 const fund = mhRow("global-fund");
@@ -3473,9 +3473,9 @@ assert(mhAtWeek("global-fund", 34).state === "crowded-extreme" && mhAtWeek("glob
 assert(mhAtWeek("global-fund", 43).kind === "unconfirmed" && mhAtWeek("global-fund", 43).state === "empty" && mhAtWeek("global-fund", 43).tip.includes("verify-carry"), "W43 fund quote is an uncolored verify-carry");
 assert(fund.cells.filter((cell) => cell.kind === "proxy").length === 2, "Global fund has two proxy weeks, not a filled path");
 assert(!fund.cells.some((cell) => /%ile|percentile of/.test(cell.tip)), "Global fund tips do not invent a percentile");
-const sharpies = mhRow("sharpies");
-assert(sharpies.mark === "Proxy" && sharpies.cells.filter((cell) => cell.kind === "proxy").length === 1, "Sharpies is a one-print proxy");
-assert(mhAtWeek("sharpies", 29).state === "mid" && mhAtWeek("sharpies", 29).tip.includes("−66.52") && mhAtWeek("sharpies", 29).tip.includes("slightly net short"), "the July COT print is labeled on W29");
+const hedgers = mhRow("hedgers");
+assert(hedgers.mark === "Proxy" && hedgers.cells.filter((cell) => cell.kind === "proxy").length === 1, "Hedger positioning is a one-print proxy");
+assert(mhAtWeek("hedgers", 29).state === "mid" && mhAtWeek("hedgers", 29).tip.includes("−66.52") && mhAtWeek("hedgers", 29).tip.includes("slightly net short"), "the July COT print is labeled on W29");
 assert(mhRow("put-call").mark === "Demo" && mhRow("put-call").cells.every((cell) => cell.kind === "demo" && cell.state === "empty" && cell.sr.includes("Demo")), "Put/Call stays an empty Demo row");
 assert(mhRow("naaim").mark === "Proxy" && mhAtWeek("naaim", 42).state === "empty" && mhAtWeek("naaim", 42).tip.includes("74.5") && mhAtWeek("naaim", 42).tip.includes("Sat Oct 17, 2026"), "NAAIM 74.5 is labeled on W42 without a color");
 assert(mhRow("naaim").cells.filter((cell) => cell.kind === "proxy").length === 1, "NAAIM is not copied onto other weeks");

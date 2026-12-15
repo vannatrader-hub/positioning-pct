@@ -1,7 +1,7 @@
 /**
  * Market Health Snapshot — weekly Soft ↔ Crowded board.
  * Cells come from the vault engine. Put/Call stays Demo. Global fund,
- * Sharpies, and NAAIM are as-of Desk proxies, not percentiles.
+ * hedger positioning, and NAAIM are as-of Desk proxies, not percentiles.
  * Nasdaq 5/20/50/200-day boxes use that series’ historical percentile.
  */
 
@@ -65,7 +65,7 @@ export function sessionLabel(iso) {
 }
 
 export const MARKET_HEALTH_CAPTION_TAIL =
-  "Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, Sharpies, and NAAIM are as-of Desk proxies, not percentiles.";
+  "Green means buy index funds or a possible bottom, grey means mid, red means crowded, don’t add. Put/Call is Demo. Global fund, hedger positioning, and NAAIM are as-of Desk proxies, not percentiles.";
 
 /** Eyebrow and caption copy from the newest committed print on the board. */
 export function marketHealthStamp(asOf) {
