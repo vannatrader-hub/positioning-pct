@@ -88,9 +88,13 @@
               <h2 id="history-label">History</h2>
               <p class="history-date" id="history-date">Loading…</p>
             </div>
-            <input id="week" type="range" min="0" max="7" value="7" aria-labelledby="history-label" />
-            <p class="hint">8 weeks of history on the weekly charts. Soft Vol prints each cash close and does not follow this slider.</p>
+            <input id="week" type="range" min="0" max="35" value="35" aria-labelledby="history-label" />
+            <p class="hint" id="history-hint">Loading the Monday history…</p>
           </div>
+        </section>
+
+        <section class="positioning-history" id="positioning-history" aria-busy="true" aria-label="Positioning history">
+          <p class="hint">Loading the positioning history…</p>
         </section>
 
         <div class="pchart-grid" id="charts">
@@ -195,6 +199,7 @@
     </div>
     <noscript>These charts need JavaScript to draw.</noscript>
     <script type="module" src="/src/charts.js"></script>
+    <script type="module" src="/src/positioning-history.js"></script>
     <script type="module" src="/src/abbr.js"></script>
   </body>
 </html>
