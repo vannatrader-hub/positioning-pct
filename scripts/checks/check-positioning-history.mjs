@@ -30,6 +30,7 @@ export function run({ assert, root }) {
     }
   }
   assert(/—/.test(file), "a dropped value stays a gap");
+  assert(!/[-−]—/.test(file), "a gap is a plain dash with no sign before it");
 
   /* Rebuilding from a pack that quotes a colliding value drops only that value. */
   const log = [];
@@ -42,6 +43,16 @@ export function run({ assert, root }) {
   ], log);
   assert(rebuilt.weeks[0].sections[0].cards[0].display === "XLRE 0.98 · XLE 0.91 · XLU —", "a colliding value becomes a gap; the other numbers are untouched");
   assert(log.length === 1 && log[0].value === "0.69", "the dropped value is logged");
+  const signed = buildHistory([
+    {
+      weekMonday: "2026-04-06",
+      composite: { overall: { score: 0.4, bucket: "soft" } },
+      sections: [{ id: "sectors", title: "Sectors", bars: [], cards: [
+        { bank: "DB", title: "Sector positioning board", display: "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK -0.34 · XLB -0.39 · XLV -0.39", asOf: "2026-04-02", state: "live" },
+      ] }],
+    },
+  ], []);
+  assert(signed.weeks[0].sections[0].cards[0].display === "XLE 0.38 · XLU 0.26 · XLI -0.18 · XLK — · XLB -0.39 · XLV -0.39", "a dropped negative value leaves a plain gap; the other signed numbers keep their sign");
 
   /* Both pages read the real range and count; no stale hard-coded labels. */
   for (const page of ["positioning/charts/index.html", "positioning/desk/index.html"]) {
