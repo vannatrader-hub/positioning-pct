@@ -926,7 +926,7 @@ assert(MARKET_HEALTH_WEEKS.length >= 12 && MARKET_HEALTH_WEEKS.length <= 16, "Ma
 assert(JSON.stringify(MARKET_HEALTH_WEEKS) === JSON.stringify([29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]), "the filed Market Health board stays on W29–W44");
 assert(MARKET_HEALTH_STATES.soft.state === "soft" && MARKET_HEALTH_STATES["soft-extreme"].name === "Soft", "soft cells keep the buy-index name");
 assert(MARKET_HEALTH_STATES.crowded.voice === "Crowded / don’t add" && MARKET_HEALTH_STATES.mid.name === "Mid", "crowded and mid keep the locked voice");
-assert(JSON.stringify(BUYABLE_ROWS) === JSON.stringify(["soft-vol", "vol-stress"]), "only Soft Vol and Vol Stress take the index-buy lean");
+assert(JSON.stringify(BUYABLE_ROWS) === JSON.stringify(["soft-vol"]), "only Soft Vol takes the index-buy lean; the Desk Vol Gauge row follows its own green/red rule");
 const pulseAt = homePage.indexOf('data-pulse="pack"');
 const mhAt = homePage.indexOf('id="market-health"');
 const tilesAt = homePage.indexOf('class="tile-grid"');
@@ -3372,9 +3372,9 @@ assert(bucketSoftVol({ vix: 19.45, wow: -0.54, residual: -1.2 }) === "crowded", 
 assert(bucketSoftVol({ vix: 19.45, wow: -0.54 }) === "mid", "the same week without a filed residual stays mid");
 assert(bucketSoftVol({ vix: 14.5, wow: null }) === null, "a missing week-over-week VIX move is not invented");
 assert(vixSurge(2) && !vixSurge(1.9), "VIX surge starts at a 2 point week");
-assert(bucketSvb({ svb: 2.98, wow: 1.87 }) === "soft-extreme", "a 2.98 gauge jump is soft-extreme");
-assert(bucketSvb({ svb: 0.55, wow: 0 }) === "crowded", "a calm vol-stress gauge is crowded");
-assert(bucketSvb({ svb: 1.11, wow: 0.21 }) === "mid", "a gauge between 1 and 2 is mid");
+assert(bucketSvb({ svb: 2.98, wow: 1.87 }) === "crowded", "a 2.98 gauge close is red at 2 and above");
+assert(bucketSvb({ svb: 0.55, wow: 0 }) === "soft" && bucketSvb({ svb: -1.18 }) === "soft", "a low gauge is green, not Crowded");
+assert(bucketSvb({ svb: 1.11, wow: 0.21 }) === "soft" && bucketSvb({ svb: 1.99 }) === "soft" && bucketSvb({ svb: 2 }) === "crowded" && bucketSvb({ svb: null }) === null, "the gauge is green below 2 and red at 2, with no Mid band");
 assert(svbSurge(2.18, 1.73) && svbSurge(1.58, 1.12) && !svbSurge(0.9, -0.68), "vol-stress surge is the signal or a jump through 1.5");
 assert(bucketMag7(12) === "crowded-extreme" && bucketMag7(8.13) === "crowded" && bucketMag7(0) === "mid", "Mag 7 extended is crowded");
 assert(bucketMag7(-4.58) === "soft" && bucketMag7(-6) === "soft-extreme", "a washed-out Mag 7 oscillator is soft");
@@ -3400,7 +3400,7 @@ assert(paintCell("global-fund", "crowded", { active: true, vixSurge: true }) ===
 assert(paintCell("hedgers", "mid", { active: true, vixSurge: true }) === "mid", "the COT proxy is not repainted by a VIX surge");
 assert(paintCell("credit", "crowded-extreme", { active: true, vixSurge: true }) === "crowded-extreme", "credit stress stays red when vol surges");
 assert(paintCell("soft-vol", "crowded", { active: true, creditStress: true }) === "soft", "credit stress leans Soft Vol green");
-assert(paintCell("vol-stress", "mid", { active: true, vixSurge: true }) === "soft", "a VIX surge leans Vol Stress green");
+assert(paintCell("vol-stress", "crowded", { active: true, vixSurge: true, creditStress: true }) === "crowded", "no VIX surge or credit stress repaints the Desk Vol Gauge row");
 assert(paintCell("vol-stress", "empty", { active: true, vixSurge: true }) === "empty", "a missing vol-stress week is not filled from the VIX");
 assert(paintCell("soft-vol", "soft-extreme", { active: true, creditStress: true }) === "soft-extreme", "a surge that is already soft-extreme stays there");
 assert(biasPhrase({ vixSurge: true, creditStress: true }).includes("lean buy index"), "the bias names the buy-index lean");
@@ -3448,9 +3448,26 @@ assert(mhAtWeek("soft-vol", 33).state === "crowded" && mhAtWeek("soft-vol", 39).
 assert(mhAtWeek("soft-vol", 42).state === "soft-extreme" && mhAtWeek("soft-vol", 42).tip.includes("−1.0"), "W42 surge stays green and names the filed residual");
 assert(mhAtWeek("soft-vol", 43).base === "crowded" && mhAtWeek("soft-vol", 43).state === "soft", "W43 cheap vol is leaned green by credit stress");
 assert(mhAtWeek("soft-vol", 44).tip.includes("carried from Oct 23"), "W44 names the carried residual");
-assert([29, 32, 36, 38].every((week) => mhAtWeek("vol-stress", week).state === "empty") && mhAtWeek("vol-stress", 39).state === "crowded", "the Desk Vol Gauge row starts with the Sep 25 close and leaves earlier weeks empty");
-assert(mhAtWeek("vol-stress", 42).state === "soft-extreme" && mhAtWeek("vol-stress", 42).tip.includes("2.98") && mhAtWeek("vol-stress", 42).tip.includes("2026-10-16"), "the Oct 16 Desk Vol Gauge close of 2.98 is soft-extreme");
+assert([29, 32, 36, 38].every((week) => mhAtWeek("vol-stress", week).state === "empty") && mhAtWeek("vol-stress", 39).state === "soft", "the Desk Vol Gauge row starts with the Sep 25 close and leaves earlier weeks empty");
+assert(mhAtWeek("vol-stress", 42).state === "crowded" && mhAtWeek("vol-stress", 42).tip.includes("2.98") && mhAtWeek("vol-stress", 42).tip.includes("2026-10-16"), "the Oct 16 Desk Vol Gauge close of 2.98 is red");
 assert(mhAtWeek("vol-stress", 44).tip.includes("1.47") && mhAtWeek("vol-stress", 44).tip.includes("2026-10-30") && !mhAtWeek("vol-stress", 44).tip.includes("close not appended"), "W44 reads the Desk Vol Gauge Oct 30 close, not the older gauge print");
+/* Desk Vol Gauge row rule, every week of both the fixed and the live board: green (soft) below 2, red (crowded) at 2 and above, gaps stay empty. Other rows and the credit/VIX lean do not repaint it. */
+for (const [boardName, board] of [["fixed", mhBoard], ["live", buildMarketHealth(mhDocs)]]) {
+  const gaugeRow = board.rows.find((row) => row.id === "vol-stress");
+  const gaugeKeys = board.keys;
+  gaugeRow.cells.forEach((cell, index) => {
+    const weekPoints = mhDocs.deskVol.points.filter((point) => isoWeek(point.date) === gaugeKeys[index]);
+    const last = weekPoints.at(-1);
+    if (!last || last.gap === true || last.value === null) {
+      assert(cell.state === "empty" && cell.kind === "gap", boardName + " " + gaugeKeys[index] + " Desk Vol Gauge has no close and stays empty");
+      return;
+    }
+    const want = last.value >= 2 ? "crowded" : "soft";
+    assert(cell.state === want && cell.base === want, boardName + " " + gaugeKeys[index] + " Desk Vol Gauge " + last.value + " is " + want + ", got " + cell.state + "/" + cell.base);
+  });
+}
+const stressedGauge = buildMarketHealth({ ...mhDocs, deskVol: { ...mhDocs.deskVol, points: mhDocs.deskVol.points.map((point) => (point.value === null ? point : { ...point, value: point.date === "2026-12-14" ? 1.99 : point.value })) } });
+assert(stressedGauge.rows.find((row) => row.id === "vol-stress").cells.at(-1).state === "soft", "1.99 stays green on the Desk Vol Gauge row even with credit stress on");
 assert(mhAtWeek("mag7", 29).state === "crowded" && mhAtWeek("mag7", 44).state === "soft", "Mag 7 is crowded in July and soft at the Oct 30 oscillator");
 assert(
   mhAtWeek("credit", 42).state === "crowded-extreme" &&
