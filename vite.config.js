@@ -38,6 +38,7 @@ export default defineConfig({
         flowSpotlights: resolve(root, "options-flow/spotlights/index.html"),
         flowScorecard: resolve(root, "options-flow/scorecard/index.html"),
         newToday: resolve(root, "new-today/index.html"),
+        search: resolve(root, "search/index.html"),
         vault: resolve(root, "vault/index.html"),
         vaultSoftCrowded: resolve(root, "vault/soft-crowded/index.html"),
         vaultWall: resolve(root, "vault/vol-credit-momentum/index.html"),
