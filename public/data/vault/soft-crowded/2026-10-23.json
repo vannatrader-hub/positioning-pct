@@ -565,10 +565,10 @@
         },
         "article": {
           "headline": "Credit stress at the 79th challenges the long",
-          "bodyMarkdown": "Credit stress sits at the 79th percentile for the week of Oct 23. The panel prints CDX at 351 bp and the BBB−AAA spread at 0.63. Stress is elevated. The cost of insuring corporate credit is the number an equity long has to respect.\n\nThe stretch is the complacent long, not a fresh short. Hedge funds, macro funds, mutual funds, and CTAs are dumb money when they stay long risk while credit charges this much for it. A 79th-percentile print, CDX at 351 bp and BBB−AAA at 0.63, says that crowded long is fighting the credit tape. Dealers and commercials are on the side of the wider spread. Smart money fade the equity long that treats this panel as background. Smart money is positioned against the dumb-money long.\n\nFade that long. The plan is a pullback while stress holds at the 79th, not an add of credit risk and not a chase of index length. The reader places any trade.",
+          "bodyMarkdown": "Credit stress sits at the 79th percentile for the week of Oct 23. The panel prints CDX at 351 bp and the BBB−AAA spread at 0.63. Stress is elevated. The cost of insuring corporate credit is the number an equity long has to respect.\n\nThe stretch is the complacent long, not a fresh short. Hedge funds, macro funds, mutual funds, and CTAs are dumb money when they stay long risk while credit charges this much for it. A 79th-percentile print, CDX at 351 bp and BBB−AAA at 0.63, says that crowded long is fighting the credit tape. Dealers and commercials are on the side of the wider spread. Smart money fades the equity long that treats this panel as background. Smart money is positioned against the dumb-money long.\n\nFade that long. The plan is a pullback while stress holds at the 79th, not an add of credit risk and not a chase of index length. The reader places any trade.",
           "bias": "fade-long",
           "dumbMoney": "Hedge funds, macro funds, mutual funds, and CTAs are still long risk while credit stress sits at the 79th.",
-          "smartMoney": "Dealers and commercials side with the wider spread; smart money fade the equity long that ignores it.",
+          "smartMoney": "Dealers and commercials side with the wider spread; smart money fades the equity long that ignores it.",
           "invalidation": "Invalid if stress leaves the 79th percentile by tightening, with CDX under 351 bp and BBB−AAA under 0.63."
         }
       },

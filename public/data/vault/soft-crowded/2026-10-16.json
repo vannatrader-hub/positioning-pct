@@ -548,10 +548,10 @@
         },
         "article": {
           "headline": "CDX widens to 340 bp while the equity long stays put",
-          "bodyMarkdown": "Credit reads the 82nd percentile for the week of Oct 16. CDX printed 340 bp, up from 322 bp a week earlier and 296 bp in early September. The BBB−AAA spread rose to 0.61 from 0.58. The combined percentile is down 14 points in four weeks as spreads widen off complacent levels.\n\nCredit is repricing faster than equity positioning. Hedge funds, macro funds, mutual funds, and CTAs are dumb money while they hold the equity long through an 18 bp week in CDX. That book is crowded long against a credit tape that charges more each week. Dealers and commercials are on the side of the wider spread. Smart money fade the equity long that treats credit as background. Smart money is positioned against the dumb-money long.\n\nFade that long. The plan is a pullback while CDX keeps widening, not an add of credit risk and not a chase of index length. The reader places any trade.",
+          "bodyMarkdown": "Credit reads the 82nd percentile for the week of Oct 16. CDX printed 340 bp, up from 322 bp a week earlier and 296 bp in early September. The BBB−AAA spread rose to 0.61 from 0.58. The combined percentile is down 14 points in four weeks as spreads widen off complacent levels.\n\nCredit is repricing faster than equity positioning. Hedge funds, macro funds, mutual funds, and CTAs are dumb money while they hold the equity long through an 18 bp week in CDX. That book is crowded long against a credit tape that charges more each week. Dealers and commercials are on the side of the wider spread. Smart money fades the equity long that treats credit as background. Smart money is positioned against the dumb-money long.\n\nFade that long. The plan is a pullback while CDX keeps widening, not an add of credit risk and not a chase of index length. The reader places any trade.",
           "bias": "fade-long",
           "dumbMoney": "Hedge funds, macro funds, mutual funds, and CTAs hold the equity long while CDX widens 18 bp in a week.",
-          "smartMoney": "Dealers and commercials side with the wider spread; smart money fade the long that ignores it.",
+          "smartMoney": "Dealers and commercials side with the wider spread; smart money fades the long that ignores it.",
           "invalidation": "Invalid if CDX tightens back under 322 bp and BBB−AAA falls back under 0.58."
         }
       },
