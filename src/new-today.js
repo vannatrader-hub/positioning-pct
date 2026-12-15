@@ -9,6 +9,8 @@ import {
   ctTime,
   dayLabel,
   dayRelation,
+  isNewToday,
+  NEW_TODAY_PILL,
   deskDay,
   deskStateUrl,
   earlierState,
@@ -70,6 +72,8 @@ function row(item, { showSection, state }) {
 
   const copy = el("div", "nt-copy");
   const tags = el("div", "nt-tags");
+  /* Pill from the row's own publishedAt against the real desk day, not the day being viewed. */
+  if (isNewToday(item.publishedAt, deskDay())) tags.append(el("span", "nt-new", NEW_TODAY_PILL));
   if (state?.mode === "catchup") {
     const dated = rowDayLabel(item.publishedAt, state.today);
     tags.append(el("span", `nt-day is-${dated.relation}`, dated.label));
