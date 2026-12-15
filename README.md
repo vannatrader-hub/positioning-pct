@@ -99,6 +99,8 @@ npm run new-today:pack -- --dry-run
 
 Weekend quiet is Friday 3:00 PM CT through Sunday 5:00 PM CT. Those routines do not run.
 
+An options-flow row never ships in the public feed: the builder withholds it, and a row in section `options-flow` added by hand fails `npm run check` as a paid row. With nothing else new, `new-today:pack` prints `unchanged`. That is the normal result, not a failure, and no PR is opened.
+
 The builder reads the last-ship stamp, the flow-post watcher, the chart-note watcher, the Soft ↔ Crowded vault index, and the Vol Stress latest stamp. It diffs them against this file, appends America/Chicago desk-day rows, dedupes by `id`, sorts newest first, sets `dayStart` from the newest row, and sets `updatedAt` to the write time only when the list changes. The last-ship stamp is reported and does not hide a row that is still missing, so a note that landed after the morning ship is not stuck behind that stamp. About eight desk days stay in the file. Paths and the overrides `NEW_TODAY_LAST_SHIP`, `NEW_TODAY_FLOW_POSTS`, `NEW_TODAY_FLOW_SEEN`, `NEW_TODAY_CHART_STATE`, and `NEW_TODAY_CHART_DIRS` live in `scripts/new-today-pack.mjs`.
 
 New rows use Desk, a bank or outlet from `SOURCE_LABELS`, or X. A row is written only when a file on disk has a title, a summary, and a timestamp. Seen ids with no post body, and a chart-note file with no titled note, are logged as gaps and do not become rows.
@@ -223,3 +225,16 @@ If the site is not public yet, a repo admin opens **Settings → Pages → Build
 ## Fonts
 
 Figtree (SIL Open Font License), self-hosted as woff2. The license text is in `src/fonts/`. Numbers use `font-variant-numeric: tabular-nums` on the same face.
+
+### Desk brief
+
+`public/data/desk/brief.json` is the Desk Writer's Live copy. No schedule writes it: each new Desk Writer edition is published by hand.
+
+```bash
+npm run desk:brief -- /workspace/positioning-pct-briefs/desk-writer/latest.json
+npm run desk:brief:status
+```
+
+- `desk:brief` keeps only the Live copy, keeps the two method sentences as written, and rewrites the Vol lines from the Desk Vol Gauge series on file when the edition quotes a close the series does not hold. It refuses an edition whose credit, breadth, or vol lines do not match the data files for their own as-of dates, and an edition older than the credit, Soft Vol, or breadth files (`--allow-stale` overrides).
+- `desk:brief:status` prints the as-of date in each data file next to the brief's. The weekday data refresh runs it and prints a warning when the brief lags. It never blocks the data push.
+- `npm run check` fails when the brief quotes a credit, breadth, or vol number the data files do not hold for the date the brief gives.

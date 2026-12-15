@@ -8,7 +8,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bannedName, publicBannedName } from "../banned-names.mjs";
-import { liveBrief, publicSentences, vaultOnlyPrints } from "../desk-brief-live.mjs";
+import { carryMethodSentences, liveBrief, METHOD_PHRASES, publicSentences, reconcileVol, vaultOnlyPrints } from "../desk-brief-live.mjs";
+import { deskFacts, factProblems, num2, shortDay, staleInputs, volLines } from "../desk-brief-facts.mjs";
 import { briefDate, briefView, inputsLine, splitLead } from "../../src/desk-narrative.js";
 
 const KEYS = ["sku", "house", "title", "asOf", "publishedAt", "inputsAsOf", "lede", "whatChanged", "report"];
@@ -29,6 +30,35 @@ export async function run({ assert, root }) {
   for (const paragraph of [brief.title, brief.lede, ...brief.whatChanged, ...brief.report]) {
     assert(publicSentences(paragraph, prints).dropped === 0, `desk brief quotes a Vault-only sector print: ${paragraph.slice(0, 80)}`);
   }
+
+  /* The brief follows the data files on main: every date and number it quotes for an input is the file's value for that date. */
+  const facts = deskFacts(root);
+  const problems = factProblems(brief, facts);
+  assert(!problems.length, `desk brief quotes dates or numbers the data files do not hold: ${problems.join("; ")}`);
+  for (const key of ["composite", "credit", "softVol", "breadth"]) {
+    assert(!brief.inputsAsOf[key] || !facts.dates[key] || brief.inputsAsOf[key] <= facts.dates[key], `desk brief input ${key} (${brief.inputsAsOf[key]}) is later than the file (${facts.dates[key]})`);
+  }
+  assert(brief.asOf === facts.dates.composite && brief.inputsAsOf.composite === facts.dates.composite, `desk brief composite date ${brief.asOf} is the composite file's date ${facts.dates.composite}`);
+  for (const phrase of METHOD_PHRASES) assert([...brief.whatChanged, ...brief.report].some((text) => text.includes(phrase)), `desk brief keeps the method sentence "${phrase}"`);
+  assert(!/2\.98|Oct 30 desk day/.test(raw), "desk brief carries no stale Oct 30 vol read");
+
+  /* Freshness helpers: a lagging brief is reported, a quoted number the files do not hold is a problem. */
+  const gaugeFixture = { points: [{ date: "2026-12-02", value: -0.92 }, { date: "2026-12-03", value: 0.21 }, { date: "2026-12-04", value: 0.14 }, { date: "2026-11-06", value: null, gap: true }, { date: "2026-12-07", value: -0.7 }] };
+  assert(shortDay("2026-12-10") === "Dec 10" && shortDay("bad") === null && num2(-0.7) === "-0.70" && num2(0.205) === "0.21", "short days and closes read as the brief prints them");
+  const lines = volLines(gaugeFixture);
+  assert(lines.paragraph === "Vol. Desk Vol Gauge as of Dec 7: -0.70. Closes on Dec 4 0.14, Dec 3 0.21, Dec 2 -0.92." && lines.bullet === "Desk Vol Gauge closes are filed through Dec 7: Dec 7 -0.70, Dec 4 0.14, Dec 3 0.21.", `vol lines ${lines.paragraph} | ${lines.bullet}`);
+  const edition = { report: ["Vol. Desk Vol Gauge as of Dec 11: -2.17. Closes on Dec 10 -0.75, Dec 9 -1.02, Dec 8 -0.57."], whatChanged: ["Desk Vol Gauge closes are filed through Dec 11: Dec 11 -2.17."] };
+  assert(reconcileVol(edition, { gauge: gaugeFixture }).length === 2 && edition.report[0] === lines.paragraph && edition.whatChanged[0] === lines.bullet, "a vol close the series does not hold is rewritten from the series");
+  assert(reconcileVol(edition, { gauge: gaugeFixture }).length === 0, "a vol line the series holds is left alone");
+  const lagging = staleInputs({ inputsAsOf: { composite: "2026-12-08", credit: "2026-12-04", breadth: "2026-12-11" } }, { dates: { composite: "2026-12-08", credit: "2026-12-10", softVol: "2026-12-10", breadth: "2026-12-11" } });
+  assert(JSON.stringify(lagging.map((row) => row.key)) === '["credit","softVol"]', `a lagging input is reported: ${JSON.stringify(lagging)}`);
+  const wrongFacts = { csr: { asOf: "2026-12-10", z: 2.77, series: { t: ["2026-12-10"], hy: [376], ig: [97] } }, breadth: { nysi: { "2026-12-11": -470.63 }, nasi: { "2026-12-11": -651.19 } }, gauge: gaugeFixture };
+  const wrong = { inputsAsOf: { credit: "2026-12-10", breadth: "2026-12-11" }, whatChanged: [], report: ["Credit. As of Dec 10: high yield 355 bp, investment grade 97 bp. z is 2.77.", "Breadth. As of Dec 11: NYSI -470.63 and NASI -651.00.", "Vol. Desk Vol Gauge as of Dec 7: -0.71."] };
+  assert(factProblems(wrong, wrongFacts).length === 3, `a credit, breadth, or vol number the files do not hold is a problem: ${factProblems(wrong, wrongFacts)}`);
+  const dropped = { lede: "L", title: "T", report: [], whatChanged: ["Positioning is unchanged."] };
+  const kept = carryMethodSentences(dropped, { whatChanged: [`Overall is Soft. On Nov 2 it was 0.71 Crowded, ${METHOD_PHRASES[0]}, and Nov 2 is still Crowded.`, `Buckets changed. These come from ${METHOD_PHRASES[1]}, not from a new print.`] });
+  assert(kept.length === 2 && dropped.whatChanged.length === 2 && dropped.whatChanged[0].includes(METHOD_PHRASES[0]) && dropped.whatChanged[1].includes(METHOD_PHRASES[1]), "an edition that drops a method sentence gets it back as written");
+  assert(carryMethodSentences(dropped, { whatChanged: [] }).length === 0, "a method sentence already in the brief is not added twice");
 
   const fixture = {
     generatedAt: "2026-12-08T01:46:39-06:00",
@@ -63,6 +93,8 @@ export async function run({ assert, root }) {
   const currentBrief = liveBrief(current, []);
   assert(currentBrief.asOf === "2026-12-08" && currentBrief.inputsAsOf.composite === "2026-12-08" && currentBrief.publishedAt === "2026-12-08T02:51:02-06:00", `deskCompositeFinal gives the composite's own date: ${currentBrief.asOf}`);
   assert(liveBrief({ ...current, dataAsOf: { deskCompositeLive: "2026-12-05", deskCompositeFinal: "generated 2026-12-08 02:49 CT" } }).asOf === "2026-12-05", "the older deskCompositeLive key still wins when both are present");
+  assert(liveBrief({ ...current, dataAsOf: { deskComposite: "generated 2026-12-08 02:49 CT (no newer composite on the box); overall 0.392 Soft" } }).asOf === "2026-12-08", "the deskComposite key of the Dec 14 edition gives the composite's own date");
+  assert(liveBrief({ ...current, dataAsOf: { deskCompositeFinal: "generated 2026-12-08 02:49 CT", softVolFile: "2026-12-10 session (origin/main b9f546d); different series" } }).inputsAsOf.softVol === "2026-12-10", "the Soft Vol file date reads as the Soft Vol input");
   let undated = false;
   try {
     liveBrief({ ...current, dataAsOf: { deskCompositeFinal: "correction run, no date given" } });

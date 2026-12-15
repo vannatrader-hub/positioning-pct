@@ -136,7 +136,7 @@ export async function run({ assert, root }) {
   const printWant = expectedPrint(root);
   const compositeWant = expectedComposite();
   assert(printWant.asOf === "2026-11-03" && printWant.asOfLabel === "Nov 3, 2026", `latest Desk sector print ${printWant.asOf}`);
-  assert(compositeWant.asOf === "2026-12-08" && compositeWant.asOfLabel === "Dec 8, 2026", `desk composite as-of ${compositeWant.asOf}`);
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(compositeWant.asOf) && compositeWant.asOfLabel === plainDay(compositeWant.asOf), `desk composite as-of ${compositeWant.asOf} ${compositeWant.asOfLabel}`);
   checkLists(assert, printWant, doc);
   assert(JSON.stringify(listed("Crowded: XLE 0.77.")) === '[["XLE 0.77"]]' && !sameSet(listed("Crowded: XLE 0.77.")[0], printWant.crowded), "a crowded line missing XLY 0.73 fails the set check");
   await checkDom(assert, root, printWant, compositeWant);
