@@ -1,10 +1,10 @@
 {
   "schema": "desk-composite-soft-crowded v1",
   "date": "2026-12-15",
-  "generated_at": "2026-12-15T06:01:29-06:00",
-  "status": "new input",
-  "no_new_input": false,
-  "held_from": null,
+  "generated_at": "2026-12-15T14:46:16-06:00",
+  "status": "no new input",
+  "no_new_input": true,
+  "held_from": "2026-12-15",
   "bucket_labels": {
     "Soft": "score < 0.40",
     "Neutral": "0.40 <= score < 0.67 (methodology 'Fair')",
