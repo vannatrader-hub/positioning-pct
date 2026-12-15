@@ -1,7 +1,8 @@
 /**
  * Build-time ticker index for /search/: reads the committed public Desk data
- * and exposes it to the page as the virtual module "virtual:ticker-index",
- * together with the dated company reference snapshot.
+ * and exposes it to the page as the virtual module "virtual:ticker-index".
+ * The dated sector reference snapshot is not bundled: the page fetches it
+ * from data/reference/tickers.json only when a ticker is searched.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,7 +30,7 @@ export async function loadTickerIndex(root) {
   const matchers = vaultMatchers();
   const guard = (text) => gapCollisions(text, matchers).dropped.length === 0;
   const index = buildTickerIndex({ ...docs, feedItems: publicDeskItems(docs.feed?.items ?? []), indicators: INDICATORS, houses: HOUSES }, guard);
-  return { index, reference: json(REFERENCE_FILE) };
+  return { index };
 }
 
 export function tickerIndexPlugin(root) {
@@ -41,8 +42,8 @@ export function tickerIndexPlugin(root) {
     async load(source) {
       if (source !== resolved) return null;
       for (const path of [...Object.values(INDEX_FILES), REFERENCE_FILE]) this.addWatchFile(join(root, path));
-      const { index, reference } = await loadTickerIndex(root);
-      return `export const index = ${JSON.stringify(index)};\nexport const reference = ${JSON.stringify(reference)};\n`;
+      const { index } = await loadTickerIndex(root);
+      return `export const index = ${JSON.stringify(index)};\n`;
     },
   };
 }

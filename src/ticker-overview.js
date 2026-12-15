@@ -5,6 +5,7 @@
  */
 import { ALLOWED_LABELS } from "./ticker-index.js";
 import { QUOTE_NOTE } from "./live-quote.js";
+import { referenceRow, showableName } from "./sector-reference.js";
 
 export const TICKER_QUERY = /^[A-Za-z][A-Za-z0-9.]{0,5}$/;
 export const SHOWN_ROWS = 12;
@@ -27,10 +28,11 @@ const signed = (x, digits = 2) => (x == null ? "" : (x > 0 ? "+" : x < 0 ? "−"
  */
 export function overviewModel({ ticker, mentions = [], reference = null, quote }) {
   const symbol = String(ticker ?? "").trim().toUpperCase();
-  const ref = reference?.tickers?.[symbol] ?? null;
-  const name = ref?.name ?? quote?.name ?? null;
+  const ref = referenceRow(reference, symbol);
+  const name = [ref?.name, quote?.name].map((n) => (n && showableName(n) ? n : null)).find(Boolean) ?? null;
   const sectorParts = ref ? [ref.sector, ref.industry].filter(Boolean) : [];
-  const sector = sectorParts.length ? sectorParts.join(" · ") : "Sector not on file";
+  let sector = sectorParts.length ? sectorParts.join(" · ") : "Sector not on file";
+  if (!sectorParts.length && ref?.type === "ETF") sector = "Sector not on file · exchange-traded fund";
   const sectorNote = sectorParts.length ? `Reference snapshot ${longDay(reference.asOf)}` : "";
   let price;
   if (quote === undefined) price = { state: "loading", text: "Loading live price…" };
