@@ -27,7 +27,7 @@ export async function run({ assert, root }) {
 
   /* Max as-of across the wired files, read straight from each file. */
   const day = (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null);
-  const softRecorded = docs.softVol?.asOf ? win.deskDay(docs.softVol.asOf) : day(docs.softVol?.session);
+  const softSession = day(docs.softVol?.session);
   const bankDays = [docs.bankExtra, docs.bankGsBoa, docs.bankJpm]
     .flatMap((doc) => doc?.prints ?? [])
     .filter((print) => (print.asOfPrecision === "day" || print.asOfPrecision === "published") && print.status !== "UNREADABLE")
@@ -35,7 +35,7 @@ export async function run({ assert, root }) {
   const candidates = [
     day(docs.composite?.date),
     day(docs.brief?.asOf),
-    softRecorded,
+    softSession,
     day(docs.breadth?.asOf),
     ...(docs.breadth?.charts ?? []).map((chart) => day(chart.asOf)),
     day(docs.nysi?.bars?.at(-1)?.t),
@@ -70,7 +70,13 @@ export async function run({ assert, root }) {
   assert(strip[0].isNew === (strip[0].day === today), "the Home strip pill follows the row's own date");
   assert(merged.every((item) => win.isNewToday(item.publishedAt, today) === (win.deskDay(item.publishedAt) === today)), "the pill marks only rows dated today CT");
 
-  for (const [file, needle] of [["src/new-today.js", "mergeDeskRows(items, deskRows)"], ["src/landing.js", "mergeDeskRows(feed?.items ?? [], deskRows)"]]) {
+  for (const [file, needle] of [["src/new-today.js", "mergeDeskRows(items, deskRows)"], ["src/landing.js", "mergeDeskRows(feed?.items ?? [], deskRows)"], ["src/new-today-chip.js", "mergeDeskRows(feedItems, deskRows)"]]) {
     assert(readFileSync(join(root, file), "utf8").includes(needle), file + " lists the wired desk rows");
   }
+
+  const soft = deskRows.find((item) => item.id === "desk-data-soft-vol");
+  assert(soft && docs.softVol && soft.asOf === docs.softVol.session, "Soft Vol is dated by its session close " + docs.softVol?.session + ", got " + soft?.asOf);
+  assert(soft.title.includes(String(Math.abs(docs.softVol.softVol))), "Soft Vol row keeps the value in the committed file");
+  const deutsche = deskRows.find((item) => item.id === "desk-data-bank-deutsche-bank");
+  assert(deutsche && deutsche.sourceLabel === "Deutsche Bank" && win.shownSource(deutsche.sourceLabel) === "Deutsche Bank", "the Deutsche Bank print shows Deutsche Bank");
 }

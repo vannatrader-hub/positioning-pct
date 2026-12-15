@@ -6,8 +6,8 @@
  * hand-written per day, so a newer committed file moves its row with no edit here.
  * A file that is missing, or has no readable as-of date, adds no row.
  *
- * Soft Vol is dated by the day its close was recorded (latest.json asOf), which is
- * the date the desk calls the Soft Vol date; the row names the session it closed.
+ * Soft Vol is dated by its session close (latest.json session), the same date the
+ * desk brief uses for that file. The recorded asOf stamp is not the row date.
  * Bank prints are dated only when the print carries a full calendar day.
  */
 import { deskDay, deskDayStart, publicDeskItems } from "./new-today-window.js";
@@ -176,7 +176,7 @@ function bankRows(docs) {
       title: label + " bank print: " + (series.join("; ") || "positioning"),
       summary: "Latest dated " + label + " print on the Desk, as of " + shortDay(day) + ".",
       href: "positioning/charts/",
-      sourceLabel: label === "Deutsche Bank" ? "Desk" : label,
+      sourceLabel: label,
       file: DESK_FEEDS.bankGsBoa,
     });
   });
@@ -220,23 +220,19 @@ export function deskDataRows(docs = {}) {
   }
 
   const soft = docs.softVol;
-  if (soft && num(soft.softVol) !== null) {
-    const recorded = typeof soft.asOf === "string" ? deskDay(soft.asOf) : null;
-    const day = recorded ?? (isDay(soft.session) ? soft.session : null);
-    if (day) {
-      const value = signed(soft.softVol);
-      const session = isDay(soft.session) && soft.session !== day ? ", " + shortDay(soft.session) + " session close" : "";
-      add(row({
-        id: "soft-vol",
-        section: "research",
-        day,
-        stamp: recorded ? soft.asOf : null,
-        title: "Soft Vol " + value + (soft.bucket && soft.bucket !== "Soft Vol" ? " · " + soft.bucket : ""),
-        summary: "Soft Vol reads " + value + (soft.bucket && soft.bucket !== "Soft Vol" ? ", " + soft.bucket : "") + session + ".",
-        href: "positioning/charts/#soft-vol",
-        file: DESK_FEEDS.softVol,
-      }));
-    }
+  if (soft && num(soft.softVol) !== null && isDay(soft.session)) {
+    const value = signed(soft.softVol);
+    const bucket = soft.bucket && soft.bucket !== "Soft Vol" ? " · " + soft.bucket : "";
+    const bucketSentence = soft.bucket && soft.bucket !== "Soft Vol" ? ", " + soft.bucket : "";
+    add(row({
+      id: "soft-vol",
+      section: "research",
+      day: soft.session,
+      title: "Soft Vol " + value + bucket,
+      summary: "Soft Vol reads " + value + bucketSentence + " at the " + shortDay(soft.session) + " session close.",
+      href: "positioning/charts/#soft-vol",
+      file: DESK_FEEDS.softVol,
+    }));
   }
 
   add(breadthRow(docs));
