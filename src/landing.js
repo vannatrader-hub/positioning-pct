@@ -5,7 +5,7 @@
 import "./theme.js";
 import { mountRailsPanes } from "./rails-pane.js";
 import { NEW_TODAY_FEED, PACK_INDEX, PACK_PRINTS, landingRows, mastParts, signalParts, todayOf, weekView, weeklyHeadline } from "./landing-week.js";
-import { resolveHref } from "./new-today-window.js";
+import { NEW_TODAY_PILL, resolveHref } from "./new-today-window.js";
 import { compositeOverall } from "./desk-composite.js";
 
 const BASE = import.meta.env.BASE_URL;
@@ -70,7 +70,9 @@ function paintNewToday(rows) {
       link.href = resolveHref(row.href, BASE);
       const time = el("time", null, row.label);
       if (row.day) time.dateTime = row.day;
-      const title = el("span", "t", row.title);
+      const title = el("span", "t");
+      if (row.isNew) title.append(el("span", "nt-new", NEW_TODAY_PILL), " ");
+      title.append(row.title);
       if (row.summary) title.append(el("span", "d", row.summary));
       const go = el("span", "go", "→");
       go.setAttribute("aria-hidden", "true");

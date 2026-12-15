@@ -168,6 +168,20 @@ export function catchUpRange(today) {
  * On weekend/Monday windows, only the previous calendar day is "yesterday";
  * older Friday/Saturday rows keep earlier date labels.
  */
+/** Pill copy for a row first added on the current desk day. */
+export const NEW_TODAY_PILL = "New Today";
+
+/**
+ * True only when the row's own publishedAt falls on today's desk day (CT, same
+ * rollover as the rest of New Today). Missing or unreadable dates are never new.
+ */
+export function isNewToday(publishedAt, today = deskDay()) {
+  /* deskDay() with no argument means now, so a row with no date must stop here. */
+  if (typeof publishedAt !== "string" || !publishedAt.trim()) return false;
+  const day = deskDay(publishedAt);
+  return Boolean(day && today && day === today);
+}
+
 export function dayRelation(day, today) {
   if (day === today) return "today";
   if (day === prevDeskDay(today)) return "yesterday";

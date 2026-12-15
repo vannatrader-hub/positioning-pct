@@ -113,14 +113,14 @@ export function mastParts(read) {
 
 /** Up to `limit` public New Today rows, newest first, each keeping the day it landed. */
 /** The newest public New Today rows, each labeled with the day it landed. */
-export function landingRows(items, limit = LANDING_ROWS) {
+export function landingRows(items, limit = LANDING_ROWS, today = deskDay()) {
   return publicDeskItems(items)
     .filter((item) => item.title && item.publishedAt && deskDay(item.publishedAt))
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, limit)
     .map((item) => {
       const day = deskDay(item.publishedAt);
-      return { day, label: longDate(day), title: item.title, summary: item.summary ?? "", href: item.href || "new-today/" };
+      return { day, label: longDate(day), title: item.title, summary: item.summary ?? "", href: item.href || "new-today/", isNew: Boolean(today) && day === today };
     });
 }
 
