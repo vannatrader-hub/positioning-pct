@@ -3,8 +3,92 @@
   "product": "SKU1",
   "title": "Soft ↔ Crowded",
   "schema": "schema.json",
-  "latest": "2026-10-30",
+  "latest": "2026-12-07",
   "weeks": [
+    {
+      "week": "2026-12-07",
+      "isoWeek": "2026-W50",
+      "title": "2026-W50 Soft ↔ Crowded",
+      "weekLabel": "Dec 7, 2026",
+      "file": "2026-12-07.json",
+      "headline": "Desk composite 0.39 Soft; Utilities softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 0,
+        "soft": 5,
+        "mid": 4,
+        "crowded": 2
+      }
+    },
+    {
+      "week": "2026-11-30",
+      "isoWeek": "2026-W49",
+      "title": "2026-W49 Soft ↔ Crowded",
+      "weekLabel": "Nov 30, 2026",
+      "file": "2026-11-30.json",
+      "headline": "Desk composite 0.41 Neutral; Technology softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 0,
+        "soft": 8,
+        "mid": 2,
+        "crowded": 1
+      }
+    },
+    {
+      "week": "2026-11-23",
+      "isoWeek": "2026-W48",
+      "title": "2026-W48 Soft ↔ Crowded",
+      "weekLabel": "Nov 23, 2026",
+      "file": "2026-11-23.json",
+      "headline": "Desk composite 0.49 Neutral; Technology softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 0,
+        "soft": 8,
+        "mid": 2,
+        "crowded": 1
+      }
+    },
+    {
+      "week": "2026-11-16",
+      "isoWeek": "2026-W47",
+      "title": "2026-W47 Soft ↔ Crowded",
+      "weekLabel": "Nov 16, 2026",
+      "file": "2026-11-16.json",
+      "headline": "Desk composite 0.49 Neutral; Technology softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 0,
+        "soft": 8,
+        "mid": 2,
+        "crowded": 1
+      }
+    },
+    {
+      "week": "2026-11-09",
+      "isoWeek": "2026-W46",
+      "title": "2026-W46 Soft ↔ Crowded",
+      "weekLabel": "Nov 9, 2026",
+      "file": "2026-11-09.json",
+      "headline": "Desk composite 0.57 Neutral; Consumer Staples softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 1,
+        "soft": 8,
+        "mid": 1,
+        "crowded": 1
+      }
+    },
+    {
+      "week": "2026-11-02",
+      "isoWeek": "2026-W45",
+      "title": "2026-W45 Soft ↔ Crowded",
+      "weekLabel": "Nov 2, 2026",
+      "file": "2026-11-02.json",
+      "headline": "Desk composite 0.71 Crowded; Utilities softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 2,
+        "soft": 4,
+        "mid": 5,
+        "crowded": 0
+      }
+    },
     {
       "week": "2026-10-30",
       "isoWeek": "2026-W44",
