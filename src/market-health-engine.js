@@ -1,9 +1,9 @@
 /**
  * Weekly Soft | Mid | Crowded reads for the Market Health board.
  *
- * Green on Soft Vol and Vol Stress is an index-buy bias: a VIX surge, a
- * vol-stress surge, or wide credit leans those two rows green. Calm, cheap
- * vol leans red. The Credit row stays red when spreads are stressed. Mag 7,
+ * Green on Soft Vol is an index-buy bias: a VIX surge, a vol-stress surge,
+ * or wide credit leans that row green. Calm, cheap vol leans red. The Desk
+ * Vol Gauge row is not leaned: it is green below 2 and red at 2 and above. The Credit row stays red when spreads are stressed. Mag 7,
  * the fund and COT proxies, and SPX extended above the 8/21 weekly EMAs stay
  * don't-add through a vol spike.
  *
@@ -36,7 +36,8 @@ export const MARKET_HEALTH_STATES = {
 
 export const MARKET_HEALTH_TIP = "Hover a box — Row · W{n} · Soft|Mid|Crowded";
 
-export const BUYABLE_ROWS = ["soft-vol", "vol-stress"];
+/** Only Soft Vol takes the lean. The Desk Vol Gauge row follows its own green/red rule. */
+export const BUYABLE_ROWS = ["soft-vol"];
 
 /** Filed pack facts only. W44 copies the Oct 23 residual and is not a new print. */
 export const SOFT_VOL_PRINTS = {
@@ -220,13 +221,13 @@ export function bucketSoftVol({ vix, wow, residual = null }) {
   return "mid";
 }
 
-export function bucketSvb({ svb, wow }) {
+/**
+ * Desk Vol Gauge row: the gauge's own locked rule, green below 2 and red at 2 and above.
+ * No Mid band, no Crowded default for low readings, no lean from other rows.
+ */
+export function bucketSvb({ svb }) {
   if (!Number.isFinite(svb)) return null;
-  const jump = Number.isFinite(wow) ? wow : 0;
-  if (svb >= 3 || (svb >= 2 && jump >= 1)) return "soft-extreme";
-  if (svbSurge(svb, wow)) return "soft";
-  if (svb >= 1) return "mid";
-  return "crowded";
+  return svb >= 2 ? "crowded" : "soft";
 }
 
 export function bucketMag7(value, params = { caution: 9, bullish: 2, bearish: -2, stretched: -5 }) {
@@ -601,7 +602,7 @@ export function buildMarketHealth(docs = {}, options = {}) {
       if (row.id === "vol-stress") {
         if (!volRow) return gapCell(row.label, week);
         const base = bucketSvb(volRow);
-        return withBias(row.id, base, flags, row.label, week, `close ${fmt(deskRow.value)} · ${deskRow.date}`);
+        return coloredCell(row.label, week, base, base, `close ${fmt(deskRow.value)} · ${deskRow.date} · ${base === "crowded" ? "2 and above" : "below 2"}`, "live");
       }
       if (row.id === "mag7") {
         if (!magRow || !Number.isFinite(magRow.value)) return gapCell(row.label, week);
