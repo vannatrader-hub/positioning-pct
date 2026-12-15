@@ -15,11 +15,11 @@
   align-items: center;
   gap: 24px;
   height: 84px;
-  max-width: 1160px;
+  max-width: none;
   margin: 0 auto;
   padding: 0 32px;
 }
-.pub-top .pub-top-in.is-wide { max-width: none; width: min(1480px, calc(100% - 48px)); padding: 0; }
+.pub-top .pub-top-in.is-wide { max-width: none; width: calc(100% - 48px); padding: 0; }
 .pub-top .lockup {
   font-family: var(--font-sans);
   font-weight: 800;

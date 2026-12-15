@@ -7425,3 +7425,12 @@ a.nt-row:hover .nt-arrow { background: var(--ink); color: var(--p-on-ink); }
   .positioning-history { padding: 16px 14px 18px; }
   .ph-sections { grid-template-columns: 1fr; }
 }
+
+/* Full-width layout on the Live pages: the page frame fills the viewport less
+   the gutter. Prose keeps its own ch/em measure. Private hub pages keep their frame. */
+body:not(.is-hub) .wrap,
+body:not(.is-hub) .wrap.is-wide { width: calc(100% - 48px); }
+@media (max-width: 640px) {
+  body:not(.is-hub) .wrap,
+  body:not(.is-hub) .wrap.is-wide { width: calc(100% - 32px); }
+}

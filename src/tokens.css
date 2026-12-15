@@ -431,8 +431,9 @@
   --r-toggle: 999px;
 
   /* Space */
-  --wrap: 1120px;
-  --wrap-desk: 1320px;
+  /* Full-width layout: page frames fill the viewport less the gutter. Text blocks keep their own measure caps. */
+  --wrap: none;
+  --wrap-desk: none;
   --gut: 32px;
   --space-1: 4px;
   --space-2: 8px;
