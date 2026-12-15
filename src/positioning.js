@@ -65,18 +65,14 @@ function readState() {
   const requested = params.get("source") || readStoredSource();
   state.source = SOURCES.some((source) => source.id === requested) ? requested : "all";
 
-  const weekIndex = WEEKS.indexOf(params.get("week") || "");
-  state.weekIndex = weekIndex >= 0 ? weekIndex : WEEKS.length - 1;
+  /* The page History slider reads the Monday positioning history (src/positioning-history.js). */
+  state.weekIndex = WEEKS.length - 1;
 
   state.windowWeeks = params.get("window") === "8" ? 8 : 4;
 
   const sector = (params.get("sector") || "XLF").toUpperCase();
   state.sector = CANON.includes(sector) ? sector : "XLF";
 
-  const range = document.getElementById("week");
-  range.min = "0";
-  range.max = String(WEEKS.length - 1);
-  range.value = String(state.weekIndex);
 }
 
 function remember() {
@@ -650,7 +646,7 @@ function gaugePanel(reading) {
   copy.append(
     el("p", "", "Soft Vol means the VIX close is below 20-day realized vol. Stretched means the VIX close is above it. Fair is within 0.4 points of zero."),
     el("p", "", `${live.seriesBreakLabel}. VIX ${Number(live.vix).toFixed(2)} minus HV20 ${Number(live.hv20).toFixed(2)}. Scale −5 to +15.`),
-    el("p", "", `Week of ${reading.weekLabel} Desk blend ${formatSigned(prior)} · ${reading.volName}. That weekly blend stays filed.`),
+    el("p", "", `Last filed weekly vol blend, ${reading.weekLabel}: ${formatSigned(prior)} · ${reading.volName}. Move the History slider to read any Monday.`),
   );
 
   panel.append(top, main, copy, chartLink("soft-vol", "Open the Soft Vol ↔ Stretched chart"));
@@ -913,12 +909,7 @@ function paint() {
   const sectorPrint = sectorReading();
   document.getElementById("asof-line").textContent = sectorPrint.asOfLabel
     ? `Last Update: ${sectorPrint.asOfLabel}${sectorPrint.noNewInput ? (sectorPrint.heldFromLabel ? ` · No new input · held from ${sectorPrint.heldFromLabel}` : " · No new input") : ""} · ${showAll ? "All sources" : reading.sourceLabel}`
-    : `Vol gauge week of ${reading.weekLabel} · ${showAll ? "All sources" : reading.sourceLabel}`;
-  document.getElementById("history-date").textContent = reading.weekLabel;
-
-  const range = document.getElementById("week");
-  range.value = String(reading.weekIndex);
-  range.setAttribute("aria-valuetext", reading.weekLabel);
+    : `Vol gauge, last filed blend ${reading.weekLabel} · ${showAll ? "All sources" : reading.sourceLabel}`;
 
   for (const button of document.querySelectorAll("#chips .chip")) {
     const on = button.dataset.source === reading.sourceId;
@@ -978,11 +969,6 @@ function paint() {
 }
 
 function bind() {
-  document.getElementById("week").addEventListener("input", (event) => {
-    state.weekIndex = Number(event.target.value);
-    remember();
-    paint();
-  });
 }
 
 /** Section shells are built here, after the browser's own fragment scroll, so hub links land on them by hand. */

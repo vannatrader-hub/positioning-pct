@@ -7378,3 +7378,50 @@ a.nt-row:hover .nt-arrow { background: var(--ink); color: var(--p-on-ink); }
   .dnar { padding: 18px 16px 14px; margin: 22px 0; }
   .dnar-lede { font-size: 14.5px; }
 }
+
+/* Positioning history: the Monday desk packs, one week at a time. */
+.positioning-history {
+  margin: 24px 0 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 22px 22px;
+}
+.ph-head h2 { margin: 0; font-size: 20px; color: var(--ink); }
+.ph-summary { margin: 6px 0 0; font-weight: 600; color: var(--ink-2); }
+.ph-sectors, .ph-sections { margin-top: 18px; }
+.ph-sectors h3, .ph-section h3 { margin: 0 0 8px; font-size: 15px; color: var(--ink); }
+.ph-sector-list, .ph-cards { list-style: none; margin: 0; padding: 0; }
+.ph-sector-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; }
+.ph-sector {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  column-gap: 8px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.ph-sector.is-soft { background: var(--soft-tint-3); border-color: var(--soft-tint-2); }
+.ph-sector.is-crowded { border-color: var(--crowded-line); }
+.ph-ticker { font-weight: 700; color: var(--ink); }
+.ph-name { color: var(--muted); }
+.ph-score { font-variant-numeric: tabular-nums; color: var(--ink); }
+.ph-bucket, .ph-banks { grid-column: 2 / 4; font-size: 13px; color: var(--muted); }
+.ph-sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.ph-section { border-top: 1px solid var(--line); padding-top: 12px; }
+.ph-card { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ph-card:last-child { border-bottom: 0; }
+.ph-card.is-held { opacity: 0.78; }
+.ph-card p { margin: 0; }
+.ph-card-head { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; }
+.ph-bank { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-2); background: var(--canvas); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.ph-card-title { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.ph-card-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.ph-display { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ph-asof { white-space: nowrap; }
+@media (max-width: 720px) {
+  .positioning-history { padding: 16px 14px 18px; }
+  .ph-sections { grid-template-columns: 1fr; }
+}
