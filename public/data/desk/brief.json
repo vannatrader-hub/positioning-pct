@@ -1,30 +1,30 @@
 {
   "sku": "desk-brief",
   "house": "Desk",
-  "title": "Desk positioning flipped to 0.43 Neutral as of Dec 15, with 23.5 pts of cushion to Crowded; credit reads STRESS as of Dec 11 and breadth is still below zero as of Dec 14.",
-  "asOf": "2026-12-15",
-  "publishedAt": "2026-12-15T06:01:29-06:00",
+  "title": "Desk positioning holds at 0.43 Neutral, carried from Dec 15 with no new input, and keeps 23.5 pts of cushion to Crowded; five sector reads drop to low confidence as of the Dec 16 run, and credit is still STRESS as of Dec 11.",
+  "asOf": "2026-12-16",
+  "publishedAt": "2026-12-16T06:21:35-06:00",
   "inputsAsOf": {
-    "composite": "2026-12-15",
+    "composite": "2026-12-16",
     "credit": "2026-12-11",
     "softVol": "2026-12-11",
-    "breadth": "2026-12-14"
+    "breadth": "2026-12-15"
   },
-  "lede": "The Desk Composite reads 0.43 Neutral as of the Dec 15 6:00 AM CT run, and the Dec 14 edition had 0.39 Soft from the Dec 8 composite. The flip came because two Goldman Sachs inputs as of Nov 5 expired, and no new bank print landed. The cushion to the 0.67 Crowded line is 23.5 pts, and credit is STRESS as of Dec 11: high yield 380 bp, investment grade 99 bp, z 2.89.",
+  "lede": "The Desk Composite reads 0.43 Neutral, held from the Dec 15 composite; the Dec 16 6:00 AM CT run, generated at 6:07 AM CT, found no new bank input, so the score is the same as in the Dec 15 edition. Five sector reads, Technology, Financials, Communication Services, Consumer Discretionary and Energy, moved from medium to low confidence while their scores stayed the same. The cushion to the 0.67 Crowded line stays 23.5 pts, credit is still STRESS as of Dec 11, and breadth is still below zero as of Dec 15.",
   "whatChanged": [
-    "Overall bucket flipped from Soft to Neutral: 0.43 Neutral as of the Dec 15 6:00 AM CT composite, against 0.39 Soft as of the Dec 8 composite in the Dec 14 edition. This is not a new bank print. Two Goldman Sachs inputs as of Nov 5, US fundamental long/short gross and net leverage, expired, and no new bank print landed. The blend now uses 13 bank inputs, against 15 on Dec 8.",
-    "Cushion to the 0.67 Crowded line is 23.5 pts as of the Dec 15 composite. The Dec 14 edition had 27.8 pts as of the Dec 8 composite.",
-    "All 11 sectors held the same reads as the Dec 14 edition. Energy 0.80 and Consumer Discretionary 0.68 still read Crowded.",
-    "Credit as of Dec 11: high yield 380 bp, investment grade 99 bp, z 2.89, still STRESS. The Dec 14 edition had 376 bp, 97 bp and z 2.77 as of Dec 10.",
-    "Desk Vol Gauge as of Dec 14: -1.18; the Dec 14 edition had -2.17 as of Dec 11. Breadth as of Dec 14: NYSI -496.71 and NASI -668.12, both still below zero; the Dec 14 edition had NYSI -470.63 and NASI -651.19 as of Dec 11."
+    "Overall held at 0.43 Neutral: the Dec 16 composite, generated at 6:07 AM CT, is held from Dec 15, the same 0.43 Neutral the Dec 15 edition carried. On Dec 15 the read flipped from Soft to Neutral. Two Goldman Sachs inputs as of Nov 5 expired, and no new bank print landed. That is past context, not a new Dec 16 flip. On Dec 16 the score held. The blend still uses 13 bank inputs from 7 banks.",
+    "Five sector reads dropped from medium to low confidence as of the Dec 16 run: Technology, Financials, Communication Services, Consumer Discretionary, Energy. Their scores did not change. Staples, Utilities, Health Care, Industrials, Materials were already low confidence on Dec 15, and Real Estate 0.47 stayed medium confidence. The JPM sector prints on the board are dated Nov 10.",
+    "Cushion to the 0.67 Crowded line stays 23.5 pts on the held 0.43 score, the same as the Dec 15 edition.",
+    "Desk Vol Gauge as of the Dec 15 close: -2.63; the Dec 15 edition had -1.18 as of Dec 14. Breadth as of Dec 15: NYSI -544.14 and NASI -694.67, both still below zero; the Dec 15 edition had NYSI -496.71 and NASI -668.12 as of Dec 14.",
+    "Credit is unchanged from the Dec 15 edition: as of Dec 11, high yield 380 bp, investment grade 99 bp, z 2.89, still STRESS."
   ],
   "report": [
-    "Positioning. Overall reads 0.43 Neutral as of the Dec 15 6:00 AM CT composite. It blends 13 bank inputs from 7 banks. Two Goldman Sachs inputs as of Nov 5 expired, and no new bank print landed. The banks still disagree: GS sentiment 0.76 (Dec 4) against GS systematic macro 0.05 (Dec 4), JPM CTA 0.19 (Nov 30) and Nomura systematic 0.04 (Dec 1). For comparison, Nov 2 read 0.71 Crowded.",
-    "Cushion. The cushion to the 0.67 Crowded line is 23.5 pts as of the Dec 15 composite.",
-    "Sector board as of the Dec 15 composite, all held. Soft: Utilities 0.29, Communication Services 0.30, Industrials 0.30, Staples 0.31, Financials 0.34. Neutral: Materials 0.40, Technology 0.42, Health Care 0.43, Real Estate 0.47. Crowded: Consumer Discretionary 0.68, Energy 0.80. It uses JPM's Nov 10 print and a second bank's weekly sector print (data as of Dec 3).",
+    "Positioning. Overall reads 0.43 Neutral, held from the Dec 15 composite at the Dec 16 run generated at 6:07 AM CT. Overall confidence stays medium. It blends 13 bank inputs from 7 banks. On Dec 15 the read flipped from Soft to Neutral. Two Goldman Sachs inputs as of Nov 5 expired, and no new bank print landed. The Dec 16 run held that read. The banks still disagree: GS sentiment 0.76 (Dec 4) against GS systematic macro 0.05 (Dec 4), JPM CTA 0.19 (Nov 30) and Nomura systematic 0.04 (Dec 1). For comparison, Nov 2 read 0.71 Crowded.",
+    "Cushion. The cushion to the 0.67 Crowded line is 23.5 pts on the 0.43 score held from Dec 15.",
+    "Sector board as of the Dec 16 composite, scores held from Dec 15. Soft: Utilities 0.29, Communication Services 0.30, Industrials 0.30, Staples 0.31, Financials 0.34. Neutral: Materials 0.40, Technology 0.42, Health Care 0.43, Real Estate 0.47. Crowded: Consumer Discretionary 0.68, Energy 0.80. Confidence as of the Dec 16 run: low for Technology, Financials, Communication Services, Consumer Discretionary, Energy, Staples, Utilities, Health Care, Industrials, Materials; medium for Real Estate only. It uses JPM's Nov 10 print and a second bank's weekly sector print (data as of Dec 3).",
     "Where the banks disagree, the board value comes first, then each bank's read. Technology 0.42 Neutral: a second bank 0.38 Soft (Dec 3) vs JPM 0.46 Neutral (Nov 10). Staples 0.31 Soft: a second bank 0.17 Soft (Dec 3) vs JPM 0.44 Neutral (Nov 10). Utilities 0.29 Soft: a second bank 0.05 Soft (Dec 3) vs JPM 0.53 Neutral (Nov 10). Health Care 0.43 Neutral: a second bank 0.28 Soft (Dec 3) vs JPM 0.57 Neutral (Nov 10). Industrials 0.30 Soft: a second bank 0.16 Soft (Dec 3) vs JPM 0.43 Neutral (Nov 10). Materials 0.40 Neutral: a second bank 0.17 Soft (Dec 3) vs JPM 0.63 Neutral (Nov 10). Consumer Discretionary 0.68 Crowded: a second bank 0.63 Neutral (Dec 3) vs JPM 0.73 Crowded (Nov 10). Both banks agree on Financials (a second bank 0.32 Dec 3, JPM 0.36 Nov 10, board 0.34 Soft) and Energy (a second bank 0.86 Dec 3, JPM 0.73 Nov 10, board 0.80 Crowded). Communication Services rests on JPM alone (0.30, Nov 10), and Real Estate on a second bank alone (0.47, Dec 3).",
-    "Credit. As of Dec 11: high yield 380 bp (376 bp on Dec 10), investment grade 99 bp (97 bp on Dec 10). z is 2.89, which is STRESS.",
-    "Vol. Desk Vol Gauge as of Dec 14: -1.18. Closes on Dec 11 -2.17, Dec 10 -0.75, Dec 9 -1.02.",
-    "Breadth. As of Dec 14: NYSI -496.71 (Dec 11: -470.63) and NASI -668.12 (Dec 11: -651.19). Both are still below zero."
+    "Credit. As of Dec 11: high yield 380 bp (376 bp on Dec 10), investment grade 99 bp (97 bp on Dec 10). z is 2.89, which is STRESS. Unchanged from the Dec 15 edition.",
+    "Vol. Desk Vol Gauge as of Dec 15: -2.63. Closes on Dec 14 -1.18, Dec 11 -2.17, Dec 10 -0.75.",
+    "Breadth. As of Dec 15: NYSI -544.14 (Dec 14: -496.71) and NASI -694.67 (Dec 14: -668.12). Both are still below zero."
   ]
 }

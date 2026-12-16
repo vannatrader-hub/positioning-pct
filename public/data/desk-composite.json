@@ -1,7 +1,7 @@
 {
   "schema": "desk-composite-soft-crowded v1",
-  "date": "2026-12-15",
-  "generated_at": "2026-12-15T14:46:16-06:00",
+  "date": "2026-12-16",
+  "generated_at": "2026-12-16T06:07:05-06:00",
   "status": "no new input",
   "no_new_input": true,
   "held_from": "2026-12-15",
@@ -22,7 +22,7 @@
       "score": 0.34,
       "bucket": "Soft",
       "as_of": "2026-12-03",
-      "low_confidence": false,
+      "low_confidence": true,
       "single_bank": false,
       "banks": [
         "DB",
@@ -37,7 +37,7 @@
       "score": 0.42,
       "bucket": "Neutral",
       "as_of": "2026-12-03",
-      "low_confidence": false,
+      "low_confidence": true,
       "single_bank": false,
       "banks": [
         "DB",
@@ -52,7 +52,7 @@
       "score": 0.795,
       "bucket": "Crowded",
       "as_of": "2026-12-03",
-      "low_confidence": false,
+      "low_confidence": true,
       "single_bank": false,
       "banks": [
         "DB",
@@ -97,7 +97,7 @@
       "score": 0.68,
       "bucket": "Crowded",
       "as_of": "2026-12-03",
-      "low_confidence": false,
+      "low_confidence": true,
       "single_bank": false,
       "banks": [
         "DB",
@@ -171,7 +171,7 @@
       "score": 0.3,
       "bucket": "Soft",
       "as_of": "2026-11-10",
-      "low_confidence": false,
+      "low_confidence": true,
       "single_bank": true,
       "banks": [
         "JPM"
