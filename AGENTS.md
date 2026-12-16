@@ -61,3 +61,16 @@ The GitHub **PR check** runs `npm run check`, `npm run build` and the paid-data 
 3. Open a **pull request** against `main`. Each pull request gets an automatic Cloudflare preview link, posted as a comment on the pull request.
 4. **Never merge. Never deploy. Never push to `main`.** The desk merges and publishes to Cloudflare only after the owner approves the preview.
 5. In the pull request description, list what changed, which checks passed, and anything you skipped and why.
+
+
+## Handling site-request issues
+
+Since Dec 16, 2026 (5:05 PM CT) the desk agents no longer publish to the websites. They research and file their findings as issues in the private Admin repo `vannatrader-hub/positioning-fwm`, labeled `site-request`.
+
+1. Read the open issues labeled `site-request` in `vannatrader-hub/positioning-fwm`, including their comments and any attached JSON data block. Only issues labeled `site:live` are for this repo; `site:admin` issues belong in the Admin repo.
+2. For each `site:live` issue, update the matching Live data or content in this repo (mostly under `public/data/`). Keep each file's existing JSON shape. Never invent numbers, dates or week-over-week changes; leave gaps where there is no real print.
+3. Strip every source, service and person name from anything that reaches Live, and follow the public-site rules above: Desk and bank labels only, and no paid or Admin-only content. Never copy private notes from an issue into this public repo.
+4. Make **one pull request per issue, or one per batch of closely related issues**. Put `Closes vannatrader-hub/positioning-fwm#n` (one line per issue) in the pull request body and mention the pull request on the issue.
+5. Run `npm run check`, `npm run build` and the paid-data check, and make them pass. Draft pull requests are fine.
+6. **Never merge, never deploy, never push to `main`.** The desk merges: data and content pull requests once checks are green, design changes only after the owner approves the preview.
+7. If an issue is unclear or has no real data behind it, comment on the issue asking what is missing instead of guessing.
