@@ -309,6 +309,86 @@
       "bucket": "Soft Vol",
       "origin": "close-routine",
       "recordedAt": "2026-12-14T23:27:27-06:00"
+    },
+    {
+      "date": "2026-12-14",
+      "vix": 24.61,
+      "hv20": 27.97,
+      "spx": 6984.58,
+      "softVol": -3.4,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-28T15:30:37-06:00"
+    },
+    {
+      "date": "2026-12-15",
+      "vix": 25.4,
+      "hv20": 27.6,
+      "spx": 6893.46,
+      "softVol": -2.2,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-28T15:30:37-06:00"
+    },
+    {
+      "date": "2026-12-16",
+      "vix": 23.77,
+      "hv20": 27.99,
+      "spx": 6974.08,
+      "softVol": -4.2,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-28T15:30:37-06:00"
+    },
+    {
+      "date": "2026-12-17",
+      "vix": 20.38,
+      "hv20": 30.48,
+      "spx": 7196.6,
+      "softVol": -10.1,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-28T15:30:37-06:00"
+    },
+    {
+      "date": "2026-12-18",
+      "vix": 17.39,
+      "hv20": 30.03,
+      "spx": 7301.33,
+      "softVol": -12.6,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-28T15:30:37-06:00"
+    },
+    {
+      "date": "2026-12-21",
+      "vix": 17,
+      "hv20": 26.38,
+      "spx": 7349.16,
+      "softVol": -9.4,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-28T15:30:37-06:00"
+    },
+    {
+      "date": "2026-12-22",
+      "vix": 17.35,
+      "hv20": 20.96,
+      "spx": 7318.07,
+      "softVol": -3.6,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-28T15:30:37-06:00"
+    },
+    {
+      "date": "2026-12-23",
+      "vix": 15.68,
+      "hv20": 21.02,
+      "spx": 7378.44,
+      "softVol": -5.3,
+      "bucket": "Soft Vol",
+      "origin": "close-routine",
+      "recordedAt": "2026-12-28T15:30:37-06:00"
     }
   ]
 }
