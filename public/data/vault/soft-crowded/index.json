@@ -3,8 +3,50 @@
   "product": "SKU1",
   "title": "Soft ↔ Crowded",
   "schema": "schema.json",
-  "latest": "2026-12-07",
+  "latest": "2026-12-28",
   "weeks": [
+    {
+      "week": "2026-12-28",
+      "isoWeek": "2026-W53",
+      "title": "2026-W53 Soft ↔ Crowded",
+      "weekLabel": "Dec 28, 2026",
+      "file": "2026-12-28.json",
+      "headline": "Desk composite 0.44 Neutral; Financials softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 1,
+        "soft": 6,
+        "mid": 3,
+        "crowded": 1
+      }
+    },
+    {
+      "week": "2026-12-21",
+      "isoWeek": "2026-W52",
+      "title": "2026-W52 Soft ↔ Crowded",
+      "weekLabel": "Dec 21, 2026",
+      "file": "2026-12-21.json",
+      "headline": "Desk composite 0.39 Soft; Financials softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 1,
+        "soft": 6,
+        "mid": 3,
+        "crowded": 1
+      }
+    },
+    {
+      "week": "2026-12-14",
+      "isoWeek": "2026-W51",
+      "title": "2026-W51 Soft ↔ Crowded",
+      "weekLabel": "Dec 14, 2026",
+      "file": "2026-12-14.json",
+      "headline": "Desk composite 0.43 Neutral; Utilities softest, Energy fullest.",
+      "counts": {
+        "extreme soft": 0,
+        "soft": 5,
+        "mid": 4,
+        "crowded": 2
+      }
+    },
     {
       "week": "2026-12-07",
       "isoWeek": "2026-W50",

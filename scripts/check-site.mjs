@@ -1354,7 +1354,7 @@ const ntVol = itemFromVolStress(ntVolLatest);
 assert(!(nt.items ?? []).some((item) => item.id === ntSoft?.id), "soft-crowded row rolled off the eight-day New Today window");
 assert(!(nt.items ?? []).some((item) => item.id === ntVol?.id), "vol-stress row rolled off the eight-day New Today window");
 assert(ntVol?.summary.includes("not a session close") && ntVol?.publishedAt === "2026-10-30T12:18:00-05:00", "vol stress row is the 12:18 CT intraday gauge");
-assert(ntSoft?.publishedAt === "2026-12-07T05:00:00-06:00" && ntSoft?.publishedAt === ntPackWeek.asOf && ntSoft?.summary === "2026-W50 Soft ↔ Crowded pack is on the desk.", "soft-crowded row uses the pack asOf and, for the Dec 7 Monday pack, names no carry-forward");
+assert(ntSoft?.publishedAt === "2026-12-28T05:00:00-06:00" && ntSoft?.publishedAt === ntPackWeek.asOf && ntSoft?.summary === "2026-W53 Soft ↔ Crowded pack is on the desk.", "soft-crowded row uses the pack asOf and, for the Dec 28 Monday pack, names no carry-forward");
 assert(ntSoft?.sourceLabel === "Desk" && ntSoft?.section === "positioning", "soft-crowded builder stays a Desk positioning row");
 assert(ntVol?.sourceLabel === "Desk" && ntVol?.section === "positioning", "vol-stress builder stays a Desk positioning row");
 const ntPlan = planNewToday({ root, now: new Date("2026-11-01T18:00:00Z") });
@@ -1785,9 +1785,9 @@ function nextFriday(iso) {
 }
 const packByWeek = new Map(packWeeks.map(({ row, doc }) => [row.week, doc]));
 const lastDeskWeek = WEEKS[WEEKS.length - 1];
-/* Filed Monday packs, Nov 2 to Dec 7, 2026: real Monday desk days with their own read lengths. */
-const MONDAY_PACKS = ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07"];
-const MONDAY_READ_WORDS = { "2026-11-02": 379, "2026-11-09": 368, "2026-11-16": 381, "2026-11-23": 334, "2026-11-30": 329, "2026-12-07": 383 };
+/* Filed Monday packs, Nov 2 to Dec 28, 2026: real Monday desk days with their own read lengths. */
+const MONDAY_PACKS = ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28"];
+const MONDAY_READ_WORDS = { "2026-11-02": 379, "2026-11-09": 368, "2026-11-16": 381, "2026-11-23": 334, "2026-11-30": 329, "2026-12-07": 383, "2026-12-14": 292, "2026-12-21": 325, "2026-12-28": 295 };
 assert(
   packIndex.latest === MONDAY_PACKS.at(-1) || packIndex.latest === lastDeskWeek || (packWeek.carryForward?.from === lastDeskWeek && packIndex.latest === nextFriday(lastDeskWeek)),
   `pack latest ${packIndex.latest} should be the newest filed Monday pack, the Desk's current week, or a disclosed carry-forward of it on the next Friday`,
