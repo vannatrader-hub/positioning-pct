@@ -1,7 +1,7 @@
 {
   "schema": "desk-composite-soft-crowded v1",
-  "date": "2026-12-28",
-  "generated_at": "2026-12-28T06:05:43-06:00",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T06:00:23-06:00",
   "status": "new input",
   "no_new_input": false,
   "held_from": null,
@@ -11,7 +11,7 @@
     "Crowded": "score >= 0.67"
   },
   "overall": {
-    "score": 0.4354,
+    "score": 0.454,
     "bucket": "Neutral"
   },
   "sectors": {
