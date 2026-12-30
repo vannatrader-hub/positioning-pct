@@ -215,17 +215,48 @@ export function formatRevisionLog(rev) {
   return `${rev.id} revision ${rev.t}: ${rev.old} → ${rev.new}`;
 }
 
+const FEED_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)";
+
+/**
+ * Fetch the feed body. Since 2026-12-16 the feed CDN (CloudFront) answers Node's
+ * built-in fetch with HTTP 403 regardless of headers, while curl with the same
+ * URL and User-Agent gets HTTP 200 and the <pricedata> text. Try Node fetch
+ * first and fall back to curl on 403. The URL (which holds the feed address)
+ * is passed to curl on stdin via --config so it never appears in argv, and
+ * curl errors are not echoed.
+ */
+async function fetchFeedText(url) {
+  try {
+    const res = await fetch(url, { headers: { "user-agent": FEED_UA } });
+    if (res.status !== 403) return { status: res.status, text: await res.text() };
+  } catch {
+    // fall through to curl
+  }
+  const { spawnSync } = await import("node:child_process");
+  const cfg = `url = "${url.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"\nuser-agent = "${FEED_UA}"\n`;
+  const r = spawnSync("curl", ["-sS", "--max-time", "90", "--config", "-", "-w", "\n%{http_code}"], {
+    input: cfg,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (r.error || r.status !== 0) throw new Error(`feed curl fallback failed (exit ${r.status ?? "spawn"})`);
+  const raw = r.stdout ?? "";
+  const nl = raw.lastIndexOf("\n");
+  return { status: Number(raw.slice(nl + 1).trim()), text: raw.slice(0, nl) };
+}
+
 export async function pull(symbol, feedBase = feed) {
   const url = `${feedBase}?s=${encodeURIComponent(symbol)}&p=D&yr=${YEARS}&mn=0&dy=0&i=t3757734781c&img=text&inspector=yes`;
-  const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)" } });
-  if (!res.ok) throw new Error(`${symbol} ${res.status}`);
-  const text = await res.text();
+  const { status, text } = await fetchFeedText(url);
+  if (status !== 200) throw new Error(`${symbol} ${status}`);
   const block = text.split("<pricedata>")[1]?.split("</pricedata>")[0];
   if (!block) throw new Error(`${symbol} returned no price block`);
   const bars = [];
   for (const row of block.split("|")) {
     const cols = row.trim().split(/\s+/);
-    if (cols.length < 5 || !cols[2].endsWith("1600")) continue;
+    // Completed sessions are stamped 1600 (regular close) or 1300 (1:00 PM ET half-day
+    // close, e.g. 2026-12-24). Any other stamp is an in-progress intraday bar; skip it.
+    if (cols.length < 5 || !(cols[2].endsWith("1600") || cols[2].endsWith("1300"))) continue;
     const close = Number(cols.length >= 8 ? cols[6] : cols[3]);
     if (!Number.isFinite(close)) continue;
     const day = cols[1];
