@@ -1,4 +1,4 @@
-/* The Live positioning history: 36 Monday weeks (Apr 6 – Dec 7, 2026), Desk and bank labels only. */
+/* The Live positioning history: Monday weeks from Apr 6, 2026, Desk and bank labels only. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bannedName, publicBannedName } from "../banned-names.mjs";
@@ -7,8 +7,8 @@ import { buildHistory, gapCollisions, historyProblem, vaultMatchers, vaultOnlyPr
 export function run({ assert, root }) {
   const file = readFileSync(join(root, "public/data/desk/positioning-history.json"), "utf8");
   const doc = JSON.parse(file);
-  assert(doc.sku === "positioning-history" && doc.count === 36 && doc.weeks.length === 36, "the history carries 36 weeks");
-  assert(doc.first === "2026-04-06" && doc.last === "2026-12-07" && doc.weeks[0].week === doc.first && doc.weeks.at(-1).week === doc.last, "the history runs Apr 6 through Dec 7, 2026");
+  assert(doc.sku === "positioning-history" && doc.count === doc.weeks.length && doc.count >= 36, "the history carries at least the original 36 weeks");
+  assert(doc.first === "2026-04-06" && doc.last >= "2026-12-07" && doc.weeks[0].week === doc.first && doc.weeks.at(-1).week === doc.last, "the history runs from Apr 6, 2026 through at least Dec 7, 2026");
   assert(doc.weeks.every((week, i) => i === 0 || week.week > doc.weeks[i - 1].week), "the weeks run in order with no repeats");
   assert(doc.weeks.every((week) => new Date(`${week.week}T12:00:00Z`).getUTCDay() === 1), "every week is a Monday");
   assert(historyProblem(doc) === "", `the history carries no banned name, id, or path (${historyProblem(doc)})`);
@@ -58,7 +58,7 @@ export function run({ assert, root }) {
   for (const page of ["positioning/charts/index.html", "positioning/desk/index.html"]) {
     const html = readFileSync(join(root, page), "utf8");
     assert(!/8 weeks of history|Week of Oct 23, 2026/.test(html), `${page} keeps no stale week count or label`);
-    assert(html.includes('id="positioning-history"') && html.includes('id="history-hint"') && html.includes('max="35"'), `${page} mounts the 36-week history`);
+    assert(html.includes('id="positioning-history"') && html.includes('id="history-hint"') && /id="week"[^>]*\bmax="\d+"/.test(html), `${page} mounts the history slider`);
     assert(html.includes('src="/src/positioning-history.js"'), `${page} loads the history module`);
   }
   const ui = readFileSync(join(root, "src/positioning-history.js"), "utf8");

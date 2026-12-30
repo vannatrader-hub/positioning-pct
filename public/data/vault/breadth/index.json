@@ -1,7 +1,7 @@
 {
   "sku": "wall",
   "title": "Vol / breadth wall",
-  "asOf": "2026-12-28",
+  "asOf": "2026-12-29",
   "period": "1D",
   "defaultRangeMonths": 12,
   "maxRangeMonths": 120,
@@ -41,12 +41,12 @@
     {
       "id": "nyhl",
       "file": "nyhl.json",
-      "asOf": "2026-12-28"
+      "asOf": "2026-12-29"
     },
     {
       "id": "nyad",
       "file": "nyad.json",
-      "asOf": "2026-12-28"
+      "asOf": "2026-12-29"
     }
   ]
 }

@@ -3,8 +3,8 @@
  "title": "Positioning history",
  "labels": "Desk and bank labels only.",
  "first": "2026-04-06",
- "last": "2026-12-07",
- "count": 36,
+ "last": "2026-12-28",
+ "count": 39,
  "weeks": [
   {
    "week": "2026-04-06",
@@ -24653,6 +24653,2679 @@
        "title": "Fund manager survey · most crowded trade",
        "display": "long global semis 45% · short USTs 27%",
        "asOf": "2026-10-13",
+       "state": "held"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "week": "2026-12-14",
+   "weekLabel": "Dec 14, 2026",
+   "composite": {
+    "score": 0.4305,
+    "bucket": "Neutral"
+   },
+   "sectors": [
+    {
+     "ticker": "XLF",
+     "short": "Financials",
+     "score": 0.34,
+     "display": "0.34",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLK",
+     "short": "Technology",
+     "score": 0.42,
+     "display": "0.42",
+     "bucket": "mid",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLE",
+     "short": "Energy",
+     "score": 0.8,
+     "display": "0.80",
+     "bucket": "crowded",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLV",
+     "short": "Health Care",
+     "score": 0.42,
+     "display": "0.42",
+     "bucket": "mid",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLI",
+     "short": "Industrials",
+     "score": 0.3,
+     "display": "0.30",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLY",
+     "short": "Consumer Discretionary",
+     "score": 0.68,
+     "display": "0.68",
+     "bucket": "crowded",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLP",
+     "short": "Consumer Staples",
+     "score": 0.3,
+     "display": "0.30",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLU",
+     "short": "Utilities",
+     "score": 0.29,
+     "display": "0.29",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLB",
+     "short": "Materials",
+     "score": 0.4,
+     "display": "0.40",
+     "bucket": "mid",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10",
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLRE",
+     "short": "Real Estate",
+     "score": 0.47,
+     "display": "0.47",
+     "bucket": "mid",
+     "banks": [
+      "DB"
+     ],
+     "asOf": [
+      "2026-12-03"
+     ]
+    },
+    {
+     "ticker": "XLC",
+     "short": "Communication Services",
+     "score": 0.3,
+     "display": "0.30",
+     "bucket": "soft",
+     "banks": [
+      "JPM"
+     ],
+     "asOf": [
+      "2026-11-10"
+     ]
+    }
+   ],
+   "sections": [
+    {
+     "id": "sectors",
+     "title": "Sector Soft ↔ Crowded",
+     "cards": [
+      {
+       "bank": "DB",
+       "title": "Sector positioning board",
+       "display": "XLK 0.38 · XLE 0.86 · XLY 0.63 · XLF 0.32 · XLB 0.17 · XLI 0.16",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "US equities weekly rundown",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Sector positioning board",
+       "display": "XLK 0.07 · XLF 0.38 · XLE 0.72 · XLY 0.04 · XLI 0.11",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "JPM Cross Asset Positioning Monitor (percentile; US Equity Sectors)",
+       "display": "Current percentile (Min=0, Max=1). Assets: Equities 0.66; Govt Bonds 0.64; Credit 0.07; Dollar 0.85; Commodities ex Gold 0.73; Gold …",
+       "asOf": "2026-11-03",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "DB equity positioning across large-cap sectors (weighted z-score and latest percentile)",
+       "display": "Figure 18, data as of Oct 29 2026, source Deutsche Bank Asset Allocation. Bars (z) and percentile dots have no data labels: values …",
+       "asOf": "2026-10-29",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Cyclicals minus defensives · net exposure",
+       "display": "5.3",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Sector breadth · avg % above 50-day",
+       "display": "57.3%",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "NYSE McClellan Summation (NYSI)",
+       "display": "−471",
+       "asOf": "2026-12-11",
+       "state": "live"
+      },
+      {
+       "bank": "Desk",
+       "title": "Nasdaq McClellan Summation (NASI)",
+       "display": "−651",
+       "asOf": "2026-12-11",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "broad",
+     "title": "Broad equity & cross-asset",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "US equity sentiment indicator",
+       "display": "+0.7z",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "DB consolidated equity positioning indicator (Figures 26-29)",
+       "display": "Consolidated equity positioning current percentile (since 2010): 23%; Discretionary current percentile 32%, Systematic 18%; Figure 29 …",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "US composite beta & active manager positioning",
+       "display": "−0.9z",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "Citadel",
+       "title": "Pulse Index · 1-year percentile",
+       "display": "16th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Tactical Positioning Monitor · signal",
+       "display": "Text print",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "MS",
+       "title": "Market sentiment indicator",
+       "display": "−1.6z",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "Barclays",
+       "title": "Equity positioning indicator",
+       "display": "0.0z",
+       "asOf": "2026-11-27",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Cross Asset Positioning Monitor · Equities",
+       "display": "0.64 · 64th %ile",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Cross Asset Positioning Monitor · Equities",
+       "display": "0.66 · 66th %ile",
+       "asOf": "2026-11-03",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "JPM US Tactical Positioning Monitor chart (US average positioning levels, full-history z-score)",
+       "display": "Latest value unreadable (no data label)",
+       "asOf": "2026-11-02",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "JPM Figure 7: broad equity positioning proxy from cross-asset positioning monitor (composite percentile since 2016)",
+       "display": "Latest value unreadable (line ends between ~60% and 70% on the axis; no label). Circled peaks near 80% in ~Aug-25, ~Jan/Feb-26 and …",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Short-term composite sentiment",
+       "display": "51.7",
+       "asOf": "2026-10-21",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "retail",
+     "title": "Retail & fund managers",
+     "cards": [
+      {
+       "bank": "BofA",
+       "title": "Private client ETF flows",
+       "display": "XLK 2.6 · XLP 1.2 · XLV 0.7 · XLRE 0.1 · XLB -0.1 · XLE -0.35",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Sector fund flows",
+       "display": "XLV 0.5 · XLC -0.2 · XLRE -0.2 · XLE -0.2 · XLU -0.4 · XLF -1.2",
+       "asOf": "2026-12-02",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Client net buying",
+       "display": "+1500",
+       "asOf": "2026-11-27",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Fund flow monitor · US equities percentile",
+       "display": "1.00 · 100th %ile",
+       "asOf": "2026-11-25",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Fund manager cash (% of AUM)",
+       "display": "3.6%",
+       "asOf": "2026-11-17",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Delta One sector ETF flows",
+       "display": "XLRE 3.4 · XLP 2 · XLK -0.8",
+       "asOf": "2026-11-16",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail radar",
+       "display": "Text print",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Client net buying",
+       "display": "+4900 $mn",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Fund flow monitor · US equities percentile",
+       "display": "Text print",
+       "asOf": "2026-11-04",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail radar",
+       "display": "XLV -4.3 · XLY -4.1 · XLE -2.3",
+       "asOf": "2026-11-04",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Sector ETF flows (12m vs 3m)",
+       "display": "XLP -2.9 · XLC 1.8 · XLY -2.7 · XLF -5.6 · XLU 2.2 · XLK 2.9",
+       "asOf": "2026-11-04",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Sell Side Indicator",
+       "display": "57.0%",
+       "asOf": "2026-11-01",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Global equity fund flows (week)",
+       "display": "+$56.2bn inflow",
+       "asOf": "2026-10-29",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail conviction",
+       "display": "1.035×",
+       "asOf": "2026-10-21",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail impulsiveness",
+       "display": "0.74×",
+       "asOf": "2026-10-21",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail flows into tech ETFs (week)",
+       "display": "+$540M",
+       "asOf": "2026-10-21",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "prime",
+     "title": "Hedge fund prime book",
+     "cards": [
+      {
+       "bank": "JPM",
+       "title": "JPM Positioning Intelligence Prime Time / Monthly Wrap (text summary, Nov wrap)",
+       "display": "Global equity-strategy HF returns Nov -1.6% (nearly -4% intramonth); US and Europe roughly flat, Asia -2%; global 4-week net flows …",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "UBS Prime",
+       "title": "US short book exposure",
+       "display": "1.00 · 100th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Prime book US cumulative net trading flow",
+       "display": "All US Equities net bought over 5 days, slightly net sold over 20 days (1-yr SD scale)",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Financials single-name short wave",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Prime book US weekly net trading flow",
+       "display": "Prime-book short/long flow panels, Nov 13–19 (bar values not printed)",
+       "asOf": "2026-11-19",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global equities hedge fund net/gross trading flow, YTD net and 4-week gross (flow, not leverage)",
+       "display": "−5.2",
+       "asOf": "2026-11-18",
+       "state": "held"
+      },
+      {
+       "bank": "MS",
+       "title": "Equity L/S gross flow (% of global gross)",
+       "display": "Largest equity L/S de-grossing across global equities in 10+ years (data as of Oct 30)",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "UBS Prime",
+       "title": "US hedge fund sector flow",
+       "display": "−79.0",
+       "asOf": "2026-11-09",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global equities prime-book net and gross trading flow, z-score vs 1 year",
+       "display": "−1.6z",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global sector net flows by hedge funds, one day (text only)",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Overall prime book gross leverage (% fund equity), 5-year percentile",
+       "display": "0.97 · 97th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Overall prime book net leverage (% fund equity), 5-year percentile",
+       "display": "0.37 · 37th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US-listed ETF shorts: 1-day increase",
+       "display": "+7.0",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US Fundamental L/S hedge funds: gross leverage (% of fund equity), 1-year percentile",
+       "display": "0.26 · 26th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US Fundamental L/S hedge funds: net leverage (% of fund equity), 5-year percentile",
+       "display": "0.00 · 0th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US L/S gross / net leverage (1-yr percentile)",
+       "display": "gross 216.3% (66th) · net 47% (7th)",
+       "asOf": "2026-10-30",
+       "state": "held"
+      },
+      {
+       "bank": "MS",
+       "title": "Morgan Stanley Prime Brokerage weekly HF highlights",
+       "display": "US L/S net leverage 51% (+5% WoW, 45th %-tile since '10); gross 207% (-1% WoW, 92nd %-tile since '10); Americas L/S net MTD -1.7% (S&P …",
+       "asOf": "2026-10-29",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Prime book Mag 7 exposure",
+       "display": "Net allocation to Mag 7 at a new record high; Semis–Software net exposure gap narrowing (data as of Oct 19)",
+       "asOf": "2026-10-21",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "vol",
+     "title": "Options & volatility",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "SPX listed gamma by spot level",
+       "display": "Total listed SPX gamma −$5,335mm at spot and negative at every level from −6% to +6%; cumulative delta flow +$41.8bn at +6%, −$15.8bn at −6%",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "Turbu-lens indicator",
+       "display": "Turbu-lens in negative territory for the first time since early April (latest reading a/o Nov 23)",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "TurboLens risk indicator",
+       "display": "−0.3z",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Net bullish opened option strategies (OCC)",
+       "display": "Net bullish opened option volume has fallen back from its autumn peak for all trader sizes (data as of Nov 6)",
+       "asOf": "2026-11-16",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Vol panic index (0–10)",
+       "display": "9.57",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "SPX option gamma positioning",
+       "display": "Delta-hedgers net long $6.6bn SPX gamma (5-day intraday avg); hedging may have cut e-mini 1m realized vol by 1.3pt (11%)",
+       "asOf": "2026-10-29",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Customer calls vs puts (ETF)",
+       "display": "100th %ile calls",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Soft Vol (VIX − HV20)",
+       "display": "−4.6 pts · Soft Vol",
+       "asOf": "2026-12-11",
+       "state": "live"
+      },
+      {
+       "bank": "Desk",
+       "title": "VIX close",
+       "display": "23.25",
+       "asOf": "2026-12-11",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "correlation",
+     "title": "Correlation & concentration",
+     "cards": [
+      {
+       "bank": "DB",
+       "title": "S&P 500 1m implied correlation · percentile since 2010",
+       "display": "8th %ile",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "S&P 500 3m realized average stock correlation",
+       "display": "0.08",
+       "asOf": "2026-11-01",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "credit",
+     "title": "Credit",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "CDX IG/HY CDS top movers",
+       "display": "Week to Nov 5: biggest CDX IG wideners Intel +40.2 bp (141), AMD +26.5 (147), Broadcom +17.6 (186), Amazon +16.9 (99), Oracle +16.5 (282)",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Hyperscaler CDS basket",
+       "display": "GS Hyperscaler 30 CDS basket 191.7, a new record wide; GS IG 100 CDS basket 108.4",
+       "asOf": "2026-10-30",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "CDX credit default swaps",
+       "display": "351 bp",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "BBB minus AAA spread",
+       "display": "0.63",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Credit spread regime (HY − IG excess OAS)",
+       "display": "281 bps · z +2.89 · STRESS",
+       "asOf": "2026-12-11",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "policy",
+     "title": "Policy & regional flows",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "Average funding spread (3m/6m) vs fed funds",
+       "display": "62.9 bp (10-yr avg ~50 bp)",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Treasury fund flows (week)",
+       "display": "+$1.2bn inflow",
+       "asOf": "2026-10-29",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Prime book flows by region",
+       "display": "−4.5% YTD",
+       "asOf": "2026-10-22",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "futures",
+     "title": "Futures & systematic macro",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "GS CTA expected flows by market table ($MM)",
+       "display": "Cols: 1W Flat/Up2STD/Down2.5STD | 1M Flat/Up2STD/Down2.5STD | Simulated Realized Last Week/Last Month. S&P 500 E-mini …",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "GS Futures Global Equity CTA market update (text + regional forecasts)",
+       "display": "Trend followers est. to buy $60bn global equities this week (flat tape); EMEA ~$39bn, APAC $13.5bn, N. America $7.5bn (SPX/NDX/RTY only …",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Systematic Flows Monitor: CTA model equity trend strength (mean of 5 indices x 3 horizons, % of max)",
+       "display": "-33.3",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Systematic macro equity position (CTA/trend + risk parity + vol-control; not CTA-only), percentile band",
+       "display": "0.05 · 5th %ile",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "DB vol-control funds estimated equity allocation chart",
+       "display": "Current percentile: 26% (chart title 'Vol control funds exposure has risen but remains low'); allocation level not printed (unreadable)",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Systematic strategies: 3m flows (context) and expected flows (scenario)",
+       "display": "−270",
+       "asOf": "2026-12-02",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "US equities systematic exposure (vol control + CTA + risk parity), USD bn and percentile",
+       "display": "0.04 · 4th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "CTA global equity exposure, percentile vs 1Y and 5Y",
+       "display": "0.00 · 0th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "QIS CTA trend model: equity-only estimated net exposure, % and percentile",
+       "display": "0.21 · 21st %ile",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "CTA positioning, US Equity current percentile (from May-2002)",
+       "display": "19th %ile",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "US equities systematic exposure (vol control + CTA + risk parity), USD bn and percentile",
+       "display": "0.04 · 4th %ile",
+       "asOf": "2026-11-25",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "PULSE Monitor prognosis (Price/Unanticipated/Liquidity/Sentiment/Earnings) and semis commentary",
+       "display": "Text print",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Leveraged ETF projected EOD rebalance by group ($bn, %tile vs history)",
+       "display": "+41.0 $bn",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "QIS CTA model S&P 500 implied position at current level, and trigger levels",
+       "display": "−1.0 $bn",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "SPX positioning z-score (vol control + CTA)",
+       "display": "−1.7z",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Discretionary vs systematic equity positioning",
+       "display": "Both slashed exposure: discretionary 5th %ile, systematic 16th %ile (since 2010)",
+       "asOf": "2026-11-21",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA positioning and flow model: equity signals and estimated CTA positioning ($bn)",
+       "display": "−20.0 $bn",
+       "asOf": "2026-11-17",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "CTA equities allocation, percentile",
+       "display": "42nd %ile",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Systematic equity positioning, percentile since 2010",
+       "display": "37th %ile",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "Est. CTA positioning in SPX ($bn), history chart",
+       "display": "−7.0 $bn",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA equity position state and trigger levels",
+       "display": "Text print",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA Update: estimated CTA positioning in equities ($bn) and regime",
+       "display": "Text print",
+       "asOf": "2026-11-11",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Vol control implied allocation, USD bn and 3y percentile",
+       "display": "0.11 · 11th %ile",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Estimates of CTAs' speculative positions in major asset classes (% of max)",
+       "display": "0.06 · 6th %ile",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Levered ETF implied EOD rebalance and vol-control selling estimate",
+       "display": "Text print",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Systematic equity flows snapshot",
+       "display": "Systematic strategies could sell $63bn in a down market, sell $15bn if flat, buy $37bn in an up market; vol-control selling could add to CTA unwinds",
+       "asOf": "2026-10-30",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Index futures hedgers (combined)",
+       "display": "−50.7",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Nasdaq-100 futures hedgers",
+       "display": "−11.8k",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "JPM Equity CTA Signals table (Table 6)",
+       "display": "Current levels (ticker): S&P 500 ES1 7,740; Nasdaq 100 NQ1 29,763; Russell 2000 RTY1 2,749; DJIA DM1 52,075; S&P MidCap 400 FA1 3,644; …",
+       "asOf": "2026-10-19",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "themes",
+     "title": "Semis, Mag 7 & AI",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "Prime book AI exposure",
+       "display": "Global AI share of global net exposure down sharply from its mid-2026 peak; Hyperscalers near record share of US net",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Option-implied positioning in US Tech",
+       "display": "Turned very bearish: Nasdaq and Semis ETF near the bottom of 5-yr range",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global AI basket prime flow",
+       "display": "−3.0z",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Mag 7 · share of US net exposure",
+       "display": "22.5%",
+       "asOf": "2026-10-22",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail buying in SMH (day)",
+       "display": "+$165M",
+       "asOf": "2026-10-21",
+       "state": "held"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "week": "2026-12-21",
+   "weekLabel": "Dec 21, 2026",
+   "composite": {
+    "score": 0.394,
+    "bucket": "Soft"
+   },
+   "sectors": [
+    {
+     "ticker": "XLF",
+     "short": "Financials",
+     "score": 0.24,
+     "display": "0.24",
+     "bucket": "extreme soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLK",
+     "short": "Technology",
+     "score": 0.29,
+     "display": "0.29",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLE",
+     "short": "Energy",
+     "score": 0.72,
+     "display": "0.72",
+     "bucket": "crowded",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLV",
+     "short": "Health Care",
+     "score": 0.44,
+     "display": "0.44",
+     "bucket": "mid",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLI",
+     "short": "Industrials",
+     "score": 0.28,
+     "display": "0.28",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLY",
+     "short": "Consumer Discretionary",
+     "score": 0.59,
+     "display": "0.59",
+     "bucket": "mid",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLP",
+     "short": "Consumer Staples",
+     "score": 0.25,
+     "display": "0.25",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLU",
+     "short": "Utilities",
+     "score": 0.26,
+     "display": "0.26",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLB",
+     "short": "Materials",
+     "score": 0.28,
+     "display": "0.28",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLRE",
+     "short": "Real Estate",
+     "score": 0.46,
+     "display": "0.46",
+     "bucket": "mid",
+     "banks": [
+      "DB"
+     ],
+     "asOf": [
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLC",
+     "short": "Communication Services",
+     "score": 0.27,
+     "display": "0.27",
+     "bucket": "soft",
+     "banks": [
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15"
+     ]
+    }
+   ],
+   "sections": [
+    {
+     "id": "sectors",
+     "title": "Sector Soft ↔ Crowded",
+     "cards": [
+      {
+       "bank": "DB",
+       "title": "Sector positioning board",
+       "display": "XLK 0.16 · XLE 0.76 · XLY 0.43 · XLF 0.19 · XLB 0.07 · XLI 0.23",
+       "asOf": "2026-12-17",
+       "state": "live"
+      },
+      {
+       "bank": "GS",
+       "title": "US equities weekly rundown",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Sector positioning board",
+       "display": "XLK 0.07 · XLF 0.38 · XLE 0.72 · XLY 0.04 · XLI 0.11",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "JPM Cross Asset Positioning Monitor (percentile; US Equity Sectors)",
+       "display": "Current percentile (Min=0, Max=1). Assets: Equities 0.66; Govt Bonds 0.64; Credit 0.07; Dollar 0.85; Commodities ex Gold 0.73; Gold …",
+       "asOf": "2026-11-03",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "DB equity positioning across large-cap sectors (weighted z-score and latest percentile)",
+       "display": "Figure 18, data as of Oct 29 2026, source Deutsche Bank Asset Allocation. Bars (z) and percentile dots have no data labels: values …",
+       "asOf": "2026-10-29",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "NYSE McClellan Summation (NYSI)",
+       "display": "−544",
+       "asOf": "2026-12-15",
+       "state": "live"
+      },
+      {
+       "bank": "Desk",
+       "title": "Nasdaq McClellan Summation (NASI)",
+       "display": "−695",
+       "asOf": "2026-12-15",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "broad",
+     "title": "Broad equity & cross-asset",
+     "cards": [
+      {
+       "bank": "JPM",
+       "title": "Cross Asset Positioning Monitor · Equities",
+       "display": "0.45 · 45th %ile",
+       "asOf": "2026-12-15",
+       "state": "live"
+      },
+      {
+       "bank": "GS",
+       "title": "US equity sentiment indicator",
+       "display": "+0.7z",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "DB consolidated equity positioning indicator (Figures 26-29)",
+       "display": "Consolidated equity positioning current percentile (since 2010): 23%; Discretionary current percentile 32%, Systematic 18%; Figure 29 …",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "US composite beta & active manager positioning",
+       "display": "−0.9z",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "Citadel",
+       "title": "Pulse Index · 1-year percentile",
+       "display": "16th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Tactical Positioning Monitor · signal",
+       "display": "Text print",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "MS",
+       "title": "Market sentiment indicator",
+       "display": "−1.6z",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "Barclays",
+       "title": "Equity positioning indicator",
+       "display": "0.0z",
+       "asOf": "2026-11-27",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Cross Asset Positioning Monitor · Equities",
+       "display": "0.64 · 64th %ile",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "JPM US Tactical Positioning Monitor chart (US average positioning levels, full-history z-score)",
+       "display": "Latest value unreadable (no data label)",
+       "asOf": "2026-11-02",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "retail",
+     "title": "Retail & fund managers",
+     "cards": [
+      {
+       "bank": "BofA",
+       "title": "Private client ETF flows",
+       "display": "XLK 2.6 · XLP 1.2 · XLV 0.7 · XLRE 0.1 · XLB -0.1 · XLE -0.35",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Sector fund flows",
+       "display": "XLV 0.5 · XLC -0.2 · XLRE -0.2 · XLE -0.2 · XLU -0.4 · XLF -1.2",
+       "asOf": "2026-12-02",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Client net buying",
+       "display": "+1500",
+       "asOf": "2026-11-27",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Fund flow monitor · US equities percentile",
+       "display": "1.00 · 100th %ile",
+       "asOf": "2026-11-25",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Fund manager cash (% of AUM)",
+       "display": "3.6%",
+       "asOf": "2026-11-17",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Delta One sector ETF flows",
+       "display": "XLRE 3.4 · XLP 2 · XLK -0.8",
+       "asOf": "2026-11-16",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail radar",
+       "display": "Text print",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Client net buying",
+       "display": "+4900 $mn",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Fund flow monitor · US equities percentile",
+       "display": "Text print",
+       "asOf": "2026-11-04",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail radar",
+       "display": "XLV -4.3 · XLY -4.1 · XLE -2.3",
+       "asOf": "2026-11-04",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Sector ETF flows (12m vs 3m)",
+       "display": "XLP -2.9 · XLC 1.8 · XLY -2.7 · XLF -5.6 · XLU 2.2 · XLK 2.9",
+       "asOf": "2026-11-04",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Sell Side Indicator",
+       "display": "57.0%",
+       "asOf": "2026-11-01",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Global equity fund flows (week)",
+       "display": "+$56.2bn inflow",
+       "asOf": "2026-10-29",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "prime",
+     "title": "Hedge fund prime book",
+     "cards": [
+      {
+       "bank": "JPM",
+       "title": "JPM Positioning Intelligence Prime Time / Monthly Wrap (text summary, Nov wrap)",
+       "display": "Global equity-strategy HF returns Nov -1.6% (nearly -4% intramonth); US and Europe roughly flat, Asia -2%; global 4-week net flows …",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "UBS Prime",
+       "title": "US short book exposure",
+       "display": "1.00 · 100th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Prime book US cumulative net trading flow",
+       "display": "All US Equities net bought over 5 days, slightly net sold over 20 days (1-yr SD scale)",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Financials single-name short wave",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Prime book US weekly net trading flow",
+       "display": "Prime-book short/long flow panels, Nov 13–19 (bar values not printed)",
+       "asOf": "2026-11-19",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global equities hedge fund net/gross trading flow, YTD net and 4-week gross (flow, not leverage)",
+       "display": "−5.2",
+       "asOf": "2026-11-18",
+       "state": "held"
+      },
+      {
+       "bank": "MS",
+       "title": "Equity L/S gross flow (% of global gross)",
+       "display": "Largest equity L/S de-grossing across global equities in 10+ years (data as of Oct 30)",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "UBS Prime",
+       "title": "US hedge fund sector flow",
+       "display": "−79.0",
+       "asOf": "2026-11-09",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global equities prime-book net and gross trading flow, z-score vs 1 year",
+       "display": "−1.6z",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global sector net flows by hedge funds, one day (text only)",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Overall prime book gross leverage (% fund equity), 5-year percentile",
+       "display": "0.97 · 97th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Overall prime book net leverage (% fund equity), 5-year percentile",
+       "display": "0.37 · 37th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US-listed ETF shorts: 1-day increase",
+       "display": "+7.0",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US Fundamental L/S hedge funds: gross leverage (% of fund equity), 1-year percentile",
+       "display": "0.26 · 26th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US Fundamental L/S hedge funds: net leverage (% of fund equity), 5-year percentile",
+       "display": "0.00 · 0th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US L/S gross / net leverage (1-yr percentile)",
+       "display": "gross 216.3% (66th) · net 47% (7th)",
+       "asOf": "2026-10-30",
+       "state": "held"
+      },
+      {
+       "bank": "MS",
+       "title": "Morgan Stanley Prime Brokerage weekly HF highlights",
+       "display": "US L/S net leverage 51% (+5% WoW, 45th %-tile since '10); gross 207% (-1% WoW, 92nd %-tile since '10); Americas L/S net MTD -1.7% (S&P …",
+       "asOf": "2026-10-29",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "vol",
+     "title": "Options & volatility",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "SPX listed gamma by spot level",
+       "display": "Total listed SPX gamma −$5,335mm at spot and negative at every level from −6% to +6%; cumulative delta flow +$41.8bn at +6%, −$15.8bn at −6%",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "Turbu-lens indicator",
+       "display": "Turbu-lens in negative territory for the first time since early April (latest reading a/o Nov 23)",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "TurboLens risk indicator",
+       "display": "−0.3z",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Net bullish opened option strategies (OCC)",
+       "display": "Net bullish opened option volume has fallen back from its autumn peak for all trader sizes (data as of Nov 6)",
+       "asOf": "2026-11-16",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Vol panic index (0–10)",
+       "display": "9.57",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "SPX option gamma positioning",
+       "display": "Delta-hedgers net long $6.6bn SPX gamma (5-day intraday avg); hedging may have cut e-mini 1m realized vol by 1.3pt (11%)",
+       "asOf": "2026-10-29",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Soft Vol (VIX − HV20)",
+       "display": "−4.6 pts · Soft Vol",
+       "asOf": "2026-12-11",
+       "state": "live"
+      },
+      {
+       "bank": "Desk",
+       "title": "VIX close",
+       "display": "23.25",
+       "asOf": "2026-12-11",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "correlation",
+     "title": "Correlation & concentration",
+     "cards": [
+      {
+       "bank": "DB",
+       "title": "S&P 500 1m implied correlation · percentile since 2010",
+       "display": "8th %ile",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "S&P 500 3m realized average stock correlation",
+       "display": "0.08",
+       "asOf": "2026-11-01",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "credit",
+     "title": "Credit",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "CDX IG/HY CDS top movers",
+       "display": "Week to Nov 5: biggest CDX IG wideners Intel +40.2 bp (141), AMD +26.5 (147), Broadcom +17.6 (186), Amazon +16.9 (99), Oracle +16.5 (282)",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Hyperscaler CDS basket",
+       "display": "GS Hyperscaler 30 CDS basket 191.7, a new record wide; GS IG 100 CDS basket 108.4",
+       "asOf": "2026-10-30",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Credit spread regime (HY − IG excess OAS)",
+       "display": "281 bps · z +2.89 · STRESS",
+       "asOf": "2026-12-11",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "policy",
+     "title": "Policy & regional flows",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "Average funding spread (3m/6m) vs fed funds",
+       "display": "62.9 bp (10-yr avg ~50 bp)",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Treasury fund flows (week)",
+       "display": "+$1.2bn inflow",
+       "asOf": "2026-10-29",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "futures",
+     "title": "Futures & systematic macro",
+     "cards": [
+      {
+       "bank": "BofA",
+       "title": "Systematic Flows Monitor: CTA model equity trend strength (mean of 5 indices x 3 horizons, % of max)",
+       "display": "-51.4",
+       "asOf": "2026-12-18",
+       "state": "live"
+      },
+      {
+       "bank": "DB",
+       "title": "Consolidated equity positioning, current percentile since 2010 (wtd average of Z-scores)",
+       "display": "17th %ile",
+       "asOf": "2026-12-18",
+       "state": "live"
+      },
+      {
+       "bank": "GS",
+       "title": "GS CTA expected flows by market table ($MM)",
+       "display": "Cols: 1W Flat/Up2STD/Down2.5STD | 1M Flat/Up2STD/Down2.5STD | Simulated Realized Last Week/Last Month. S&P 500 E-mini …",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "GS Futures Global Equity CTA market update (text + regional forecasts)",
+       "display": "Trend followers est. to buy $60bn global equities this week (flat tape); EMEA ~$39bn, APAC $13.5bn, N. America $7.5bn (SPX/NDX/RTY only …",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Systematic macro equity position (CTA/trend + risk parity + vol-control; not CTA-only), percentile band",
+       "display": "0.05 · 5th %ile",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "DB vol-control funds estimated equity allocation chart",
+       "display": "Current percentile: 26% (chart title 'Vol control funds exposure has risen but remains low'); allocation level not printed (unreadable)",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Systematic strategies: 3m flows (context) and expected flows (scenario)",
+       "display": "−270",
+       "asOf": "2026-12-02",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "US equities systematic exposure (vol control + CTA + risk parity), USD bn and percentile",
+       "display": "0.04 · 4th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "CTA global equity exposure, percentile vs 1Y and 5Y",
+       "display": "0.00 · 0th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "QIS CTA trend model: equity-only estimated net exposure, % and percentile",
+       "display": "0.21 · 21st %ile",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "CTA positioning, US Equity current percentile (from May-2002)",
+       "display": "19th %ile",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "US equities systematic exposure (vol control + CTA + risk parity), USD bn and percentile",
+       "display": "0.04 · 4th %ile",
+       "asOf": "2026-11-25",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "PULSE Monitor prognosis (Price/Unanticipated/Liquidity/Sentiment/Earnings) and semis commentary",
+       "display": "Text print",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Leveraged ETF projected EOD rebalance by group ($bn, %tile vs history)",
+       "display": "+41.0 $bn",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "QIS CTA model S&P 500 implied position at current level, and trigger levels",
+       "display": "−1.0 $bn",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "SPX positioning z-score (vol control + CTA)",
+       "display": "−1.7z",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Discretionary vs systematic equity positioning",
+       "display": "Both slashed exposure: discretionary 5th %ile, systematic 16th %ile (since 2010)",
+       "asOf": "2026-11-21",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA positioning and flow model: equity signals and estimated CTA positioning ($bn)",
+       "display": "−20.0 $bn",
+       "asOf": "2026-11-17",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "CTA equities allocation, percentile",
+       "display": "42nd %ile",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Systematic equity positioning, percentile since 2010",
+       "display": "37th %ile",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "Est. CTA positioning in SPX ($bn), history chart",
+       "display": "−7.0 $bn",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA equity position state and trigger levels",
+       "display": "Text print",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA Update: estimated CTA positioning in equities ($bn) and regime",
+       "display": "Text print",
+       "asOf": "2026-11-11",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Vol control implied allocation, USD bn and 3y percentile",
+       "display": "0.11 · 11th %ile",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Estimates of CTAs' speculative positions in major asset classes (% of max)",
+       "display": "0.06 · 6th %ile",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Levered ETF implied EOD rebalance and vol-control selling estimate",
+       "display": "Text print",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Systematic equity flows snapshot",
+       "display": "Systematic strategies could sell $63bn in a down market, sell $15bn if flat, buy $37bn in an up market; vol-control selling could add to CTA unwinds",
+       "asOf": "2026-10-30",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "themes",
+     "title": "Semis, Mag 7 & AI",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "Prime book AI exposure",
+       "display": "Global AI share of global net exposure down sharply from its mid-2026 peak; Hyperscalers near record share of US net",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Option-implied positioning in US Tech",
+       "display": "Turned very bearish: Nasdaq and Semis ETF near the bottom of 5-yr range",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global AI basket prime flow",
+       "display": "−3.0z",
+       "asOf": "2026-11-05",
+       "state": "held"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "week": "2026-12-28",
+   "weekLabel": "Dec 28, 2026",
+   "composite": {
+    "score": 0.4354,
+    "bucket": "Neutral"
+   },
+   "sectors": [
+    {
+     "ticker": "XLF",
+     "short": "Financials",
+     "score": 0.24,
+     "display": "0.24",
+     "bucket": "extreme soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLK",
+     "short": "Technology",
+     "score": 0.29,
+     "display": "0.29",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLE",
+     "short": "Energy",
+     "score": 0.72,
+     "display": "0.72",
+     "bucket": "crowded",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLV",
+     "short": "Health Care",
+     "score": 0.44,
+     "display": "0.44",
+     "bucket": "mid",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLI",
+     "short": "Industrials",
+     "score": 0.28,
+     "display": "0.28",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLY",
+     "short": "Consumer Discretionary",
+     "score": 0.59,
+     "display": "0.59",
+     "bucket": "mid",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLP",
+     "short": "Consumer Staples",
+     "score": 0.25,
+     "display": "0.25",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLU",
+     "short": "Utilities",
+     "score": 0.26,
+     "display": "0.26",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLB",
+     "short": "Materials",
+     "score": 0.28,
+     "display": "0.28",
+     "bucket": "soft",
+     "banks": [
+      "DB",
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15",
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLRE",
+     "short": "Real Estate",
+     "score": 0.46,
+     "display": "0.46",
+     "bucket": "mid",
+     "banks": [
+      "DB"
+     ],
+     "asOf": [
+      "2026-12-17"
+     ]
+    },
+    {
+     "ticker": "XLC",
+     "short": "Communication Services",
+     "score": 0.27,
+     "display": "0.27",
+     "bucket": "soft",
+     "banks": [
+      "JPM"
+     ],
+     "asOf": [
+      "2026-12-15"
+     ]
+    }
+   ],
+   "sections": [
+    {
+     "id": "sectors",
+     "title": "Sector Soft ↔ Crowded",
+     "cards": [
+      {
+       "bank": "DB",
+       "title": "Sector positioning board",
+       "display": "XLK 0.16 · XLE 0.76 · XLY 0.43 · XLF 0.19 · XLB 0.07 · XLI 0.23",
+       "asOf": "2026-12-17",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "US equities weekly rundown",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Sector positioning board",
+       "display": "XLK 0.07 · XLF 0.38 · XLE 0.72 · XLY 0.04 · XLI 0.11",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "JPM Cross Asset Positioning Monitor (percentile; US Equity Sectors)",
+       "display": "Current percentile (Min=0, Max=1). Assets: Equities 0.66; Govt Bonds 0.64; Credit 0.07; Dollar 0.85; Commodities ex Gold 0.73; Gold …",
+       "asOf": "2026-11-03",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "NYSE McClellan Summation (NYSI)",
+       "display": "−544",
+       "asOf": "2026-12-15",
+       "state": "live"
+      },
+      {
+       "bank": "Desk",
+       "title": "Nasdaq McClellan Summation (NASI)",
+       "display": "−695",
+       "asOf": "2026-12-15",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "broad",
+     "title": "Broad equity & cross-asset",
+     "cards": [
+      {
+       "bank": "JPM",
+       "title": "Cross Asset Positioning Monitor · Equities",
+       "display": "0.45 · 45th %ile",
+       "asOf": "2026-12-15",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "US equity sentiment indicator",
+       "display": "+0.7z",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "DB consolidated equity positioning indicator (Figures 26-29)",
+       "display": "Consolidated equity positioning current percentile (since 2010): 23%; Discretionary current percentile 32%, Systematic 18%; Figure 29 …",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "US composite beta & active manager positioning",
+       "display": "−0.9z",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "Citadel",
+       "title": "Pulse Index · 1-year percentile",
+       "display": "16th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Tactical Positioning Monitor · signal",
+       "display": "Text print",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "MS",
+       "title": "Market sentiment indicator",
+       "display": "−1.6z",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "Barclays",
+       "title": "Equity positioning indicator",
+       "display": "0.0z",
+       "asOf": "2026-11-27",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Cross Asset Positioning Monitor · Equities",
+       "display": "0.64 · 64th %ile",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "JPM US Tactical Positioning Monitor chart (US average positioning levels, full-history z-score)",
+       "display": "Latest value unreadable (no data label)",
+       "asOf": "2026-11-02",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "retail",
+     "title": "Retail & fund managers",
+     "cards": [
+      {
+       "bank": "BofA",
+       "title": "Private client ETF flows",
+       "display": "XLK 2.6 · XLP 1.2 · XLV 0.7 · XLRE 0.1 · XLB -0.1 · XLE -0.35",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Sector fund flows",
+       "display": "XLV 0.5 · XLC -0.2 · XLRE -0.2 · XLE -0.2 · XLU -0.4 · XLF -1.2",
+       "asOf": "2026-12-02",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Client net buying",
+       "display": "+1500",
+       "asOf": "2026-11-27",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Fund flow monitor · US equities percentile",
+       "display": "1.00 · 100th %ile",
+       "asOf": "2026-11-25",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Fund manager cash (% of AUM)",
+       "display": "3.6%",
+       "asOf": "2026-11-17",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Delta One sector ETF flows",
+       "display": "XLRE 3.4 · XLP 2 · XLK -0.8",
+       "asOf": "2026-11-16",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail radar",
+       "display": "Text print",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "BofA",
+       "title": "Client net buying",
+       "display": "+4900 $mn",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Fund flow monitor · US equities percentile",
+       "display": "Text print",
+       "asOf": "2026-11-04",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Retail radar",
+       "display": "XLV -4.3 · XLY -4.1 · XLE -2.3",
+       "asOf": "2026-11-04",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "Sector ETF flows (12m vs 3m)",
+       "display": "XLP -2.9 · XLC 1.8 · XLY -2.7 · XLF -5.6 · XLU 2.2 · XLK 2.9",
+       "asOf": "2026-11-04",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "prime",
+     "title": "Hedge fund prime book",
+     "cards": [
+      {
+       "bank": "JPM",
+       "title": "JPM Positioning Intelligence Prime Time / Monthly Wrap (text summary, Nov wrap)",
+       "display": "Global equity-strategy HF returns Nov -1.6% (nearly -4% intramonth); US and Europe roughly flat, Asia -2%; global 4-week net flows …",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "UBS Prime",
+       "title": "US short book exposure",
+       "display": "1.00 · 100th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Prime book US cumulative net trading flow",
+       "display": "All US Equities net bought over 5 days, slightly net sold over 20 days (1-yr SD scale)",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Financials single-name short wave",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Prime book US weekly net trading flow",
+       "display": "Prime-book short/long flow panels, Nov 13–19 (bar values not printed)",
+       "asOf": "2026-11-19",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global equities hedge fund net/gross trading flow, YTD net and 4-week gross (flow, not leverage)",
+       "display": "−5.2",
+       "asOf": "2026-11-18",
+       "state": "held"
+      },
+      {
+       "bank": "MS",
+       "title": "Equity L/S gross flow (% of global gross)",
+       "display": "Largest equity L/S de-grossing across global equities in 10+ years (data as of Oct 30)",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "UBS Prime",
+       "title": "US hedge fund sector flow",
+       "display": "−79.0",
+       "asOf": "2026-11-09",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global equities prime-book net and gross trading flow, z-score vs 1 year",
+       "display": "−1.6z",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global sector net flows by hedge funds, one day (text only)",
+       "display": "Text print (no sector levels)",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Overall prime book gross leverage (% fund equity), 5-year percentile",
+       "display": "0.97 · 97th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Overall prime book net leverage (% fund equity), 5-year percentile",
+       "display": "0.37 · 37th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US-listed ETF shorts: 1-day increase",
+       "display": "+7.0",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US Fundamental L/S hedge funds: gross leverage (% of fund equity), 1-year percentile",
+       "display": "0.26 · 26th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "US Fundamental L/S hedge funds: net leverage (% of fund equity), 5-year percentile",
+       "display": "0.00 · 0th %ile",
+       "asOf": "2026-11-05",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "vol",
+     "title": "Options & volatility",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "SPX listed gamma by spot level",
+       "display": "Total listed SPX gamma −$5,335mm at spot and negative at every level from −6% to +6%; cumulative delta flow +$41.8bn at +6%, −$15.8bn at −6%",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "Turbu-lens indicator",
+       "display": "Turbu-lens in negative territory for the first time since early April (latest reading a/o Nov 23)",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "TurboLens risk indicator",
+       "display": "−0.3z",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Net bullish opened option strategies (OCC)",
+       "display": "Net bullish opened option volume has fallen back from its autumn peak for all trader sizes (data as of Nov 6)",
+       "asOf": "2026-11-16",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Vol panic index (0–10)",
+       "display": "9.57",
+       "asOf": "2026-11-05",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Soft Vol (VIX − HV20)",
+       "display": "−4.6 pts · Soft Vol",
+       "asOf": "2026-12-11",
+       "state": "live"
+      },
+      {
+       "bank": "Desk",
+       "title": "VIX close",
+       "display": "23.25",
+       "asOf": "2026-12-11",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "correlation",
+     "title": "Correlation & concentration",
+     "cards": [
+      {
+       "bank": "DB",
+       "title": "S&P 500 1m implied correlation · percentile since 2010",
+       "display": "8th %ile",
+       "asOf": "2026-12-03",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "credit",
+     "title": "Credit",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "CDX IG/HY CDS top movers",
+       "display": "Week to Nov 5: biggest CDX IG wideners Intel +40.2 bp (141), AMD +26.5 (147), Broadcom +17.6 (186), Amazon +16.9 (99), Oracle +16.5 (282)",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "Desk",
+       "title": "Credit spread regime (HY − IG excess OAS)",
+       "display": "281 bps · z +2.89 · STRESS",
+       "asOf": "2026-12-11",
+       "state": "live"
+      }
+     ]
+    },
+    {
+     "id": "policy",
+     "title": "Policy & regional flows",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "Average funding spread (3m/6m) vs fed funds",
+       "display": "62.9 bp (10-yr avg ~50 bp)",
+       "asOf": "2026-12-07",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "futures",
+     "title": "Futures & systematic macro",
+     "cards": [
+      {
+       "bank": "BofA",
+       "title": "Systematic Flows Monitor: CTA model equity trend strength (mean of 5 indices x 3 horizons, % of max)",
+       "display": "-51.4",
+       "asOf": "2026-12-18",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Consolidated equity positioning, current percentile since 2010 (wtd average of Z-scores)",
+       "display": "17th %ile",
+       "asOf": "2026-12-18",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "GS CTA expected flows by market table ($MM)",
+       "display": "Cols: 1W Flat/Up2STD/Down2.5STD | 1M Flat/Up2STD/Down2.5STD | Simulated Realized Last Week/Last Month. S&P 500 E-mini …",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "GS Futures Global Equity CTA market update (text + regional forecasts)",
+       "display": "Trend followers est. to buy $60bn global equities this week (flat tape); EMEA ~$39bn, APAC $13.5bn, N. America $7.5bn (SPX/NDX/RTY only …",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Systematic macro equity position (CTA/trend + risk parity + vol-control; not CTA-only), percentile band",
+       "display": "0.05 · 5th %ile",
+       "asOf": "2026-12-04",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "DB vol-control funds estimated equity allocation chart",
+       "display": "Current percentile: 26% (chart title 'Vol control funds exposure has risen but remains low'); allocation level not printed (unreadable)",
+       "asOf": "2026-12-03",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Systematic strategies: 3m flows (context) and expected flows (scenario)",
+       "display": "−270",
+       "asOf": "2026-12-02",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "US equities systematic exposure (vol control + CTA + risk parity), USD bn and percentile",
+       "display": "0.04 · 4th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "CTA global equity exposure, percentile vs 1Y and 5Y",
+       "display": "0.00 · 0th %ile",
+       "asOf": "2026-12-01",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "QIS CTA trend model: equity-only estimated net exposure, % and percentile",
+       "display": "0.21 · 21st %ile",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "JPM",
+       "title": "CTA positioning, US Equity current percentile (from May-2002)",
+       "display": "19th %ile",
+       "asOf": "2026-11-30",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "US equities systematic exposure (vol control + CTA + risk parity), USD bn and percentile",
+       "display": "0.04 · 4th %ile",
+       "asOf": "2026-11-25",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "PULSE Monitor prognosis (Price/Unanticipated/Liquidity/Sentiment/Earnings) and semis commentary",
+       "display": "Text print",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Leveraged ETF projected EOD rebalance by group ($bn, %tile vs history)",
+       "display": "+41.0 $bn",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "QIS CTA model S&P 500 implied position at current level, and trigger levels",
+       "display": "−1.0 $bn",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "UBS",
+       "title": "SPX positioning z-score (vol control + CTA)",
+       "display": "−1.7z",
+       "asOf": "2026-11-23",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Discretionary vs systematic equity positioning",
+       "display": "Both slashed exposure: discretionary 5th %ile, systematic 16th %ile (since 2010)",
+       "asOf": "2026-11-21",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA positioning and flow model: equity signals and estimated CTA positioning ($bn)",
+       "display": "−20.0 $bn",
+       "asOf": "2026-11-17",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "CTA equities allocation, percentile",
+       "display": "42nd %ile",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "DB",
+       "title": "Systematic equity positioning, percentile since 2010",
+       "display": "37th %ile",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "Est. CTA positioning in SPX ($bn), history chart",
+       "display": "−7.0 $bn",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA equity position state and trigger levels",
+       "display": "Text print",
+       "asOf": "2026-11-12",
+       "state": "held"
+      },
+      {
+       "bank": "Citi",
+       "title": "CTA Update: estimated CTA positioning in equities ($bn) and regime",
+       "display": "Text print",
+       "asOf": "2026-11-11",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Vol control implied allocation, USD bn and 3y percentile",
+       "display": "0.11 · 11th %ile",
+       "asOf": "2026-11-10",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Estimates of CTAs' speculative positions in major asset classes (% of max)",
+       "display": "0.06 · 6th %ile",
+       "asOf": "2026-11-06",
+       "state": "held"
+      },
+      {
+       "bank": "Nomura",
+       "title": "Levered ETF implied EOD rebalance and vol-control selling estimate",
+       "display": "Text print",
+       "asOf": "2026-11-05",
+       "state": "held"
+      }
+     ]
+    },
+    {
+     "id": "themes",
+     "title": "Semis, Mag 7 & AI",
+     "cards": [
+      {
+       "bank": "GS",
+       "title": "Prime book AI exposure",
+       "display": "Global AI share of global net exposure down sharply from its mid-2026 peak; Hyperscalers near record share of US net",
+       "asOf": "2026-12-07",
+       "state": "held"
+      },
+      {
+       "bank": "GS",
+       "title": "Option-implied positioning in US Tech",
+       "display": "Turned very bearish: Nasdaq and Semis ETF near the bottom of 5-yr range",
+       "asOf": "2026-11-29",
+       "state": "held"
+      },
+      {
+       "bank": "GS Prime",
+       "title": "Global AI basket prime flow",
+       "display": "−3.0z",
+       "asOf": "2026-11-05",
        "state": "held"
       }
      ]
