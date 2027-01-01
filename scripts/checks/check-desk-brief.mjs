@@ -43,7 +43,7 @@ export async function run({ assert, root }) {
   assert(copy.includes("Two Goldman Sachs inputs as of Nov 5 expired") && copy.includes("no new bank print landed"), "desk brief says the Soft to Neutral flip is two Nov 5 Goldman Sachs inputs expiring, with no new bank print");
   assert(copy.includes("For comparison, Nov 2 read 0.71 Crowded."), "desk brief keeps the Nov 2 Crowded comparison");
   assert(!/\bDB\b|Deutsche Bank/.test(raw), "desk brief does not name DB");
-  assert(!/2\.98|Oct 30 desk day/.test(raw), "desk brief carries no stale Oct 30 vol read");
+  assert(!/(?<!\d)2\.98|Oct 30 desk day/.test(raw), "desk brief carries no stale Oct 30 vol read");
 
   /* Freshness helpers: a lagging brief is reported, a quoted number the files do not hold is a problem. */
   const gaugeFixture = { points: [{ date: "2026-12-02", value: -0.92 }, { date: "2026-12-03", value: 0.21 }, { date: "2026-12-04", value: 0.14 }, { date: "2026-11-06", value: null, gap: true }, { date: "2026-12-07", value: -0.7 }] };
